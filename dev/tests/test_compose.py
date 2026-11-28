@@ -179,3 +179,21 @@ def test_a_drawn_place_names_the_scene():
     assert scenario.name_translations['Japanese'] == (
         f"{LEGACY[aid].name_translations['Japanese']} · {place.translations['Japanese']}")
     assert scenario.place_translations == place.translations
+
+
+# sha256 of every legacy scenario's actor and greeting prompt, in both
+# languages, as on main at aff2841. Composed-scene fixes must not move a legacy
+# prompt by a byte (the legacy actor gate was measured on exactly these); a
+# deliberate legacy prompt change re-pins this in the same commit.
+LEGACY_PROMPTS_SHA256 = '3447ef8427b5a866394b54fd6f0fa5b6861b9031c8ff83840286514961ea9d98'
+
+
+def test_legacy_prompts_are_byte_identical():
+    from app.scenarios.builtins import SCENARIOS
+    from app.session import build_actor_system_prompt, build_greeting_system_prompt
+    h = hashlib.sha256()
+    for sc in SCENARIOS:
+        for lang in ('English', 'Japanese'):
+            for build in (build_actor_system_prompt, build_greeting_system_prompt):
+                h.update(build(sc, sc.tasks[0], language=lang, mood='calm', complication='x').encode())
+    assert h.hexdigest() == LEGACY_PROMPTS_SHA256

@@ -175,6 +175,21 @@ def parse_vocab(text: str) -> Optional[tuple[str, str, str]]:
     return None
 
 
+def card_rejected(word: str, explanation: str, spoken: str, language: str,
+                  scenario: Optional[Scenario] = None) -> bool:
+    """True when a card for `word` is not shown: a name, a word the NPC did not
+    say, a scenario or venue word, a question, a Chinese explanation, or an
+    everyday word. Without `scenario` the scenario-word rule is skipped —
+    call_actor uses that form to decide whether to ask for another word."""
+    return (_is_name(word, spoken, language)
+            or _not_in_dialogue(word, spoken, language)
+            or _is_trivial_vocab(word, scenario)
+            or _is_venue_noun(word)
+            or _is_question(word)
+            or (language == 'Japanese' and reads_as_chinese(explanation))
+            or _is_everyday_word(word, language))
+
+
 def extract_and_format_vocab(text: str, language: str = "", scenario: Optional[Scenario] = None) -> tuple[str, str]:
     """Extract vocab blocks from text (with or without <vocab> tags) and return (clean_text, formatted_vocab_box).
 
@@ -193,13 +208,7 @@ def extract_and_format_vocab(text: str, language: str = "", scenario: Optional[S
             text = re.sub(r'</?vocab>', '', text, flags=re.IGNORECASE).strip()
             text = re.sub(r'\s+', ' ', text)
 
-        if (not _is_name(word_text, text, language)
-                and not _not_in_dialogue(word_text, text, language)
-                and not _is_trivial_vocab(word_text, scenario)
-                and not _is_venue_noun(word_text)
-                and not _is_question(word_text)
-                and not (language == 'Japanese' and reads_as_chinese(exp_text))
-                and not _is_everyday_word(word_text, language)):
+        if not card_rejected(word_text, exp_text, text, language, scenario):
             vocab_box = t('vocab_tip_box', language, word=word_text, exp=exp_text, enc=enc_text)
 
     return text, vocab_box

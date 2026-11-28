@@ -14,10 +14,11 @@ from .guards import (SENTENCE_BREAK, split_sentences, validate, sentence_rejecti
                      presupposes_a_request,
                      is_closed_question, find_wrong_script, sanitize,
                      open_service_questions)
-from .vocab import (match_vocab_block, strip_vocab_block)
+from .vocab import (match_vocab_block, match_vocab_fields, strip_vocab_block)
 from .prompts import (FALLBACK_ACTOR_LINE, FALLBACK_ACTOR_LINE_JA,
                       GREETING_FALLBACK_LINE, GREETING_FALLBACK_LINE_JA,
-                      SALVAGE_QUESTIONS, SALVAGE_QUESTIONS_JA)
+                      SALVAGE_QUESTIONS, SALVAGE_QUESTIONS_JA,
+                      CARD_MISSING_NOTE, CARD_REJECTED_NOTE, CARD_REROLL_NOTE)
 
 
 ACTOR_OPTS = {'temperature': 0.6, 'max_tokens': 200}
@@ -190,6 +191,43 @@ def salvage_actor_output(text: str, max_sentences: int = 3, language: str = '') 
         return f"{salvaged_spoken}\n\n{vocab_block}"
     return salvaged_spoken
 
+def _reroll_rejected_card(text: str, call_messages: list, cache_key: Optional[str],
+                          language: str, speaker: Optional[str]) -> str:
+    """`text` with a card on a word it says, when its own card is missing or
+    the card filter would drop it; otherwise `text` unchanged.
+
+    Measured (eval_actor --composed 10 --seed 42): every lost greeting was a
+    missing or dropped card, mostly the venue the greeting had just named
+    (面接室, 薬局, 図書館) — and cutting the place text to its bare venue
+    changed nothing (77% both ways), so the pick is the model's, not the
+    place's. One short call for the block alone keeps the turn the learner
+    already has, and a replacement that fails the filter is not used."""
+    from ..vocab_card import card_rejected     # vocab_card imports app.llm
+    spoken = strip_vocab_block(text)
+    fields = match_vocab_fields(text)
+    if not fields:
+        problem = CARD_MISSING_NOTE
+    else:
+        word, explanation = fields.group(1).strip(), fields.group(2).strip()
+        if not card_rejected(word, explanation, spoken, language):
+            return text
+        problem = CARD_REJECTED_NOTE.format(word=word)
+    note = CARD_REROLL_NOTE.format(problem=problem, spoken=spoken,
+                                   language=language or 'the language of your dialogue')
+    response = client._llm_chat(
+        messages=call_messages + [{'role': 'assistant', 'content': text},
+                                  {'role': 'system', 'content': note}],
+        options={**ACTOR_OPTS, 'script': language}, cache_key=cache_key)
+    new = match_vocab_fields(sanitize(response['message']['content'], speaker=speaker))
+    if (not new or find_wrong_script(new.group(0), language)
+            or card_rejected(new.group(1).strip(), new.group(2).strip(), spoken, language)):
+        return text
+    w, e, c = (g.strip() for g in new.groups())
+    if DEBUG:
+        print(f'  [card rerolled: {fields.group(1).strip() if fields else "-"} -> {w}]')
+    return f"{spoken}\n\n<vocab>\nword: {w}\nexplanation: {e}\nencourage: {c}\n</vocab>"
+
+
 def call_actor(messages: list, system_prompt: str, speaker: str=None, max_sentences: int=3, cache_key: Optional[str] = 'actor', language: str='') -> str:
     """Call the actor, sanitize and validate. Retry up to 2x on failure, repairing over-length output when possible."""
     cleaned = ''
@@ -217,7 +255,7 @@ def call_actor(messages: list, system_prompt: str, speaker: str=None, max_senten
         if ok:
             if attempt > 0 and DEBUG:
                 print(f'  [ok after {attempt + 1} attempts, {elapsed:.1f}s]')
-            return cleaned
+            return _reroll_rejected_card(cleaned, call_messages, cache_key, language, speaker)
         
         if reason.startswith('Too many sentences'):
             repaired = repair_actor_output(cleaned, max_sentences)
@@ -225,7 +263,7 @@ def call_actor(messages: list, system_prompt: str, speaker: str=None, max_senten
             if rep_ok:
                 if DEBUG:
                     print(f'  [attempt {attempt + 1}/3 repaired ({reason} -> ok), {elapsed:.1f}s]')
-                return repaired
+                return _reroll_rejected_card(repaired, call_messages, cache_key, language, speaker)
             reason = rep_reason
 
         if DEBUG:

@@ -151,6 +151,16 @@ less faithful to the model's own words than the one before it, and
 `call_actor` is guaranteed to return something that passes `validate()` even
 when every stage before the fallback line fails.
 
+A turn `call_actor` accepts with no vocabulary card, or one the card filter
+would drop (`app/vocab_card.card_rejected`, scenario rule aside), gets one
+more, short call asking for the card alone on a word the quoted dialogue
+says; the dialogue is kept and the new card is used only if it passes the
+same filter. The 7B's
+Japanese greetings name the venue and teach it (面接室にようこそ → word:
+面接室) whatever the place text says, and a system-prompt rule against it
+had no effect. `stream_actor` does not do this: mid-conversation turns rarely
+pick the venue, and its card arrives after the speech is already shown.
+
 ### Explain mode
 
 A second thing to do, beside the roleplay scenarios: the learner explains
@@ -210,7 +220,7 @@ before retrieval existed.
 
 ## 3. File map
 - `main.py` — entrypoint; sets `HF_HUB_OFFLINE=1` only if the model cache directory already exists before importing the app.
-- `app/vocab_card/` — parsing the NPC's vocabulary card and deciding whether to show it; used by `app/cli/turns.py` (word tables in `tables.py`).
+- `app/vocab_card/` — parsing the NPC's vocabulary card and deciding whether to show it (`card_rejected`); used by `app/cli/turns.py`, and by `call_actor` to ask for a card on another word (word tables in `tables.py`).
   A taught word is practised by USING it: after each learner turn, every due word the learner wrote (whole word or regular -s/-ed/-ing in English; as written, 2+ characters, in Japanese) gets one `times_correct`, unless the coach marked that phrase ❌ this turn. Three uses and it leaves the review list. The other is the warm-up quiz before a roleplay (§5), restored 2026-10-23.
 - `app/llm/` — lazy model loading (`_ensure_model`), `_llm_chat` (shared MLX chat wrapper), actor system prompts (`ACTOR_SYS`, `GREETING_SYS`), output `sanitize()`, `validate()`, `repair_actor_output()` (over-length truncation), `salvage_actor_output()` (drops closed yes/no questions, re-attaches vocab block), and `call_actor` (guaranteed never to return text that fails `validate()`).
 - `app/coach/` — `COACH_SYS` prompt, the optional `COACH_SITUATION` block, `filter_coach_output` post-processing, and the deterministic post-LLM nets that catch Japanese classes the model calls natural.
