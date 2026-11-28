@@ -4994,10 +4994,12 @@ def test_the_full_history_is_still_kept_for_the_judge():
     # The actor calls are windowed...
     # produce_actor_turn is called directly or through _traced('actor', ...)
     calls = re.findall(r"(?:_traced\('actor', produce_actor_turn,|produce_actor_turn\()\s*([a-z_]+)", src)
-    assert calls and all(c == 'actor_view' for c in calls), calls
+    assert calls and all(c == '_actor_messages' for c in calls), calls
+    helper = src[src.index('def _actor_messages'):src.index('def _label')]
+    assert helper.count('actor_view(') == 2
     # actor_view (#38: the NPC's own cards back in its history) is windowed too
     session_src = _project_root().joinpath('app', 'session.py').read_text()
-    assert 'for m in recent_history(messages, limit)]' in session_src
+    assert 'for m in recent_history(own, limit)]' in session_src
     # ...and the judge still receives the absolute slice.
     assert 'sess.messages[sess.task_start_idx:]' in src
     # Nothing truncates the list itself.

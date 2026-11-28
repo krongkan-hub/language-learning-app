@@ -23,9 +23,9 @@ from ..judge import evaluate_task
 from ..llm import (DEBUG, MLX_ERRORS, call_actor, describe_llm_error, prefill,
                    sanitize, stop_prefill, stream_actor, translate_hints)
 from ..llm.guards import reads_as_chinese
-from ..session import (ACTOR_MAX_SENTENCES, GREETING_MAX_SENTENCES, actor_view,
-                       build_actor_system_prompt, build_greeting_system_prompt,
-                       produce_actor_turn, produce_greeting_turn, recent_history)
+from ..session import (ACTOR_MAX_SENTENCES, GREETING_MAX_SENTENCES, MAIN_SPEAKER,
+                       actor_view, build_actor_system_prompt, build_greeting_system_prompt,
+                       produce_actor_turn, produce_greeting_turn)
 from ..telemetry import tracer
 from ..vocab_card import _not_in_dialogue, extract_and_format_vocab, parse_vocab, words_used
 from .state import (AWAITING_INPUT, BUSY, DRILL, FINISHED, JAPANESE_SCRIPT,
@@ -82,13 +82,14 @@ def _run_scene_turn(sess: Session):
     otherwise it carries on with the one the learner just gave up on while
     the objective on screen has moved on."""
     try:
-        sess.emit('stage', name='replying')
-        raw = _traced('actor', produce_actor_turn, actor_view(sess.messages),
+        speaker = sess.speaker_at(sess.task_idx)
+        sess.emit('stage', name='replying', speaker=_label(sess, speaker))
+        raw = _traced('actor', produce_actor_turn, _actor_messages(sess, sess.task_idx),
                       _actor_system(sess, sess.task_idx),
                       speaker=sess.scenario.speaker, max_sentences=ACTOR_MAX_SENTENCES,
                       actor_fn=call_actor, language=sess.language,
                       cache_key=_actor_cache_key(sess.task_idx))
-        _deliver_actor_turn(sess, raw)
+        _deliver_actor_turn(sess, raw, speaker)
     except Exception as exc:
         _report(sess, exc)
     _warm_next_turn(sess)
@@ -108,7 +109,7 @@ def _listen_through_points(sess: Session, point: str, text: str) -> str:
     and Friday" 3/3; on the message alone it scored 12/12. The history-free
     check can only under-grant, and a missed point is asked about next turn.
     """
-    history = recent_history(sess.messages[:-1])
+    history = actor_view(sess.messages[:-1])
     lenient = True                   # only the point the learner was asked about
     said = ''
     while point is not None:
@@ -131,7 +132,7 @@ def _run_explain_turn(sess: Session, text: str):
         if point is None:
             _finish(sess)
             return
-        sess.emit('stage', name='replying')
+        sess.emit('stage', name='replying', speaker=sess.topic.listener_short(sess.language))
         said = _listen_through_points(sess, point, text)
         sess.say(said, speaker=sess.topic.listener_short(sess.language))
         sess.emit('stage', name='coaching')
@@ -172,13 +173,14 @@ def _card_for_history(parsed, spoken: str, language: str):
     return f'<vocab>\nword: {word}\nexplanation: {exp}\nencourage: {enc}\n</vocab>'
 
 
-def _deliver_actor_turn(sess: Session, raw: str) -> Optional[str]:
-    """Split one actor turn into what the learner sees, and log the card.
-    Returns the word the card taught for the first time this session, if any."""
+def _deliver_actor_turn(sess: Session, raw: str, speaker: str = MAIN_SPEAKER) -> Optional[str]:
+    """Split one actor turn by `speaker` into what the learner sees, and log
+    the card. Returns the word the card taught for the first time this
+    session, if any."""
     spoken, vocab_box = extract_and_format_vocab(raw, sess.language, sess.scenario)
     parsed = parse_vocab(raw)
     card = _card_for_history(parsed, spoken, sess.language)
-    sess.say(spoken, card=card, speaker=scenario_speaker(sess.scenario, sess.language))
+    sess.say(spoken, card=card, by=speaker, speaker=_label(sess, speaker))
     if vocab_box and parsed:
         word = parsed[0].strip()
         repeat = word.lower() in sess.taught_words
@@ -373,6 +375,8 @@ def _run_turn(sess: Session, text: str):
             _finish(sess)
             return
 
+        # who the message was addressed to, before the judge moves the task on
+        addressed = sess.speaker_at(sess.task_idx)
         sess.emit('stage', name='judging')
         vocab_targets = (getattr(task, 'vocab_translations', {}) or {}).get(sess.language)
         is_done, hint = _traced('judge', evaluate_task, text, task.done_when,
@@ -380,19 +384,22 @@ def _run_turn(sess: Session, text: str):
                                 sess.language, vocab_targets)
         _advance_after_judge(sess, is_done, hint)
 
-        sess.emit('stage', name='replying')
+        speaker = sess.speaker_at(sess.task_idx)
+        label = _label(sess, speaker)
+        sess.emit('stage', name='replying', speaker=label)
         trace = [] if _TRACE_FILE else None
         raw = _traced('actor', produce_actor_turn,
-                      actor_view(sess.messages), _actor_system(sess, sess.task_idx),
+                      _actor_messages(sess, sess.task_idx), _actor_system(sess, sess.task_idx),
                       speaker=sess.scenario.speaker, max_sentences=ACTOR_MAX_SENTENCES,
                       actor_fn=stream_actor, cache_key=_actor_cache_key(sess.task_idx),
-                      callback=lambda s: sess.emit('sentence', text=s),
+                      callback=lambda s: sess.emit('sentence', text=s, speaker=label),
                       language=sess.language, **({'trace': trace} if trace is not None else {}))
         _write_trace(sess, trace)
-        taught_now = _deliver_actor_turn(sess, raw)
+        taught_now = _deliver_actor_turn(sess, raw, speaker)
 
         sess.emit('stage', name='coaching')
-        feedback = _traced('coach', call_coach, text, sess.language, situation=_situation(sess))
+        feedback = _traced('coach', call_coach, text, sess.language,
+                           situation=_situation(sess, addressed))
         _after_coach(sess, text, feedback, taught_now)
     except Exception as exc:
         _report(sess, exc)
@@ -426,7 +433,28 @@ def _actor_system(sess: Session, task_idx: int) -> str:
                                      review_words=sess.review_words)
 
 
-def _situation(sess: Session):
+def _actor_messages(sess: Session, task_idx: int, typing: bool = False) -> list:
+    """The history the actor answering task `task_idx` sees. With `typing`,
+    the history the next turn will have before the learner's message is
+    added — one message longer, so a full window has already dropped its
+    oldest line. The warm path and the turn both build it here, so the
+    prompt the warm path cached is the one the turn sends."""
+    speaker = sess.speaker_at(task_idx)
+    if not typing:
+        return actor_view(sess.messages, speaker)
+    pending = {'role': 'user', 'content': '', 'speaker': speaker}
+    return actor_view(sess.messages + [pending], speaker)[:-1]
+
+
+def _label(sess: Session, speaker: str) -> str:
+    """The name `speaker` is shown under. Only the main NPC exists until the
+    drop-in runtime (dynamic-scenarios plan, PR 7)."""
+    return scenario_speaker(sess.scenario, sess.language)
+
+
+def _situation(sess: Session, speaker: str = MAIN_SPEAKER):
+    """The coach's one line on who the learner is speaking to: `speaker`,
+    which is only ever the main NPC until the drop-in runtime."""
     sc = sess.scenario
     return describe_situation(sc.place, sc.listener or sc.role, sc.speaker)
 
@@ -436,23 +464,22 @@ def _warm_next_turn(sess: Session):
         return
     jobs = []
     if not sess.explaining:
-        # The view the next turn will have: one message longer, so a full
-        # window has already dropped its oldest line.
-        history = actor_view(sess.messages + [{'role': 'user', 'content': ''}])[:-1]
-        jobs.append(_actor_job(sess, sess.task_idx, history))
+        jobs.append(_actor_job(sess, sess.task_idx))
     jobs.append(([{'role': 'system', 'content': coach_system(sess.language, None)},
                   {'role': 'user', 'content': ''}], 'coach'))
     if not sess.explaining:
-        jobs.append(([{'role': 'system', 'content': coach_system(sess.language, _situation(sess))},
+        situation = _situation(sess, sess.speaker_at(sess.task_idx))
+        jobs.append(([{'role': 'system', 'content': coach_system(sess.language, situation)},
                       {'role': 'user', 'content': ''}], 'coach_situation'))
         # Last: the only one still costly after the first turn, so a quick
         # learner cuts this one rather than the rest.
-        jobs.append(_actor_job(sess, sess.task_idx + 1, history))
+        jobs.append(_actor_job(sess, sess.task_idx + 1))
     prefill(jobs)
 
 
-def _actor_job(sess: Session, task_idx: int, history: list) -> tuple:
-    return ([{'role': 'system', 'content': _actor_system(sess, task_idx)}] + history,
+def _actor_job(sess: Session, task_idx: int) -> tuple:
+    return ([{'role': 'system', 'content': _actor_system(sess, task_idx)}]
+            + _actor_messages(sess, task_idx, typing=True),
             _actor_cache_key(task_idx))
 
 
@@ -491,7 +518,7 @@ def after_skip(sess: Session):
 def take_turn(sess: Session, text: str):
     """One learner message, already sanitized and non-empty."""
     stop_prefill()
-    sess.messages.append({'role': 'user', 'content': text})
+    sess.hear(text, sess.speaker_at(sess.task_idx))
     sess.set_state(BUSY)
     with tracer.start_as_current_span('turn', attributes=_turn_attributes(sess)):
         if sess.explaining:

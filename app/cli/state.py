@@ -21,6 +21,7 @@ from ..llm import NPC_MOODS
 from ..review import build_review_scenario, review_items
 from ..scenarios.builtins import load_scenarios
 from ..scenarios.compose import ARCHETYPES, SceneSpec, compose, compose_from_spec
+from ..session import MAIN_SPEAKER
 
 
 AWAITING_INPUT = 'awaiting_input'
@@ -87,17 +88,28 @@ class Session:
     def total_tasks(self) -> int:
         return len(self.points) if self.explaining else len(self.tasks)
 
+    def speaker_at(self, task_idx: int) -> str:
+        """Who the learner speaks with while task `task_idx` is current.
+        Always the main NPC until the drop-in runtime (dynamic-scenarios
+        plan, PR 7)."""
+        return MAIN_SPEAKER
+
     def emit(self, kind: str, **payload):
         self.sink({'type': kind, **payload})
 
-    def say(self, text: str, card: Optional[str] = None, **npc_payload):
-        """Record an NPC line and show it.
+    def hear(self, text: str, addressed: str = MAIN_SPEAKER):
+        """Record a learner line, addressed to `addressed`."""
+        self.messages.append({'role': 'user', 'content': text, 'speaker': addressed})
+
+    def say(self, text: str, card: Optional[str] = None, by: str = MAIN_SPEAKER,
+            **npc_payload):
+        """Record an NPC line spoken by `by` and show it.
 
         `card` is the vocabulary block the NPC wrote with the line. It is kept
         beside the spoken text, never in it — the judge and the coach read
         what was said — and handed back only to the actor (actor_view).
         """
-        message = {'role': 'assistant', 'content': text}
+        message = {'role': 'assistant', 'content': text, 'speaker': by}
         if card:
             message['card'] = card
         self.messages.append(message)
