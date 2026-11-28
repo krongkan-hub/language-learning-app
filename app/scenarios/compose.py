@@ -7,7 +7,7 @@ session, actor, coach and judge take it unchanged, together with the
 from a spec (resume, `--seed`), and `default_spec` names the composition that
 is exactly the legacy scenario. Plan: docs/plans/dynamic-scenarios.md.
 
-The CLI's random offer serves one when LANGUAGE_COACH_COMPOSE=1, or with
+The CLI's random offer serves one unless LANGUAGE_COACH_COMPOSE=0, and so does
 `--seed N` (app/cli/state.py composed_scene).
 """
 import hashlib
