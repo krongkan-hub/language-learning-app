@@ -20,7 +20,8 @@ from ..explain import load_topics
 from ..llm import NPC_MOODS
 from ..review import build_review_scenario, review_items
 from ..scenarios.builtins import load_scenarios
-from ..scenarios.compose import ARCHETYPES, SceneSpec, compose, compose_from_spec
+from ..scenarios.compose import (ARCHETYPES, SceneSpec, compose, compose_from_spec,
+                                 dropin_task, schedule_dropin)
 from ..session import MAIN_SPEAKER
 
 
@@ -59,6 +60,9 @@ class Session:
     # A review session's mistake class per task, in task order (#67): a task
     # completed here counts toward retiring that class. Empty otherwise.
     review_keys: list = field(default_factory=list)
+    # The composed scene being played; None for a legacy scenario. Its drop-in
+    # slot says which task the drop-in character takes.
+    scene: Optional[SceneSpec] = None
     retried: int = 0
     points: list = field(default_factory=list)
     hint_translations: dict = field(default_factory=dict)
@@ -89,10 +93,12 @@ class Session:
         return len(self.points) if self.explaining else len(self.tasks)
 
     def speaker_at(self, task_idx: int) -> str:
-        """Who the learner speaks with while task `task_idx` is current.
-        Always the main NPC until the drop-in runtime (dynamic-scenarios
-        plan, PR 7)."""
-        return MAIN_SPEAKER
+        """Who the learner speaks with while task `task_idx` is current: the
+        drop-in (by its id) on its own task, else the main NPC. No scene
+        schedules a drop-in until the drop-in runtime (dynamic-scenarios
+        plan, PR 7) raises compose.DROPIN_PROBABILITY."""
+        dropin = self.scene.dropin if self.scene else None
+        return dropin.id if dropin and dropin.at_task == task_idx else MAIN_SPEAKER
 
     def emit(self, kind: str, **payload):
         self.sink({'type': kind, **payload})
@@ -172,6 +178,8 @@ def start_scenario_session(conn, user_id: int, language: str, scenario,
     seen = db.get_seen_task_goals(conn, user_id, scenario.name)
     retry = db.get_unfinished_task_goals(conn, user_id, scenario.name)
     tasks = scenario.get_session_tasks(num_tasks=num_tasks, seen_goals=seen, retry_goals=retry)
+    if scene is not None:
+        tasks, scene = schedule_dropin(scene, tasks)
     sess = _new_scenario_session(conn, user_id, language, scenario, tasks, sink, scene)
     # Unfinished goals come back in the next session of a scenario; the
     # learner is told so rather than left to wonder why one looks familiar.
@@ -186,8 +194,11 @@ def find_resumable_session(conn, user_id: int, language: str):
     db.abandon_stale_sessions(conn, user_id)
     catalogue = {s.name: s for s in scenario_catalogue()}
     while (row := db.get_resumable_session(conn, user_id, language)) is not None:
-        scenario = _played_scenario(row, catalogue.get(row['scenario_name']))
+        scenario, spec = _played_scenario(row, catalogue.get(row['scenario_name']))
         goals = {task.goal for task in scenario.tasks} if scenario else set()
+        extra = dropin_task(spec)
+        if extra:
+            goals.add(extra.goal)
         logged = row['logged_goals']
         if logged and set(logged) <= goals and len(logged) < row['tasks_total']:
             return row, scenario
@@ -196,17 +207,18 @@ def find_resumable_session(conn, user_id: int, language: str):
 
 
 def _played_scenario(row: dict, legacy):
-    """The scenario a session was played in: its stored scene rebuilt, or the
-    legacy scenario when the scene is NULL (the default composition) or no
-    longer rebuilds into this archetype. A composed scene draws a subset of
-    the archetype's tasks, so the goal check above runs against that set."""
+    """(scenario, SceneSpec or None) a session was played in: its stored
+    scene rebuilt, or the legacy scenario when the scene is NULL (the default
+    composition) or no longer rebuilds into this archetype. A composed scene
+    draws a subset of the archetype's tasks, plus its drop-in's, so the goal
+    check above runs against that set."""
     if legacy is None or row.get('scene') is None:
-        return legacy
+        return legacy, None
     try:
-        scenario, _ = compose_from_spec(SceneSpec.from_dict(row['scene']))
+        scenario, spec = compose_from_spec(SceneSpec.from_dict(row['scene']))
     except (KeyError, TypeError):
-        return legacy
-    return scenario if scenario.name == legacy.name else legacy
+        return legacy, None
+    return (scenario, spec) if scenario.name == legacy.name else (legacy, None)
 
 
 def resume_scenario_session(conn, user_id: int, language: str, row: dict, scenario,
@@ -216,17 +228,23 @@ def resume_scenario_session(conn, user_id: int, language: str, row: dict, scenar
     No transcript is stored (OPEN-37), so the conversation starts afresh;
     the tasks already logged keep their places, so the counter, the log's
     task_index and the summary carry on from where it stopped. The rest are
-    drawn again from the tasks not yet logged, as a new session would.
+    drawn again from the tasks not yet logged, as a new session would, and a
+    drop-in not yet met is placed among them again.
     """
-    by_goal = {task.goal: task for task in scenario.tasks}
+    _, spec = _played_scenario(row, scenario)
+    extra = dropin_task(spec)
+    by_goal = {task.goal: task for task in scenario.tasks + ([extra] if extra else [])}
     done = [by_goal[g] for g in row['logged_goals']]
     logged = set(row['logged_goals'])
+    pending = extra is not None and extra.goal not in logged
     rest = replace(scenario, tasks=[task for task in scenario.tasks if task.goal not in logged])
     seen = db.get_seen_task_goals(conn, user_id, scenario.name)
     retry = db.get_unfinished_task_goals(conn, user_id, scenario.name)
-    tasks = rest.get_session_tasks(num_tasks=row['tasks_total'] - len(done),
-                                   seen_goals=seen, retry_goals=retry)
-    return Session(language=language, scenario=scenario, tasks=done + tasks,
+    tasks = done + rest.get_session_tasks(num_tasks=row['tasks_total'] - len(done) - pending,
+                                          seen_goals=seen, retry_goals=retry)
+    if pending:
+        tasks, spec = schedule_dropin(spec, tasks, start=len(done))
+    return Session(language=language, scenario=scenario, tasks=tasks, scene=spec,
                    mood=row['mood'], complication=row['complication'], user_id=user_id,
                    db_session_id=row['id'], sink=sink, task_idx=len(done),
                    tasks_done=row['tasks_done'], tasks_skipped=row['tasks_missed'])
@@ -251,7 +269,7 @@ def _new_scenario_session(conn, user_id, language, scenario, tasks, sink,
     mood = random.choice(NPC_MOODS)
     complication = random.choice(scenario.complications) if scenario.complications else None
     return Session(language=language, scenario=scenario, tasks=tasks, mood=mood,
-                   complication=complication, user_id=user_id, sink=sink,
+                   complication=complication, user_id=user_id, sink=sink, scene=scene,
                    db_session_id=db.create_session(conn, user_id, scenario.name, language,
                                                    mood, complication, len(tasks),
                                                    scene=scene.as_dict() if scene else None))

@@ -2988,5 +2988,1469 @@
       "!cooking_class"
     ],
     "archetypes": []
+  },
+  {
+    "id": "dropin_queue_jumper",
+    "kind": "dropin",
+    "text": "a man steps in front of you in the line",
+    "translations": {
+      "Japanese": "男性があなたの前に割り込んでくる"
+    },
+    "requires_place_tags": [
+      "queue"
+    ],
+    "archetypes": [
+      "scenario_02",
+      "scenario_03",
+      "scenario_04",
+      "scenario_09",
+      "scenario_10",
+      "scenario_11",
+      "scenario_13",
+      "scenario_14",
+      "scenario_23",
+      "scenario_24",
+      "scenario_26",
+      "scenario_28",
+      "scenario_31",
+      "scenario_35",
+      "scenario_36",
+      "scenario_39",
+      "scenario_42",
+      "scenario_43",
+      "scenario_44",
+      "scenario_47",
+      "scenario_54",
+      "scenario_60",
+      "scenario_63",
+      "scenario_66",
+      "scenario_72"
+    ],
+    "speaker": "Man in line",
+    "speaker_translations": {
+      "Japanese": "列の男性"
+    },
+    "persona": {
+      "name_en": "Gary Holt",
+      "name_ja": "ゲーリー・ホルト",
+      "trait": "in a hurry and a little pushy, but apologetic the moment he is told",
+      "ja_register": "teineigo: plain polite です/ます, hurried and a little curt"
+    },
+    "entry_brief": "You step in front of the learner as if they were not there and say you only have a quick question.",
+    "anchor_terms": {
+      "en": [
+        "quick",
+        "just"
+      ],
+      "ja": [
+        "ちょっと",
+        "すぐ"
+      ]
+    },
+    "exit_line": {
+      "English": "Oh, sorry, I didn't realise you were waiting. I'll go to the back.",
+      "Japanese": "あ、すみません、並んでいらっしゃったんですね。後ろに並びます。"
+    },
+    "task": {
+      "goal": "Tell the man who cut in that you were next",
+      "hint": "Someone stepped in front of you. Politely tell him you were next in line.",
+      "done_when": "Learner told the man that they were next or that they had been waiting in line.",
+      "translations": {
+        "Japanese": {
+          "goal": "割り込んできた男性に、自分が先に並んでいたと伝える",
+          "hint": "前に割り込まれました。自分の番だと丁寧に伝えましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_line_question",
+    "kind": "dropin",
+    "text": "someone behind you asks what this line is for",
+    "translations": {
+      "Japanese": "後ろの人に、何の列か聞かれる"
+    },
+    "requires_place_tags": [
+      "queue"
+    ],
+    "archetypes": [
+      "scenario_02",
+      "scenario_06",
+      "scenario_09",
+      "scenario_24",
+      "scenario_26",
+      "scenario_42",
+      "scenario_43",
+      "scenario_44",
+      "scenario_54",
+      "scenario_63",
+      "scenario_66",
+      "scenario_72"
+    ],
+    "speaker": "Woman behind you",
+    "speaker_translations": {
+      "Japanese": "後ろの女性"
+    },
+    "persona": {
+      "name_en": "Nora Lindqvist",
+      "name_ja": "ノラ・リンドクヴィスト",
+      "trait": "friendly, a little unsure whether she is in the right place",
+      "ja_register": "teineigo: plain polite です/ます, slightly hesitant"
+    },
+    "entry_brief": "You have just joined the line behind the learner and are not sure it is the right one; ask them what this line is for.",
+    "anchor_terms": {
+      "en": [
+        "line",
+        "queue"
+      ],
+      "ja": [
+        "列",
+        "並んで"
+      ]
+    },
+    "exit_line": {
+      "English": "Thanks, I'll ask at the counter too, just to be sure.",
+      "Japanese": "ありがとうございます。念のため窓口でも聞いてみます。"
+    },
+    "task": {
+      "goal": "Tell the woman behind you what this line is for",
+      "hint": "Someone is unsure about the line. Tell her what people are waiting for here.",
+      "done_when": "Learner told the woman what the line is for.",
+      "translations": {
+        "Japanese": {
+          "goal": "後ろの女性に、何の列か教える",
+          "hint": "列について迷っている人がいます。ここで何を待っているのか教えてあげましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_friend_calls_busy",
+    "kind": "dropin",
+    "text": "a friend calls your phone",
+    "translations": {
+      "Japanese": "友人から電話がかかってくる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_03",
+      "scenario_08",
+      "scenario_14",
+      "scenario_21",
+      "scenario_23",
+      "scenario_25",
+      "scenario_30",
+      "scenario_33",
+      "scenario_37",
+      "scenario_38",
+      "scenario_39",
+      "scenario_47",
+      "scenario_59",
+      "scenario_60",
+      "scenario_67"
+    ],
+    "speaker": "Friend on the phone",
+    "speaker_translations": {
+      "Japanese": "電話の友人"
+    },
+    "persona": {
+      "name_en": "Yuki Tanaka",
+      "name_ja": "田中 由紀",
+      "trait": "an old friend who talks fast and wants to make weekend plans right now",
+      "ja_register": "casual speech between friends (〜だよね, 〜しようよ), no です/ます"
+    },
+    "entry_brief": "You phone the learner out of the blue, in the middle of their errand, wanting to make plans for the weekend.",
+    "anchor_terms": {
+      "en": [
+        "weekend"
+      ],
+      "ja": [
+        "週末"
+      ]
+    },
+    "exit_line": {
+      "English": "Oh, sounds like you're busy. Talk later!",
+      "Japanese": "あ、忙しそうだね。じゃあ、またあとでね！"
+    },
+    "task": {
+      "goal": "Tell your friend on the phone you'll call back later",
+      "hint": "You are busy right now. Tell your friend you will call them back.",
+      "done_when": "Learner told the friend they would call back later.",
+      "translations": {
+        "Japanese": {
+          "goal": "電話の友人に、あとでかけ直すと伝える",
+          "hint": "今は手が離せません。あとでかけ直すと伝えましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_friend_calls_eta",
+    "kind": "dropin",
+    "text": "a friend you are meeting calls to ask when you will arrive",
+    "translations": {
+      "Japanese": "待ち合わせ中の友人から、いつ着くかと電話がかかってくる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_07",
+      "scenario_09",
+      "scenario_19",
+      "scenario_29",
+      "scenario_50",
+      "scenario_53",
+      "scenario_54",
+      "scenario_72"
+    ],
+    "speaker": "Friend on the phone",
+    "speaker_translations": {
+      "Japanese": "電話の友人"
+    },
+    "persona": {
+      "name_en": "Haruto Ueda",
+      "name_ja": "上田 陽翔",
+      "trait": "easygoing, already waiting at the meeting place",
+      "ja_register": "casual speech between friends (〜だよね, 〜しようよ), no です/ます"
+    },
+    "entry_brief": "You call the learner because you are already waiting for them at the meeting place, and ask when they will get there.",
+    "anchor_terms": {
+      "en": [
+        "arrive",
+        "get here"
+      ],
+      "ja": [
+        "着く",
+        "何時"
+      ]
+    },
+    "exit_line": {
+      "English": "Okay, no rush. I'll grab a coffee while I wait.",
+      "Japanese": "了解、急がなくていいよ。コーヒーでも飲んで待ってるね。"
+    },
+    "task": {
+      "goal": "Tell your friend on the phone roughly when you'll arrive",
+      "hint": "Your friend is waiting for you. Tell them about when you will get there.",
+      "done_when": "Learner told the friend when they expect to arrive.",
+      "translations": {
+        "Japanese": {
+          "goal": "電話の友人に、だいたい何時に着くか伝える",
+          "hint": "友人が待っています。だいたいいつ着くか伝えましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_courier_mistakes_you",
+    "kind": "dropin",
+    "text": "a delivery driver mistakes you for staff",
+    "translations": {
+      "Japanese": "配達員があなたをスタッフと間違える"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_03",
+      "scenario_04",
+      "scenario_13",
+      "scenario_14",
+      "scenario_23",
+      "scenario_27",
+      "scenario_30",
+      "scenario_33",
+      "scenario_37",
+      "scenario_38",
+      "scenario_65",
+      "scenario_69"
+    ],
+    "speaker": "Delivery driver",
+    "speaker_translations": {
+      "Japanese": "配達員"
+    },
+    "persona": {
+      "name_en": "Luis Reyes",
+      "name_ja": "ルイス・レイエス",
+      "trait": "cheerful but rushed, carrying a stack of boxes on a tight schedule",
+      "ja_register": "teineigo: plain polite です/ます, brisk"
+    },
+    "entry_brief": "You come in carrying a parcel, assume the learner works here, and ask them where to put it and who can sign for it.",
+    "anchor_terms": {
+      "en": [
+        "sign",
+        "parcel",
+        "package"
+      ],
+      "ja": [
+        "サイン",
+        "荷物"
+      ]
+    },
+    "exit_line": {
+      "English": "Oh, sorry about that! I'll find someone who works here.",
+      "Japanese": "あっ、失礼しました！スタッフの方を探します。"
+    },
+    "task": {
+      "goal": "Tell the delivery driver you don't work here",
+      "hint": "The driver thinks you work here. Tell him you don't.",
+      "done_when": "Learner told the delivery driver that they do not work there or that they are a customer.",
+      "translations": {
+        "Japanese": {
+          "goal": "配達員に、自分はここのスタッフではないと伝える",
+          "hint": "配達員はあなたをここのスタッフだと思っています。ここで働いていないと伝えましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_old_friend",
+    "kind": "dropin",
+    "text": "a friend you have not seen in a while spots you",
+    "translations": {
+      "Japanese": "しばらく会っていなかった友人があなたを見つける"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_03",
+      "scenario_08",
+      "scenario_14",
+      "scenario_16",
+      "scenario_20",
+      "scenario_21",
+      "scenario_23",
+      "scenario_26",
+      "scenario_36",
+      "scenario_37",
+      "scenario_39",
+      "scenario_45",
+      "scenario_47",
+      "scenario_59",
+      "scenario_62",
+      "scenario_67"
+    ],
+    "speaker": "Old friend",
+    "speaker_translations": {
+      "Japanese": "昔の友人"
+    },
+    "persona": {
+      "name_en": "Aya Nakamura",
+      "name_ja": "中村 彩",
+      "trait": "warm and talkative, delighted at the coincidence",
+      "ja_register": "casual speech between friends (久しぶり！, 〜じゃん), no です/ます"
+    },
+    "entry_brief": "You spot the learner by chance, an old friend you have not seen for months, and come over delighted to say hello.",
+    "anchor_terms": {
+      "en": [
+        "long time",
+        "ages"
+      ],
+      "ja": [
+        "久しぶり"
+      ]
+    },
+    "exit_line": {
+      "English": "Anyway, I'll let you get on. So good to see you!",
+      "Japanese": "じゃあ、邪魔しちゃ悪いから行くね。会えてうれしかった！"
+    },
+    "task": {
+      "goal": "Suggest catching up with your friend another time",
+      "hint": "You are in the middle of something. Suggest meeting up properly another day.",
+      "done_when": "Learner suggested meeting or catching up with the friend another time.",
+      "translations": {
+        "Japanese": {
+          "goal": "友人に、また今度ゆっくり会おうと提案する",
+          "hint": "今は用事の途中です。別の日に会おうと提案しましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_second_staff",
+    "kind": "dropin",
+    "text": "another staff member asks if you need help",
+    "translations": {
+      "Japanese": "別の店員が、何かお探しかと声をかけてくる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_08",
+      "scenario_30",
+      "scenario_32",
+      "scenario_33",
+      "scenario_37",
+      "scenario_47",
+      "scenario_52",
+      "scenario_67"
+    ],
+    "speaker": "Another staff member",
+    "speaker_translations": {
+      "Japanese": "別の店員"
+    },
+    "persona": {
+      "name_en": "Priya Shah",
+      "name_ja": "プリヤ・シャー",
+      "trait": "an eager new sales assistant who wants to help every customer",
+      "ja_register": "keigo: full service honorifics (いらっしゃいませ, かしこまりました, 〜でございます)"
+    },
+    "entry_brief": "You are a second staff member who has just come onto the floor; without noticing that your colleague is already with the learner, you come over and ask if they need any help.",
+    "anchor_terms": {
+      "en": [
+        "help",
+        "looking for"
+      ],
+      "ja": [
+        "お探し",
+        "お手伝い"
+      ]
+    },
+    "exit_line": {
+      "English": "Oh, I see you're in good hands. Just call me if you need anything.",
+      "Japanese": "失礼いたしました。何かございましたら、お声がけください。"
+    },
+    "task": {
+      "goal": "Tell the second staff member you're already being helped",
+      "hint": "Another staff member offers help. Tell her someone is already helping you.",
+      "done_when": "Learner told the staff member that they are already being helped.",
+      "translations": {
+        "Japanese": {
+          "goal": "別の店員に、すでに対応してもらっていると伝える",
+          "hint": "別の店員が声をかけてきました。もう対応してもらっていると伝えましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_photo_request",
+    "kind": "dropin",
+    "text": "a tourist asks you to take a photo of her",
+    "translations": {
+      "Japanese": "観光客に写真を撮ってほしいと頼まれる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_21",
+      "scenario_25",
+      "scenario_39",
+      "scenario_41",
+      "scenario_42",
+      "scenario_43",
+      "scenario_44",
+      "scenario_54",
+      "scenario_60"
+    ],
+    "speaker": "Tourist",
+    "speaker_translations": {
+      "Japanese": "観光客"
+    },
+    "persona": {
+      "name_en": "Lena Vogel",
+      "name_ja": "レーナ・フォーゲル",
+      "trait": "a cheerful visitor on holiday, holding out her phone",
+      "ja_register": "teineigo: plain polite です/ます, friendly and a little apologetic"
+    },
+    "entry_brief": "You are on holiday; you hold out your phone and ask the learner if they would mind taking a photo of you.",
+    "anchor_terms": {
+      "en": [
+        "photo",
+        "picture"
+      ],
+      "ja": [
+        "写真"
+      ]
+    },
+    "exit_line": {
+      "English": "Thank you, have a lovely day!",
+      "Japanese": "ありがとうございました。よい一日を！"
+    },
+    "task": {
+      "goal": "Agree to take the tourist's photo",
+      "hint": "A tourist asks for a favour. Say you are happy to take the photo.",
+      "done_when": "Learner agreed to take the photo.",
+      "translations": {
+        "Japanese": {
+          "goal": "観光客の写真を撮ってあげると答える",
+          "hint": "観光客に頼まれました。快く引き受けましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_lost_child",
+    "kind": "dropin",
+    "text": "a worried father asks if you have seen his son",
+    "translations": {
+      "Japanese": "心配そうな父親に、息子を見かけなかったか聞かれる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_20",
+      "scenario_21",
+      "scenario_26",
+      "scenario_39",
+      "scenario_43",
+      "scenario_55",
+      "scenario_66"
+    ],
+    "speaker": "Worried father",
+    "speaker_translations": {
+      "Japanese": "心配そうな父親"
+    },
+    "persona": {
+      "name_en": "Daniel Brooks",
+      "name_ja": "ダニエル・ブルックス",
+      "trait": "anxious, looking around constantly, grateful for any help",
+      "ja_register": "teineigo: plain polite です/ます, anxious and hurried"
+    },
+    "entry_brief": "You rush up to the learner, worried: you have lost sight of your six-year-old son in a red cap, and you ask whether they have seen him.",
+    "anchor_terms": {
+      "en": [
+        "son",
+        "red cap"
+      ],
+      "ja": [
+        "息子",
+        "赤い帽子"
+      ]
+    },
+    "exit_line": {
+      "English": "Oh, there he is! Thank you, sorry to bother you.",
+      "Japanese": "あっ、いました！すみません、ありがとうございました。"
+    },
+    "task": {
+      "goal": "Tell the father whether you've seen his son",
+      "hint": "A father is looking for his child. Tell him whether you have seen the boy.",
+      "done_when": "Learner told the father whether they had seen the boy.",
+      "translations": {
+        "Japanese": {
+          "goal": "父親に、男の子を見かけたかどうか伝える",
+          "hint": "父親が子どもを探しています。見かけたかどうか答えましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_waiting_room_chat",
+    "kind": "dropin",
+    "text": "a woman who is waiting too asks how long you have been here",
+    "translations": {
+      "Japanese": "同じく待っている女性に、どのくらい待っているか聞かれる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_04",
+      "scenario_10",
+      "scenario_15",
+      "scenario_51",
+      "scenario_71"
+    ],
+    "speaker": "Woman waiting",
+    "speaker_translations": {
+      "Japanese": "待っている女性"
+    },
+    "persona": {
+      "name_en": "Margaret Ellis",
+      "name_ja": "マーガレット・エリス",
+      "trait": "an elderly woman, chatty and a little impatient about the wait",
+      "ja_register": "teineigo with a gentle older-speaker tone (〜ですねえ, 〜かしらね)"
+    },
+    "entry_brief": "You are waiting too and getting restless; you lean over and ask the learner how long they have been waiting.",
+    "anchor_terms": {
+      "en": [
+        "waiting",
+        "wait"
+      ],
+      "ja": [
+        "待って"
+      ]
+    },
+    "exit_line": {
+      "English": "Well, we'll just have to be patient, won't we.",
+      "Japanese": "じゃあ、お互い気長に待ちましょうね。"
+    },
+    "task": {
+      "goal": "Tell the woman how long you've been waiting",
+      "hint": "Someone asks about the wait. Tell her how long you have been here.",
+      "done_when": "Learner told the woman how long they had been waiting.",
+      "translations": {
+        "Japanese": {
+          "goal": "女性に、どのくらい待っているか伝える",
+          "hint": "待ち時間について聞かれました。どのくらいここにいるか答えましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_new_neighbor_hello",
+    "kind": "dropin",
+    "text": "a neighbor comes over to say hello",
+    "translations": {
+      "Japanese": "近所の人があいさつに来る"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_12",
+      "scenario_49"
+    ],
+    "speaker": "Neighbor",
+    "speaker_translations": {
+      "Japanese": "近所の人"
+    },
+    "persona": {
+      "name_en": "Ruth Bennett",
+      "name_ja": "ルース・ベネット",
+      "trait": "a friendly retired neighbor who has lived on this street for thirty years",
+      "ja_register": "teineigo with a gentle older-speaker tone (〜ですねえ, 〜かしらね)"
+    },
+    "entry_brief": "You live next door; seeing someone viewing the property, you pop your head in to say hello and introduce yourself.",
+    "anchor_terms": {
+      "en": [
+        "next door",
+        "neighbor"
+      ],
+      "ja": [
+        "隣",
+        "近所"
+      ]
+    },
+    "exit_line": {
+      "English": "Well, I won't keep you. I hope we'll be neighbors!",
+      "Japanese": "お邪魔しました。ご近所になれたらうれしいですねえ。"
+    },
+    "task": {
+      "goal": "Ask the neighbor what the neighborhood is like",
+      "hint": "A neighbor stops by. Ask her what it is like to live around here.",
+      "done_when": "Learner asked the neighbor what the neighborhood or living there is like.",
+      "translations": {
+        "Japanese": {
+          "goal": "近所の人に、このあたりの住み心地を尋ねる",
+          "hint": "近所の人が来ました。このあたりの暮らしについて聞いてみましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_upstairs_tenant",
+    "kind": "dropin",
+    "text": "a tenant from upstairs drops by about a similar problem",
+    "translations": {
+      "Japanese": "上の階の住人が、似た問題のことで顔を出す"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_76"
+    ],
+    "speaker": "Tenant from upstairs",
+    "speaker_translations": {
+      "Japanese": "上の階の住人"
+    },
+    "persona": {
+      "name_en": "Marco Silva",
+      "name_ja": "マルコ・シルバ",
+      "trait": "a frustrated tenant who has also been waiting weeks for repairs",
+      "ja_register": "teineigo: plain polite です/ます, frustrated but civil"
+    },
+    "entry_brief": "You live upstairs; hearing the landlord is here, you knock on the open door to mention that your flat has had problems too.",
+    "anchor_terms": {
+      "en": [
+        "upstairs",
+        "repair"
+      ],
+      "ja": [
+        "上の階",
+        "修理"
+      ]
+    },
+    "exit_line": {
+      "English": "Right, I'll let you two talk. Knock on my door later.",
+      "Japanese": "じゃあ、お話の邪魔はしませんので。あとでうちに寄ってください。"
+    },
+    "task": {
+      "goal": "Ask the other tenant whether they have the same problem",
+      "hint": "Another tenant drops by. Ask whether their flat has the same problem as yours.",
+      "done_when": "Learner asked the other tenant whether they have the same or a similar problem.",
+      "translations": {
+        "Japanese": {
+          "goal": "別の住人に、同じ問題があるか尋ねる",
+          "hint": "別の住人が来ました。同じ問題がないか聞いてみましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_lost_courier",
+    "kind": "dropin",
+    "text": "a courier cannot find a neighbor's door",
+    "translations": {
+      "Japanese": "配達員が近所の部屋を探している"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_70"
+    ],
+    "speaker": "Courier",
+    "speaker_translations": {
+      "Japanese": "配達員"
+    },
+    "persona": {
+      "name_en": "Ben Wallace",
+      "name_ja": "ベン・ウォレス",
+      "trait": "polite but lost, squinting at a smudged address label",
+      "ja_register": "teineigo: plain polite です/ます, brisk"
+    },
+    "entry_brief": "You are delivering a parcel for apartment 4B but cannot find it; you ask the learner, who lives here, where it is.",
+    "anchor_terms": {
+      "en": [
+        "4B"
+      ],
+      "ja": [
+        "4B"
+      ]
+    },
+    "exit_line": {
+      "English": "Got it, thanks. You've saved me a lot of time.",
+      "Japanese": "わかりました、ありがとうございます。助かりました。"
+    },
+    "task": {
+      "goal": "Tell the courier where to find apartment 4B",
+      "hint": "You live here. Tell him where apartment 4B is.",
+      "done_when": "Learner told the courier where apartment 4B is.",
+      "translations": {
+        "Japanese": {
+          "goal": "配達員に、4B号室の場所を教える",
+          "hint": "あなたはここの住人です。4B号室がどこにあるか教えましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_drink_offer",
+    "kind": "dropin",
+    "text": "an assistant offers you something to drink",
+    "translations": {
+      "Japanese": "アシスタントが飲み物をすすめてくる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_17",
+      "scenario_18",
+      "scenario_34",
+      "scenario_46",
+      "scenario_48",
+      "scenario_73",
+      "scenario_74",
+      "scenario_77",
+      "scenario_78",
+      "scenario_79",
+      "scenario_80"
+    ],
+    "speaker": "Assistant",
+    "speaker_translations": {
+      "Japanese": "アシスタント"
+    },
+    "persona": {
+      "name_en": "Hannah Lee",
+      "name_ja": "ハンナ・リー",
+      "trait": "a polite, unobtrusive assistant",
+      "ja_register": "keigo: full service honorifics (〜でございます, いかがなさいますか)"
+    },
+    "entry_brief": "You come in quietly, apologise for interrupting, and offer the learner something to drink: water, tea or coffee.",
+    "anchor_terms": {
+      "en": [
+        "coffee",
+        "tea",
+        "water",
+        "drink"
+      ],
+      "ja": [
+        "お飲み物",
+        "コーヒー",
+        "お茶",
+        "お水"
+      ]
+    },
+    "exit_line": {
+      "English": "Of course. Sorry to interrupt, please carry on.",
+      "Japanese": "かしこまりました。お邪魔いたしました。どうぞお続けください。"
+    },
+    "task": {
+      "goal": "Answer the assistant's offer of a drink",
+      "hint": "You are offered a drink. Say what you would like, or politely say no thank you.",
+      "done_when": "Learner chose a drink or politely declined the offer.",
+      "translations": {
+        "Japanese": {
+          "goal": "アシスタントの飲み物のすすめに答える",
+          "hint": "飲み物をすすめられました。欲しいものを伝えるか、丁寧に断りましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_room_booked",
+    "kind": "dropin",
+    "text": "a colleague says she has the room booked next",
+    "translations": {
+      "Japanese": "同僚が、次にこの部屋を予約していると言う"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_74",
+      "scenario_78"
+    ],
+    "speaker": "Colleague",
+    "speaker_translations": {
+      "Japanese": "同僚"
+    },
+    "persona": {
+      "name_en": "Olivia Grant",
+      "name_ja": "オリビア・グラント",
+      "trait": "apologetic but firm, with her team waiting outside",
+      "ja_register": "teineigo: plain polite です/ます, businesslike"
+    },
+    "entry_brief": "You knock and open the door: you have this room booked next, your team is waiting outside, and you ask how long they will be.",
+    "anchor_terms": {
+      "en": [
+        "booked",
+        "room"
+      ],
+      "ja": [
+        "予約",
+        "部屋"
+      ]
+    },
+    "exit_line": {
+      "English": "Okay, I'll tell my team. Just knock when you're done.",
+      "Japanese": "わかりました、チームに伝えておきます。終わったら声をかけてください。"
+    },
+    "task": {
+      "goal": "Ask the colleague for a few more minutes in the room",
+      "hint": "Someone needs the room. Ask politely for a little more time.",
+      "done_when": "Learner asked the colleague for more time in the room.",
+      "translations": {
+        "Japanese": {
+          "goal": "同僚に、もう少し部屋を使わせてほしいと頼む",
+          "hint": "部屋を使いたい人が来ました。もう少し時間をくださいと丁寧に頼みましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_borrow_pen",
+    "kind": "dropin",
+    "text": "a man filling in a form asks to borrow your pen",
+    "translations": {
+      "Japanese": "書類を書いている男性に、ペンを貸してほしいと頼まれる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_06",
+      "scenario_07",
+      "scenario_10",
+      "scenario_11",
+      "scenario_24",
+      "scenario_28",
+      "scenario_31",
+      "scenario_35",
+      "scenario_36",
+      "scenario_51"
+    ],
+    "speaker": "Man with a form",
+    "speaker_translations": {
+      "Japanese": "書類を書いている男性"
+    },
+    "persona": {
+      "name_en": "Kenji Ito",
+      "name_ja": "伊藤 健二",
+      "trait": "apologetic, has forgotten his own pen",
+      "ja_register": "teineigo: plain polite です/ます, apologetic (すみません, 〜てもいいですか)"
+    },
+    "entry_brief": "You are filling in a form nearby, realise you have no pen, and politely ask the learner if you could borrow theirs for a moment.",
+    "anchor_terms": {
+      "en": [
+        "pen"
+      ],
+      "ja": [
+        "ペン"
+      ]
+    },
+    "exit_line": {
+      "English": "Thanks, I'll give it right back.",
+      "Japanese": "ありがとうございます。すぐお返しします。"
+    },
+    "task": {
+      "goal": "Lend the man your pen",
+      "hint": "Someone needs a pen. Say he can borrow yours.",
+      "done_when": "Learner agreed to lend the pen.",
+      "translations": {
+        "Japanese": {
+          "goal": "男性にペンを貸してあげる",
+          "hint": "ペンがなくて困っている人がいます。貸してあげると伝えましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_ask_recommendation",
+    "kind": "dropin",
+    "text": "another customer asks what you would recommend",
+    "translations": {
+      "Japanese": "ほかのお客さんに、おすすめを聞かれる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_01",
+      "scenario_03",
+      "scenario_14",
+      "scenario_21",
+      "scenario_23",
+      "scenario_39",
+      "scenario_41",
+      "scenario_60"
+    ],
+    "speaker": "Another customer",
+    "speaker_translations": {
+      "Japanese": "ほかのお客さん"
+    },
+    "persona": {
+      "name_en": "Sophie Martin",
+      "name_ja": "ソフィー・マルタン",
+      "trait": "curious and indecisive, here for the first time",
+      "ja_register": "teineigo: plain polite です/ます, friendly"
+    },
+    "entry_brief": "It is your first time here and you cannot decide; you turn to the learner and ask what they would recommend.",
+    "anchor_terms": {
+      "en": [
+        "recommend",
+        "good here"
+      ],
+      "ja": [
+        "おすすめ"
+      ]
+    },
+    "exit_line": {
+      "English": "Thanks, I'll have a think!",
+      "Japanese": "ありがとうございます。ちょっと考えてみます！"
+    },
+    "task": {
+      "goal": "Recommend something to the other customer",
+      "hint": "Another customer can't decide. Recommend something you like here.",
+      "done_when": "Learner recommended something to the other customer.",
+      "translations": {
+        "Japanese": {
+          "goal": "ほかのお客さんに、おすすめを教える",
+          "hint": "迷っているお客さんがいます。ここで好きなものをすすめてみましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_watch_my_bag",
+    "kind": "dropin",
+    "text": "a traveler asks you to watch his bag",
+    "translations": {
+      "Japanese": "旅行者に荷物を見ていてほしいと頼まれる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_02",
+      "scenario_09",
+      "scenario_53",
+      "scenario_54",
+      "scenario_64",
+      "scenario_68",
+      "scenario_72"
+    ],
+    "speaker": "Traveler",
+    "speaker_translations": {
+      "Japanese": "旅行者"
+    },
+    "persona": {
+      "name_en": "Victor Hale",
+      "name_ja": "ビクター・ヘイル",
+      "trait": "flustered, juggling a coffee and a phone",
+      "ja_register": "teineigo: plain polite です/ます, hurried"
+    },
+    "entry_brief": "You are in a rush and ask the learner to keep an eye on your suitcase for a minute while you run to buy something.",
+    "anchor_terms": {
+      "en": [
+        "bag",
+        "suitcase"
+      ],
+      "ja": [
+        "荷物",
+        "スーツケース"
+      ]
+    },
+    "exit_line": {
+      "English": "Right, fair enough. I'll take it with me.",
+      "Japanese": "そうですよね。自分で持っていきます。"
+    },
+    "task": {
+      "goal": "Politely decline to watch a stranger's bag",
+      "hint": "Watching a stranger's bag is not a good idea here. Say no politely.",
+      "done_when": "Learner politely declined to watch the bag.",
+      "translations": {
+        "Japanese": {
+          "goal": "知らない人の荷物番を丁寧に断る",
+          "hint": "ここで他人の荷物を預かるのはよくありません。丁寧に断りましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_last_one",
+    "kind": "dropin",
+    "text": "another shopper wants the same item",
+    "translations": {
+      "Japanese": "別のお客さんが同じ商品をほしがる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_08",
+      "scenario_30",
+      "scenario_32",
+      "scenario_37",
+      "scenario_47",
+      "scenario_59",
+      "scenario_67"
+    ],
+    "speaker": "Another shopper",
+    "speaker_translations": {
+      "Japanese": "別のお客さん"
+    },
+    "persona": {
+      "name_en": "Grace Kim",
+      "name_ja": "グレース・キム",
+      "trait": "polite but determined, has been hunting for this item for weeks",
+      "ja_register": "teineigo: plain polite です/ます, polite but persistent"
+    },
+    "entry_brief": "You notice the learner looking at the item you came for, which seems to be the last one, and politely ask whether they are going to take it.",
+    "anchor_terms": {
+      "en": [
+        "last one"
+      ],
+      "ja": [
+        "最後"
+      ]
+    },
+    "exit_line": {
+      "English": "I see. I'll ask if they have more in the back.",
+      "Japanese": "そうですか。在庫がないか聞いてみます。"
+    },
+    "task": {
+      "goal": "Tell the other shopper whether you're taking the item",
+      "hint": "Someone else wants the last one. Tell her whether you plan to buy it.",
+      "done_when": "Learner told the other shopper whether they are taking the item.",
+      "translations": {
+        "Japanese": {
+          "goal": "別のお客さんに、その商品を買うつもりか伝える",
+          "hint": "ほかにも欲しい人がいます。買うつもりかどうか伝えましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_spare_ticket",
+    "kind": "dropin",
+    "text": "a fan asks if you have a spare ticket",
+    "translations": {
+      "Japanese": "ファンに、余っているチケットがないか聞かれる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_63"
+    ],
+    "speaker": "Fan",
+    "speaker_translations": {
+      "Japanese": "ファン"
+    },
+    "persona": {
+      "name_en": "Leo Turner",
+      "name_ja": "レオ・ターナー",
+      "trait": "an excited fan desperate to get into the sold-out show",
+      "ja_register": "teineigo: plain polite です/ます, excited"
+    },
+    "entry_brief": "The show is sold out and you are desperate to get in; you ask the learner whether they happen to have a spare ticket.",
+    "anchor_terms": {
+      "en": [
+        "spare",
+        "ticket"
+      ],
+      "ja": [
+        "チケット",
+        "余って"
+      ]
+    },
+    "exit_line": {
+      "English": "Ah, okay, worth a try! Enjoy the show.",
+      "Japanese": "そうですか、聞いてみてよかったです。楽しんでくださいね！"
+    },
+    "task": {
+      "goal": "Tell the fan whether you have a spare ticket",
+      "hint": "A fan is looking for a ticket. Tell him whether you have one to spare.",
+      "done_when": "Learner told the fan whether they had a spare ticket.",
+      "translations": {
+        "Japanese": {
+          "goal": "ファンに、余っているチケットがあるかどうか伝える",
+          "hint": "チケットを探しているファンがいます。余りがあるかどうか答えましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_porter_suitcase",
+    "kind": "dropin",
+    "text": "a porter asks whether a suitcase is yours",
+    "translations": {
+      "Japanese": "ポーターに、スーツケースがあなたのものか聞かれる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_05"
+    ],
+    "speaker": "Porter",
+    "speaker_translations": {
+      "Japanese": "ポーター"
+    },
+    "persona": {
+      "name_en": "Samuel Ortiz",
+      "name_ja": "サミュエル・オルティス",
+      "trait": "courteous and unhurried, used to sorting out luggage mix-ups",
+      "ja_register": "keigo: full service honorifics (いらっしゃいませ, かしこまりました, 〜でございます)"
+    },
+    "entry_brief": "A black suitcase has been left by the entrance; you approach the learner and ask politely whether it is theirs.",
+    "anchor_terms": {
+      "en": [
+        "suitcase"
+      ],
+      "ja": [
+        "スーツケース"
+      ]
+    },
+    "exit_line": {
+      "English": "Thank you. I'll take care of it.",
+      "Japanese": "かしこまりました。こちらで対応いたします。"
+    },
+    "task": {
+      "goal": "Tell the porter whether the suitcase is yours",
+      "hint": "A porter found a suitcase. Tell him whether it belongs to you.",
+      "done_when": "Learner told the porter whether the suitcase belongs to them.",
+      "translations": {
+        "Japanese": {
+          "goal": "ポーターに、スーツケースが自分のものかどうか伝える",
+          "hint": "ポーターがスーツケースを見つけました。自分のものかどうか答えましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_late_friend",
+    "kind": "dropin",
+    "text": "a friend from your group arrives late",
+    "translations": {
+      "Japanese": "グループの友人が遅れてやって来る"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_55",
+      "scenario_56",
+      "scenario_57"
+    ],
+    "speaker": "Late friend",
+    "speaker_translations": {
+      "Japanese": "遅れてきた友人"
+    },
+    "persona": {
+      "name_en": "Sho Kobayashi",
+      "name_ja": "小林 翔",
+      "trait": "breathless and apologetic, just off the train",
+      "ja_register": "casual speech between friends (〜だよね, 〜しようよ), no です/ます"
+    },
+    "entry_brief": "You arrive late and out of breath, apologise, and ask the learner what you have missed and what has been sorted out so far.",
+    "anchor_terms": {
+      "en": [
+        "sorry",
+        "late"
+      ],
+      "ja": [
+        "遅れて",
+        "ごめん"
+      ]
+    },
+    "exit_line": {
+      "English": "Perfect, thanks. I'll go grab us some drinks.",
+      "Japanese": "了解、ありがとう！飲み物買ってくるね。"
+    },
+    "task": {
+      "goal": "Tell your late friend what you've arranged so far",
+      "hint": "Your friend missed the start. Tell them what you have sorted out.",
+      "done_when": "Learner told the friend what had been arranged so far.",
+      "translations": {
+        "Japanese": {
+          "goal": "遅れてきた友人に、ここまで決まったことを伝える",
+          "hint": "友人は最初を聞いていません。ここまで決めたことを伝えましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_first_time",
+    "kind": "dropin",
+    "text": "another participant asks if it is your first time",
+    "translations": {
+      "Japanese": "ほかの参加者に、初めてかどうか聞かれる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_20",
+      "scenario_41",
+      "scenario_61",
+      "scenario_62"
+    ],
+    "speaker": "Another participant",
+    "speaker_translations": {
+      "Japanese": "ほかの参加者"
+    },
+    "persona": {
+      "name_en": "Mei Lin",
+      "name_ja": "リン・メイ",
+      "trait": "a friendly regular, happy to chat",
+      "ja_register": "teineigo: plain polite です/ます, friendly and chatty"
+    },
+    "entry_brief": "You are a regular here; you smile at the learner and ask whether this is their first time.",
+    "anchor_terms": {
+      "en": [
+        "first time"
+      ],
+      "ja": [
+        "初めて"
+      ]
+    },
+    "exit_line": {
+      "English": "Nice! I hope you enjoy it.",
+      "Japanese": "そうなんですね！楽しみましょうね。"
+    },
+    "task": {
+      "goal": "Tell the other participant whether it's your first time",
+      "hint": "Someone is making conversation. Tell them whether you have been here before.",
+      "done_when": "Learner told the participant whether it is their first time.",
+      "translations": {
+        "Japanese": {
+          "goal": "ほかの参加者に、初めてかどうか伝える",
+          "hint": "話しかけられました。前に来たことがあるかどうか答えましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_tow_truck",
+    "kind": "dropin",
+    "text": "a tow-truck driver stops to check on you",
+    "translations": {
+      "Japanese": "レッカー車の運転手が様子を見に止まる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_75"
+    ],
+    "speaker": "Tow-truck driver",
+    "speaker_translations": {
+      "Japanese": "レッカー車の運転手"
+    },
+    "persona": {
+      "name_en": "Frank Dolan",
+      "name_ja": "フランク・ドーラン",
+      "trait": "gruff but kind, has seen a thousand roadside stops",
+      "ja_register": "teineigo: plain polite です/ます, plain-spoken"
+    },
+    "entry_brief": "You pull over behind the learner's car in your tow truck and lean out to ask whether they need a tow or any help.",
+    "anchor_terms": {
+      "en": [
+        "tow",
+        "help"
+      ],
+      "ja": [
+        "レッカー",
+        "大丈夫"
+      ]
+    },
+    "exit_line": {
+      "English": "Alright then, take care out here.",
+      "Japanese": "そうですか。じゃあ、気をつけて。"
+    },
+    "task": {
+      "goal": "Tell the tow-truck driver whether you need help",
+      "hint": "A driver stops to help. Tell him whether you need anything.",
+      "done_when": "Learner told the driver whether they need help.",
+      "translations": {
+        "Japanese": {
+          "goal": "レッカー車の運転手に、助けが必要かどうか伝える",
+          "hint": "運転手が止まってくれました。助けが必要かどうか答えましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_passenger_friend",
+    "kind": "dropin",
+    "text": "your friend in the passenger seat wants to order too",
+    "translations": {
+      "Japanese": "助手席の友人も注文したがる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_40"
+    ],
+    "speaker": "Friend in the car",
+    "speaker_translations": {
+      "Japanese": "助手席の友人"
+    },
+    "persona": {
+      "name_en": "Mai Yamada",
+      "name_ja": "山田 舞",
+      "trait": "hungry and indecisive, reading the menu board out loud",
+      "ja_register": "casual speech between friends (〜だよね, 〜しようよ), no です/ます"
+    },
+    "entry_brief": "You are sitting in the passenger seat; you lean over and say you are hungry too and want something, but cannot decide.",
+    "anchor_terms": {
+      "en": [
+        "hungry"
+      ],
+      "ja": [
+        "お腹",
+        "すいた"
+      ]
+    },
+    "exit_line": {
+      "English": "Okay, okay, just get me the same as you!",
+      "Japanese": "じゃあ、同じのでいいや！"
+    },
+    "task": {
+      "goal": "Ask your friend what they want to order",
+      "hint": "Your friend is hungry too. Ask what they would like.",
+      "done_when": "Learner asked the friend what they want to order.",
+      "translations": {
+        "Japanese": {
+          "goal": "友人に、何を注文したいか聞く",
+          "hint": "友人もお腹がすいています。何がいいか聞いてみましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_other_pet_owner",
+    "kind": "dropin",
+    "text": "another pet owner asks about your pet",
+    "translations": {
+      "Japanese": "ほかの飼い主に、ペットのことを聞かれる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_22"
+    ],
+    "speaker": "Another pet owner",
+    "speaker_translations": {
+      "Japanese": "ほかの飼い主"
+    },
+    "persona": {
+      "name_en": "Clara Novak",
+      "name_ja": "クララ・ノヴァク",
+      "trait": "a chatty dog lover with a nervous beagle on a lead",
+      "ja_register": "teineigo: plain polite です/ます, chatty"
+    },
+    "entry_brief": "You are waiting with your nervous beagle; you smile at the learner and ask what their pet's name is.",
+    "anchor_terms": {
+      "en": [
+        "name"
+      ],
+      "ja": [
+        "名前"
+      ]
+    },
+    "exit_line": {
+      "English": "Oh, they're calling us. I hope it goes well!",
+      "Japanese": "あ、呼ばれました。お大事に！"
+    },
+    "task": {
+      "goal": "Tell the other pet owner your pet's name",
+      "hint": "Someone is curious about your pet. Tell her its name.",
+      "done_when": "Learner told the other owner their pet's name.",
+      "translations": {
+        "Japanese": {
+          "goal": "ほかの飼い主に、自分のペットの名前を教える",
+          "hint": "ペットのことを聞かれました。名前を教えてあげましょう。"
+        }
+      },
+      "phase": 2
+    }
+  },
+  {
+    "id": "dropin_new_look_opinion",
+    "kind": "dropin",
+    "text": "another client asks what you think of how it turned out",
+    "translations": {
+      "Japanese": "ほかのお客さんに、仕上がりの感想を聞かれる"
+    },
+    "requires_place_tags": [],
+    "archetypes": [
+      "scenario_15",
+      "scenario_58"
+    ],
+    "speaker": "Another client",
+    "speaker_translations": {
+      "Japanese": "ほかのお客さん"
+    },
+    "persona": {
+      "name_en": "Jade Wilson",
+      "name_ja": "ジェイド・ウィルソン",
+      "trait": "excited and a little nervous about how it turned out",
+      "ja_register": "teineigo: plain polite です/ます, excited"
+    },
+    "entry_brief": "You have just finished your appointment; still excited, you show the learner the result and ask what they think of it.",
+    "anchor_terms": {
+      "en": [
+        "think"
+      ],
+      "ja": [
+        "どう"
+      ]
+    },
+    "exit_line": {
+      "English": "Thanks! I was so nervous. I'll let you get back to it.",
+      "Japanese": "ありがとうございます！緊張してたんです。じゃあ、失礼しますね。"
+    },
+    "task": {
+      "goal": "Tell the other client what you think of how it turned out",
+      "hint": "Someone wants your opinion. Tell her what you think of it.",
+      "done_when": "Learner gave the client an opinion on the result.",
+      "translations": {
+        "Japanese": {
+          "goal": "ほかのお客さんに、仕上がりの感想を伝える",
+          "hint": "感想を聞かれました。どう思うか伝えましょう。"
+        }
+      },
+      "phase": 2
+    }
   }
 ]

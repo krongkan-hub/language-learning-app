@@ -97,7 +97,9 @@ def extract(scenarios: dict, existing: dict) -> dict:
     }
     pools = {'archetypes': archetypes, 'places': places,
              'characters': characters, 'events': events}
-    return {name: [{k: row[k] for k in key_order[name]} for row in pool.values()]
+    # A drop-in event's own fields (speaker, persona, task...) follow the
+    # shared ones untouched.
+    return {name: [{**{k: row[k] for k in key_order[name]}, **row} for row in pool.values()]
             for name, pool in pools.items()}
 
 
