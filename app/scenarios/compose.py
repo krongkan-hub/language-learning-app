@@ -5,7 +5,9 @@ character and the complications that place can host.
 session, actor, coach and judge take it unchanged, together with the
 `SceneSpec` that names its parts. `compose_from_spec` rebuilds the same scene
 from a spec (resume, `--seed`), and `default_spec` names the composition that
-is exactly the legacy scenario. Plan: docs/plans/dynamic-scenarios.md.
+is exactly the legacy scenario. A spec may also schedule one drop-in
+character (DROPIN_PROBABILITY), whose task `schedule_dropin` places in the
+session's drawn tasks. Plan: docs/plans/dynamic-scenarios.md.
 
 The CLI's random offer serves one unless LANGUAGE_COACH_COMPOSE=0, and so does
 `--seed N` (app/cli/state.py composed_scene).
@@ -15,16 +17,30 @@ import json
 import random
 import re
 from dataclasses import asdict, dataclass, replace
-from typing import Dict, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from .builtins import scenarios_by_archetype
-from .models import Scenario
+from .models import Scenario, Task
 from .parts import Character, Parts, load_parts
 
 SPEC_VERSION = 1
 
+# Chance that a composed scene schedules a drop-in character. 0 until the
+# drop-in runtime (plan PR 7) can play one; the tests force it to 1.
+DROPIN_PROBABILITY = 0.0
+# The session length the drop-in's target slot is drawn for: the default of
+# Scenario.get_session_tasks. schedule_dropin snaps it to the drawn session.
+_SESSION_TASKS = 10
+
 PARTS: Parts = load_parts()
 ARCHETYPES: Dict[str, Scenario] = scenarios_by_archetype()
+
+
+@dataclass(frozen=True)
+class DropinSlot:
+    """A drop-in and the session task index its task takes."""
+    id: str
+    at_task: int
 
 
 @dataclass(frozen=True)
@@ -34,8 +50,7 @@ class SceneSpec:
     character: str
     events: Tuple[str, ...]
     seed: Optional[int] = None
-    # Drop-in characters arrive with PR 6 of the plan.
-    dropin: None = None
+    dropin: Optional[DropinSlot] = None
     v: int = SPEC_VERSION
 
     def as_dict(self) -> dict:
@@ -46,7 +61,8 @@ class SceneSpec:
     @classmethod
     def from_dict(cls, d: dict) -> 'SceneSpec':
         return cls(archetype=d['archetype'], place=d['place'], character=d['character'],
-                   events=tuple(d['events']), seed=d.get('seed'), dropin=None,
+                   events=tuple(d['events']), seed=d.get('seed'),
+                   dropin=DropinSlot(**d['dropin']) if d.get('dropin') else None,
                    v=d.get('v', SPEC_VERSION))
 
     def signature(self) -> str:
@@ -79,15 +95,50 @@ def compose(archetype: str, rng: random.Random) -> Tuple[Scenario, SceneSpec]:
     ambient = [e.id for e in fitting if not e.archetypes]
     if ambient:
         events.append(r.choice(ambient))
+    # Drawn last, and only when it can happen, so a seed names the same
+    # place, character and events whatever the probability.
+    dropin = None
+    if DROPIN_PROBABILITY > 0 and r.random() < DROPIN_PROBABILITY:
+        fitting_dropins = PARTS.dropins_for(archetype, place.id)
+        if fitting_dropins:
+            dropin = DropinSlot(r.choice(fitting_dropins).id, r.randrange(1, _SESSION_TASKS))
     spec = SceneSpec(archetype=archetype, place=place.id, character=character.id,
-                     events=tuple(events), seed=seed)
+                     events=tuple(events), seed=seed, dropin=dropin)
     return compose_from_spec(spec)
+
+
+def dropin_task(spec: Optional[SceneSpec]) -> Optional[Task]:
+    """The task of the drop-in `spec` schedules, if any."""
+    if spec is None or spec.dropin is None:
+        return None
+    return PARTS.dropins[spec.dropin.id].task
+
+
+def schedule_dropin(spec: SceneSpec, tasks: List[Task],
+                    start: int = 0) -> Tuple[List[Task], SceneSpec]:
+    """Insert the spec's drop-in task into a drawn session, after task
+    `start` at the earliest (a resumed session's first new task stays the
+    main NPC's), and return the tasks with the spec of what was placed.
+
+    The drop-in goes between two phase-2 tasks, so it is never first or
+    last and never next to an opening or closing task; of those slots, the
+    one nearest the drawn `at_task`. With no such slot there is no drop-in.
+    """
+    if spec.dropin is None:
+        return tasks, spec
+    slots = [k for k in range(start + 1, len(tasks))
+             if tasks[k - 1].phase == 2 and tasks[k].phase == 2]
+    if not slots:
+        return tasks, replace(spec, dropin=None)
+    k = min(slots, key=lambda k: (abs(k - spec.dropin.at_task), k))
+    return (tasks[:k] + [dropin_task(spec)] + tasks[k:],
+            replace(spec, dropin=replace(spec.dropin, at_task=k)))
 
 
 def compose_from_spec(spec: SceneSpec) -> Tuple[Scenario, SceneSpec]:
     """Rebuild a scene. A part id that no longer exists, or no longer fits,
-    falls back to the archetype's default (or is dropped, for an event); the
-    returned spec says what was actually used."""
+    falls back to the archetype's default (or is dropped, for an event or a
+    drop-in); the returned spec says what was actually used."""
     a = PARTS.archetypes[spec.archetype]
     legacy = ARCHETYPES[spec.archetype]
     eligible = {p.id for p in PARTS.eligible_places(spec.archetype)}
@@ -97,7 +148,11 @@ def compose_from_spec(spec: SceneSpec) -> Tuple[Scenario, SceneSpec]:
         character = PARTS.characters[a.default_character]
     fitting = {e.id for e in PARTS.events_for(spec.archetype, place.id)}
     events = tuple(eid for eid in spec.events if eid in fitting)
-    spec = replace(spec, place=place.id, character=character.id, events=events)
+    dropin = spec.dropin
+    if dropin is not None and dropin.id not in {d.id for d in PARTS.dropins_for(spec.archetype,
+                                                                              place.id)}:
+        dropin = None
+    spec = replace(spec, place=place.id, character=character.id, events=events, dropin=dropin)
 
     # `name` stays the archetype's: sessions, task logs, mistakes and mastery
     # are keyed by it. A drawn place shows only through the translations,

@@ -1,14 +1,17 @@
 """Composed scenes (app/scenarios/compose.py): the default composition is the
 legacy scenario, a seed reproduces its scene and tasks, every draw keeps the
-part constraints, and a spec survives a round trip and a vanished part."""
+part constraints, a spec survives a round trip and a vanished part, and a
+drop-in is scheduled only where the plan allows (and, by default, never)."""
+import dataclasses
 import hashlib
+import json
 import random
 
 import pytest
 
 from app.scenarios.builtins import scenarios_by_archetype
-from app.scenarios.compose import (PARTS, SceneSpec, compose, compose_from_spec,
-                                   default_spec)
+from app.scenarios.compose import (PARTS, DropinSlot, SceneSpec, compose, compose_from_spec,
+                                   default_spec, dropin_task, schedule_dropin)
 from app.scenarios.parts import fits
 
 LEGACY = scenarios_by_archetype()
@@ -197,3 +200,118 @@ def test_legacy_prompts_are_byte_identical():
             for build in (build_actor_system_prompt, build_greeting_system_prompt):
                 h.update(build(sc, sc.tasks[0], language=lang, mood='calm', complication='x').encode())
     assert h.hexdigest() == LEGACY_PROMPTS_SHA256
+
+
+# ── drop-in schedule (plan PR 6) ─────────────────────────────────────────────
+
+@pytest.fixture
+def dropins_on(monkeypatch):
+    import app.scenarios.compose as compose_mod
+    monkeypatch.setattr(compose_mod, 'DROPIN_PROBABILITY', 1.0)
+
+
+def test_no_dropin_is_scheduled_by_default():
+    import app.scenarios.compose as compose_mod
+    assert compose_mod.DROPIN_PROBABILITY == 0
+    rng = random.Random(6)
+    for _ in range(500):
+        _, spec = compose(rng.choice(sorted(LEGACY)), rng)
+        assert spec.dropin is None
+        assert schedule_dropin(spec, LEGACY['scenario_01'].tasks[:10]) == (
+            LEGACY['scenario_01'].tasks[:10], spec)
+
+
+def test_a_dropin_draw_leaves_the_rest_of_the_scene_alone(monkeypatch):
+    """The drop-in is drawn after everything else, so raising the
+    probability changes no seed's place, character, events or tasks."""
+    import app.scenarios.compose as compose_mod
+    before = [compose(f'scenario_{s % 80 + 1:02d}', random.Random(s)) for s in range(300)]
+    monkeypatch.setattr(compose_mod, 'DROPIN_PROBABILITY', 1.0)
+    after = [compose(f'scenario_{s % 80 + 1:02d}', random.Random(s)) for s in range(300)]
+    for (sc0, sp0), (sc1, sp1) in zip(before, after):
+        assert sc0 == sc1 and sp1.dropin is not None
+        assert dataclasses.replace(sp1, dropin=None) == sp0
+
+
+def _placed(seed, aid):
+    scenario, spec = compose(aid, random.Random(seed))
+    random.seed(seed)
+    drawn = scenario.get_session_tasks()
+    tasks, placed = schedule_dropin(spec, drawn)
+    return spec, drawn, tasks, placed
+
+
+def test_dropin_schedule_invariants_over_10k_seeds(dropins_on):
+    ids = sorted(LEGACY)
+    scheduled = 0
+    for seed in range(10_000):
+        aid = ids[seed % len(ids)]
+        spec, drawn, tasks, placed = _placed(seed, aid)
+        d = PARTS.dropins[spec.dropin.id]           # every archetype has one to draw
+        assert d in PARTS.dropins_for(aid, spec.place)
+        assert 1 <= spec.dropin.at_task < 10
+        if placed.dropin is None:                    # no slot between two phase-2 tasks
+            assert tasks == drawn
+            assert not any(a.phase == b.phase == 2 for a, b in zip(drawn, drawn[1:]))
+            continue
+        scheduled += 1
+        k = placed.dropin.at_task
+        assert placed.dropin.id == d.id and tasks[k] is d.task
+        assert tasks[:k] + tasks[k + 1:] == drawn and len(tasks) == len(drawn) + 1
+        assert 0 < k < len(tasks) - 1                 # never first or last
+        assert tasks[k - 1].phase == tasks[k + 1].phase == 2
+        assert sum(t is d.task for t in tasks) == 1
+    assert scheduled > 9_000
+
+
+def test_the_slot_nearest_the_drawn_one_is_taken():
+    from app.scenarios.models import Task
+    one, two, three = (Task(goal=f'g{p}{i}', hint='', done_when='', phase=p)
+                       for i, p in enumerate((1, 2, 3)))
+    mid = [Task(goal=f'm{i}', hint='', done_when='') for i in range(4)]
+    drawn = [one] + mid + [three]                    # slots between m0..m3: 2, 3, 4
+    spec = SceneSpec(archetype='scenario_03', place=PARTS.archetypes['scenario_03'].default_place,
+                     character=PARTS.archetypes['scenario_03'].default_character, events=(),
+                     dropin=DropinSlot('dropin_queue_jumper', 1))
+    assert [schedule_dropin(dataclasses.replace(spec, dropin=DropinSlot(spec.dropin.id, at)),
+                            drawn)[1].dropin.at_task for at in (1, 3, 9)] == [2, 3, 4]
+    assert schedule_dropin(spec, drawn, start=3)[1].dropin.at_task == 4
+    assert schedule_dropin(spec, [one, two, three])[1].dropin is None
+
+
+def test_a_spec_with_a_dropin_round_trips(dropins_on):
+    for seed in range(200):
+        scenario, spec = compose(f'scenario_{seed % 80 + 1:02d}', random.Random(seed))
+        assert spec.dropin is not None
+        assert spec.as_dict()['dropin'] == {'id': spec.dropin.id, 'at_task': spec.dropin.at_task}
+        again = SceneSpec.from_dict(json.loads(json.dumps(spec.as_dict())))
+        assert again == spec and compose_from_spec(again) == (scenario, spec)
+        assert spec.signature() != dataclasses.replace(spec, dropin=None).signature()
+        # The pool stays the archetype's: the drop-in's task joins only the session.
+        assert dropin_task(spec) not in scenario.tasks
+
+
+def test_a_vanished_or_unfit_dropin_is_dropped_on_rebuild():
+    a = PARTS.archetypes['scenario_03']
+    base = SceneSpec(archetype='scenario_03', place=a.default_place,
+                     character=a.default_character, events=())
+    for gone in ('dropin_that_was_removed', 'dropin_tow_truck'):     # unknown; not a cafe's
+        _, spec = compose_from_spec(dataclasses.replace(base, dropin=DropinSlot(gone, 3)))
+        assert spec.dropin is None and dropin_task(spec) is None
+    _, spec = compose_from_spec(dataclasses.replace(
+        base, dropin=DropinSlot('dropin_friend_calls_busy', 3)))
+    assert spec.dropin == DropinSlot('dropin_friend_calls_busy', 3)
+    assert dropin_task(spec) is PARTS.dropins['dropin_friend_calls_busy'].task
+
+
+def test_speaker_at_names_the_dropin_on_its_task_only(dropins_on):
+    from app.cli.state import Session
+    from app.session import MAIN_SPEAKER
+    spec, _, tasks, placed = _placed(3, 'scenario_03')
+    sess = Session(language='English', scenario=None, tasks=tasks, mood='calm',
+                   complication=None, user_id=1, db_session_id=1, scene=placed)
+    k = placed.dropin.at_task
+    assert [sess.speaker_at(i) for i in range(len(tasks))] == (
+        [MAIN_SPEAKER] * k + [spec.dropin.id] + [MAIN_SPEAKER] * (len(tasks) - k - 1))
+    assert Session(language='English', scenario=None, tasks=tasks, mood='calm',
+                   complication=None, user_id=1, db_session_id=1).speaker_at(k) == MAIN_SPEAKER

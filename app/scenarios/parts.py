@@ -7,16 +7,21 @@ archetype's `requires_place_tags`), the character on the archetype's role (a
 named persona), and ambient complications whose `requires_place_tags` the
 place fits. A task that needs something of the place (a pool, a basement, an
 airport) is drawn only where the place's tags satisfy
-`goal_requires_place_tags`. Plan: docs/plans/dynamic-scenarios.md.
+`goal_requires_place_tags`. A drop-in (an events.json row of kind 'dropin')
+is a second character who interrupts once with one authored task of their
+own, placed by its `archetypes` and `requires_place_tags`. Plan:
+docs/plans/dynamic-scenarios.md.
 
 Seeded from the scenario files by dev/tools/extract_parts.py and curated by
 hand; dev/checks/check_parts.py holds the invariants. app/scenarios/compose.py
-builds scenes from them; nothing at runtime calls it yet.
+builds scenes from them.
 """
 import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+
+from .models import Task
 
 PARTS_DIR = Path(__file__).resolve().parent / "parts"
 
@@ -68,8 +73,7 @@ def fits(required, tags) -> bool:
     return all((r[1:] not in tags) if r.startswith('!') else (r in tags)
                for r in required)
 
-# Drop-in characters (kind 'dropin') arrive with PR 6 of the plan.
-EVENT_KINDS = ('complication',)
+EVENT_KINDS = ('complication', 'dropin')
 
 
 @dataclass(frozen=True)
@@ -113,6 +117,28 @@ class Event:
 
 
 @dataclass(frozen=True)
+class Dropin:
+    """A character who interrupts the scene for one task of their own."""
+    id: str
+    text: str
+    translations: Dict[str, str]
+    requires_place_tags: Tuple[str, ...]
+    # Never empty: a drop-in lands only where it was written to fit.
+    archetypes: Tuple[str, ...]
+    speaker: str
+    speaker_translations: Dict[str, str]
+    persona: Persona
+    # Model-facing: what the drop-in does as it arrives.
+    entry_brief: str
+    # {'en': [...], 'ja': [...]}: words its opening line should carry so the
+    # situation is recognisable (any one of them).
+    anchor_terms: Dict[str, Tuple[str, ...]]
+    # Authored, never generated: {'English': ..., 'Japanese': ...}.
+    exit_line: Dict[str, str]
+    task: Task
+
+
+@dataclass(frozen=True)
 class AltRole:
     character_id: str
     threads: Tuple[str, ...]
@@ -139,6 +165,7 @@ class Parts:
     places: Dict[str, Place]
     characters: Dict[str, Character]
     events: Dict[str, Event]
+    dropins: Dict[str, Dropin]
 
     def eligible_places(self, archetype_id: str) -> List[Place]:
         need = self.archetypes[archetype_id].requires_place_tags
@@ -157,6 +184,11 @@ class Parts:
                 if (not e.archetypes or archetype_id in e.archetypes)
                 and fits(e.requires_place_tags, tags)]
 
+    def dropins_for(self, archetype_id: str, place_id: str) -> List[Dropin]:
+        tags = self.places[place_id].tags
+        return [d for d in self.dropins.values()
+                if archetype_id in d.archetypes and fits(d.requires_place_tags, tags)]
+
 
 def _read(directory: Path, name: str) -> list:
     with open(directory / f"{name}.json", encoding="utf-8") as f:
@@ -168,6 +200,20 @@ def _persona(raw: Optional[dict]) -> Optional[Persona]:
         return None
     return Persona(name_en=raw["name_en"], name_ja=raw["name_ja"],
                    trait=raw["trait"], ja_register=raw["ja_register"])
+
+
+def _dropin(e: dict) -> Dropin:
+    t = e["task"]
+    return Dropin(
+        id=e["id"], text=e["text"], translations=e["translations"],
+        requires_place_tags=tuple(e["requires_place_tags"]), archetypes=tuple(e["archetypes"]),
+        speaker=e["speaker"], speaker_translations=e["speaker_translations"],
+        persona=_persona(e["persona"]), entry_brief=e["entry_brief"],
+        anchor_terms={k: tuple(v) for k, v in e["anchor_terms"].items()},
+        exit_line=e["exit_line"],
+        task=Task(goal=t["goal"], hint=t["hint"], done_when=t["done_when"],
+                  phase=t["phase"], translations=t["translations"]),
+    )
 
 
 def load_parts(directory: Path = PARTS_DIR) -> Parts:
@@ -200,12 +246,15 @@ def load_parts(directory: Path = PARTS_DIR) -> Parts:
         )
         for c in _read(directory, "characters")
     }
+    rows = _read(directory, "events")
     events = {
         e["id"]: Event(
             id=e["id"], kind=e["kind"], text=e["text"], translations=e["translations"],
             requires_place_tags=tuple(e["requires_place_tags"]),
             archetypes=tuple(e["archetypes"]),
         )
-        for e in _read(directory, "events")
+        for e in rows if e["kind"] != "dropin"
     }
-    return Parts(archetypes=archetypes, places=places, characters=characters, events=events)
+    dropins = {e["id"]: _dropin(e) for e in rows if e["kind"] == "dropin"}
+    return Parts(archetypes=archetypes, places=places, characters=characters, events=events,
+                 dropins=dropins)

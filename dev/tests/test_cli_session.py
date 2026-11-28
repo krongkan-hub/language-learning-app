@@ -4,6 +4,7 @@ directly with a list for a sink) and main() end to end (stdin in, stdout out).
 Every model call is patched on app.cli.turns, where it is looked up.
 """
 import io
+import random
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -955,6 +956,71 @@ def test_a_scene_that_no_longer_rebuilds_resumes_as_the_legacy_scenario(model, s
         row, scenario = state.find_resumable_session(conn, uid, 'English')
     assert row['id'] == sid
     assert scenario.place == legacy.place and scenario.tasks == legacy.tasks
+
+
+# A drop-in (plan PR 6) is never scheduled at the default probability; these
+# hand the session a spec that has one, as a raised probability would, and
+# seed the task draw so a slot between two phase-2 tasks exists.
+_DROPIN_ID = 'dropin_porter_suitcase'                       # scenario_05's
+
+
+def test_a_session_with_a_dropin_places_its_task_and_stores_the_slot(model):
+    from app.scenarios.compose import PARTS, SceneSpec, compose_from_spec
+    scenario, spec = compose_from_spec(
+        SceneSpec.from_dict(_spec(dropin={'id': _DROPIN_ID, 'at_task': 4})))
+    assert spec.dropin is not None
+    random.seed(1)
+    with state._database() as conn:
+        uid = db.get_or_create_user(conn, target_lang='English')
+        sess = state.start_scenario_session(conn, uid, 'English', scenario, scene=spec)
+        row = db.get_resumable_session(conn, uid, 'English')
+    task = PARTS.dropins[_DROPIN_ID].task
+    k = sess.scene.dropin.at_task
+    assert sess.tasks[k] is task and len(sess.tasks) == 11 == row['tasks_total']
+    assert sess.tasks[k - 1].phase == sess.tasks[k + 1].phase == 2
+    assert row['scene']['dropin'] == {'id': _DROPIN_ID, 'at_task': k}
+    assert sess.speaker_at(k) == _DROPIN_ID and sess.speaker_at(k - 1) == 'main'
+
+
+def test_resuming_before_the_dropin_places_it_after_the_next_task(model):
+    from app.scenarios.compose import PARTS
+    uid, sid, legacy = _composed_session(_spec(dropin={'id': _DROPIN_ID, 'at_task': 1}),
+                                         logged=1, total=6)
+    random.seed(1)
+    with state._database() as conn:
+        row, scenario = state.find_resumable_session(conn, uid, 'English')
+        sess = state.resume_scenario_session(conn, uid, 'English', row, scenario)
+    task = PARTS.dropins[_DROPIN_ID].task
+    assert len(sess.tasks) == 6 and sess.tasks.count(task) == 1
+    k = sess.tasks.index(task)
+    assert k >= 2 and sess.scene.dropin.at_task == k and sess.speaker_at(k) == _DROPIN_ID
+    assert sess.tasks[0].goal == legacy.tasks[0].goal and sess.task_idx == 1
+
+
+def test_a_logged_dropin_keeps_the_session_resumable_and_is_not_met_again(model):
+    from app.scenarios.compose import PARTS
+    uid, sid, legacy = _composed_session(_spec(dropin={'id': _DROPIN_ID, 'at_task': 1}),
+                                         logged=1, total=5)
+    task = PARTS.dropins[_DROPIN_ID].task
+    now = db._utcnow()
+    with state._database() as conn:
+        db.log_task(conn, sid, legacy.name, uid, 1, task.goal, task.done_when,
+                    'standard', 2, 'completed', 1, now, now)
+        row, scenario = state.find_resumable_session(conn, uid, 'English')
+        sess = state.resume_scenario_session(conn, uid, 'English', row, scenario)
+    assert row['id'] == sid
+    assert sess.tasks[1] is task and sess.tasks.count(task) == 1
+    assert len(sess.tasks) == 5 and sess.task_idx == 2
+
+
+def test_a_vanished_dropin_resumes_without_one(model):
+    uid, sid, _ = _composed_session(_spec(dropin={'id': 'dropin_gone', 'at_task': 2}),
+                                    logged=1, total=4)
+    with state._database() as conn:
+        row, scenario = state.find_resumable_session(conn, uid, 'English')
+        sess = state.resume_scenario_session(conn, uid, 'English', row, scenario)
+    assert sess.scene.dropin is None and len(sess.tasks) == 4
+    assert {sess.speaker_at(i) for i in range(4)} == {'main'}
 
 
 def test_declining_resume_closes_it_and_goes_to_the_menu():

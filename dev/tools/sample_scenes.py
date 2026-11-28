@@ -3,10 +3,13 @@ complications.
 
     python3 dev/tools/sample_scenes.py --n 20 --seed 7 --lang Japanese
     python3 dev/tools/sample_scenes.py --archetype scenario_01 --n 5
+    python3 dev/tools/sample_scenes.py --dropin --n 10 --seed 3 --lang Japanese
 
 Each scene shows what the learner would see (name, place, speaker) in the
 chosen language, the persona note the actor gets, the complications, and the
-first tasks a session would draw. Same --seed, same output.
+first tasks a session would draw. --dropin schedules a drop-in in every
+scene (compose.DROPIN_PROBABILITY = 1) and shows it with the tasks around
+it. Same --seed, same output.
 """
 import argparse
 import random
@@ -17,7 +20,12 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from app.i18n import scenario_name, scenario_place, speaker_label  # noqa: E402
-from app.scenarios.compose import ARCHETYPES, PARTS, compose  # noqa: E402
+from app.scenarios import compose as compose_mod  # noqa: E402
+from app.scenarios.compose import ARCHETYPES, PARTS, compose, schedule_dropin  # noqa: E402
+
+
+def _goal(task, lang: str) -> str:
+    return task.translations.get(lang, {}).get('goal') or task.goal
 
 
 def render(aid: str, rng: random.Random, lang: str, tasks: int) -> str:
@@ -37,8 +45,28 @@ def render(aid: str, rng: random.Random, lang: str, tasks: int) -> str:
         tag = 'ambient' if not e.archetypes else 'own'
         lines.append(f'  event:    ({tag}) {e.translations.get(lang) or e.text}')
     random.seed(spec.seed)
-    for t in scenario.get_session_tasks()[:tasks]:
-        lines.append(f'  task:     {t.translations.get(lang, {}).get("goal") or t.goal}')
+    drawn, placed = schedule_dropin(spec, scenario.get_session_tasks())
+    if placed.dropin is None:
+        if spec.dropin:
+            lines.append(f'  drop-in:  {spec.dropin.id} drawn, but no slot between phase-2 tasks')
+        for t in drawn[:tasks]:
+            lines.append(f'  task:     {_goal(t, lang)}')
+        return '\n'.join(lines)
+    d = PARTS.dropins[placed.dropin.id]
+    k = placed.dropin.at_task
+    en = lang == 'English'
+    label = (f'{d.persona.name_en} ({d.speaker})' if en
+             else f'{d.persona.name_ja}（{d.speaker_translations[lang]}）')
+    lines += [
+        f'  drop-in:  {d.id} at task {k + 1}/{len(drawn)}: {label}',
+        f'            {d.text if en else d.translations[lang]}',
+        f'            brief: {d.entry_brief}',
+        f'            anchors: {", ".join(d.anchor_terms["en" if en else "ja"])}',
+        f'            exit: {d.exit_line[lang]}',
+    ]
+    for i in range(k - 1, k + 2):
+        mark = '→' if i == k else ' '
+        lines.append(f'  task {i + 1:>2}{mark} (p{drawn[i].phase}) {_goal(drawn[i], lang)}')
     return '\n'.join(lines)
 
 
@@ -49,7 +77,10 @@ def main() -> None:
     ap.add_argument('--lang', default='English', choices=('English', 'Japanese'))
     ap.add_argument('--archetype', help='e.g. scenario_01; default: any')
     ap.add_argument('--tasks', type=int, default=3, help='session tasks to show per scene')
+    ap.add_argument('--dropin', action='store_true', help='schedule a drop-in in every scene')
     args = ap.parse_args()
+    if args.dropin:
+        compose_mod.DROPIN_PROBABILITY = 1.0
     rng = random.Random(args.seed)
     ids = sorted(ARCHETYPES)
     for _ in range(args.n):

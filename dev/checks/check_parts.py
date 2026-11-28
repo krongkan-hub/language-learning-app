@@ -16,6 +16,11 @@ sense, so this fails on:
 - an archetype with fewer than MIN_PLACES eligible places, or fewer than
   MIN_PERSONAS named characters, or a default place it does not itself fit;
 - an event that no eligible place of its archetypes could host;
+- a drop-in with no archetypes, an unknown one, or one none of whose
+  eligible places it fits; a drop-in missing a field in English or Japanese
+  (label, persona, entry brief, anchor terms, exit line, task goal, hint,
+  done_when), a task that is not phase 2, or a goal its archetype already has;
+  a drop-in sharing a name with a persona on one of its archetypes;
 - a part missing its English or Japanese text;
 - a persona that drops the NPC's name when the role names it and the tasks
   use it ("Greet your neighbor Alex");
@@ -169,6 +174,58 @@ def _ja(translations) -> str:
     return (translations or {}).get('Japanese', '').strip()
 
 
+def _name_parts(persona) -> set:
+    return set(re.split(r'[\s・]+', f'{persona.name_en} {persona.name_ja}')) - {''}
+
+
+def dropin_problems(parts, scenarios) -> list:
+    out = []
+    for d in parts.dropins.values():
+        bad = sorted({r.lstrip('!') for r in d.requires_place_tags} - PLACE_TAGS)
+        if bad:
+            out.append(f'drop-in {d.id}: tags outside the vocabulary {bad}')
+        if not d.archetypes:
+            out.append(f'drop-in {d.id}: no archetypes (a drop-in lands only where written to fit)')
+        for aid in d.archetypes:
+            if aid not in parts.archetypes:
+                out.append(f'drop-in {d.id}: unknown archetype {aid!r}')
+            elif not any(fits(d.requires_place_tags, p.tags) for p in parts.eligible_places(aid)):
+                out.append(f'drop-in {d.id}: no eligible place of {aid} can host it')
+            elif aid in scenarios and d.task.goal in {t.goal for t in scenarios[aid].tasks}:
+                out.append(f'drop-in {d.id}: goal {d.task.goal!r} is already a task of {aid}')
+            # Two Kenta Moris in one scene, or the main NPC's first name on
+            # the stranger who interrupts it, reads as the same person.
+            for c in parts.characters_for(aid) if d.persona else ():
+                shared = c.persona and _name_parts(c.persona) & _name_parts(d.persona)
+                if shared:
+                    out.append(f'drop-in {d.id}: shares {sorted(shared)} with persona {c.id} on {aid}')
+        pr, t = d.persona, d.task
+        ja_task = t.translations.get('Japanese', {})
+        fields = {
+            'text': (d.text, _ja(d.translations)),
+            'speaker': (d.speaker, _ja(d.speaker_translations)),
+            'persona name': (pr.name_en if pr else '', pr.name_ja if pr else ''),
+            'persona notes': (pr.trait if pr else '', pr.ja_register if pr else ''),
+            'exit line': (d.exit_line.get('English', ''), _ja(d.exit_line)),
+            'task goal': (t.goal, ja_task.get('goal', '')),
+            'task hint': (t.hint, ja_task.get('hint', '')),
+        }
+        for name, (en, ja) in fields.items():
+            if not en.strip() or not ja.strip():
+                out.append(f'drop-in {d.id}: missing English or Japanese {name}')
+        # Model- and judge-facing, so English only, like a task's done_when.
+        for name, text in (('entry brief', d.entry_brief), ('task done_when', t.done_when)):
+            if not text.strip():
+                out.append(f'drop-in {d.id}: missing {name}')
+        for lang in ('en', 'ja'):
+            terms = d.anchor_terms.get(lang, ())
+            if not terms or not all(term.strip() for term in terms):
+                out.append(f'drop-in {d.id}: empty {lang} anchor terms')
+        if t.phase != 2:
+            out.append(f'drop-in {d.id}: task phase {t.phase} (a drop-in is a phase-2 task)')
+    return out
+
+
 def problems(parts, scenarios, raw=None) -> list:
     """Every broken invariant, as one line each. `scenarios` maps archetype
     id -> Scenario; `raw` maps file name -> its parsed list, for id
@@ -222,6 +279,8 @@ def problems(parts, scenarios, raw=None) -> list:
                          for p in parts.eligible_places(aid))]
         if not hosts:
             out.append(f'event {e.id}: no eligible place can host it')
+
+    out += dropin_problems(parts, scenarios)
 
     for aid, a in parts.archetypes.items():
         bad = sorted({r.lstrip('!') for r in a.requires_place_tags} - PLACE_TAGS)
@@ -332,9 +391,12 @@ def main() -> bool:
     personas = sum(c.persona is not None for c in parts.characters.values())
     bound = sum(len(a.goal_requires_place_tags) for a in parts.archetypes.values())
     waived = sum(len(a.lexicon_waivers) for a in parts.archetypes.values())
+    hosting = sum(any(parts.dropins_for(aid, p.id) for p in parts.eligible_places(aid))
+                  for aid in parts.archetypes)
     print(f'✅ SCENE PARTS OK — {len(parts.archetypes)} archetypes, {len(parts.places)} places, '
-          f'{personas} personas, {len(parts.events)} events, {bound} goals with place '
-          f'requirements, {waived} with lexicon waivers')
+          f'{personas} personas, {len(parts.events)} events, {len(parts.dropins)} drop-ins '
+          f'(placeable on {hosting} archetypes), {bound} goals with place requirements, '
+          f'{waived} with lexicon waivers')
     return True
 
 

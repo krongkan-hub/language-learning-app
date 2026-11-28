@@ -14,8 +14,8 @@ from app.i18n import speaker_label
 from app.scenarios.models import Task
 from app.scenarios.parts import (PARTS_DIR, Archetype, Character, Event, Persona, Place,
                                  fits, load_parts)
-from dev.checks.check_parts import (MIN_PLACE_FREE_TASKS, feature_terms, place_gaps, problems,
-                                    scenarios_by_archetype, venue_terms)
+from dev.checks.check_parts import (MIN_PLACE_FREE_TASKS, dropin_problems, feature_terms,
+                                    place_gaps, problems, scenarios_by_archetype, venue_terms)
 from dev.tools.extract_parts import extract, slug
 
 
@@ -181,11 +181,73 @@ def test_an_event_no_place_can_host_is_reported(parts, scenarios):
     assert any('amb_test: no eligible place' in p for p in found)
 
 
-def test_a_dropin_event_is_not_accepted_yet(parts, scenarios):
+def test_an_event_of_unknown_kind_is_reported(parts, scenarios):
     eid = next(iter(parts.events))
     events = dict(parts.events)
-    events[eid] = dataclasses.replace(events[eid], kind='dropin')
-    assert any("kind 'dropin'" in p for p in problems(_with(parts, events=events), scenarios))
+    events[eid] = dataclasses.replace(events[eid], kind='dropn')
+    assert any("kind 'dropn'" in p for p in problems(_with(parts, events=events), scenarios))
+
+
+def test_the_loader_keeps_dropins_apart_from_complications(parts, scenarios):
+    assert parts.dropins and all(e.kind == 'complication' for e in parts.events.values())
+    d = parts.dropins['dropin_queue_jumper']
+    assert isinstance(d.persona, Persona) and isinstance(d.task, Task)
+    assert d.task.phase == 2 and d.task.translations['Japanese']['goal']
+    # Placed by its archetypes and its place tags: a queue jumper needs a queue.
+    for aid in d.archetypes:
+        for p in parts.eligible_places(aid):
+            assert (d in parts.dropins_for(aid, p.id)) == ('queue' in p.tags)
+    assert not any(d in parts.dropins_for('scenario_01', p.id)
+                   for p in parts.eligible_places('scenario_01'))
+
+
+def test_dropin_problems_are_part_of_problems(parts, scenarios):
+    assert dropin_problems(parts, scenarios) == []
+    found = problems(_dropin(parts, archetypes=()), scenarios)
+    assert any('dropin_queue_jumper: no archetypes' in p for p in found)
+
+
+def test_every_archetype_has_a_placeable_dropin(parts):
+    assert all(any(parts.dropins_for(aid, p.id) for p in parts.eligible_places(aid))
+               for aid in parts.archetypes)
+
+
+def _dropin(parts, **fields):
+    dropins = dict(parts.dropins)
+    dropins['dropin_queue_jumper'] = dataclasses.replace(dropins['dropin_queue_jumper'], **fields)
+    return _with(parts, dropins=dropins)
+
+
+@pytest.mark.parametrize('fields,expected', [
+    ({'archetypes': ()}, 'no archetypes'),
+    ({'archetypes': ('scenario_999',)}, "unknown archetype 'scenario_999'"),
+    ({'archetypes': ('scenario_01',)}, 'no eligible place of scenario_01 can host it'),
+    ({'requires_place_tags': ('qeue',)}, "tags outside the vocabulary ['qeue']"),
+    ({'translations': {}}, 'missing English or Japanese text'),
+    ({'speaker_translations': {'Japanese': ' '}}, 'missing English or Japanese speaker'),
+    ({'exit_line': {'English': 'Sorry.'}}, 'missing English or Japanese exit line'),
+    ({'entry_brief': ''}, 'missing entry brief'),
+    ({'anchor_terms': {'en': ('line',), 'ja': ()}}, 'empty ja anchor terms'),
+    ({'anchor_terms': {'en': ('',), 'ja': ('列',)}}, 'empty en anchor terms'),
+    ({'persona': Persona('Sora Holt', 'ソラ・ホルト', 'x', 'y')},
+     "shares ['Sora'] with persona sora_kimura_03 on scenario_03"),
+])
+def test_a_broken_dropin_is_reported(parts, scenarios, fields, expected):
+    found = dropin_problems(_dropin(parts, **fields), scenarios)
+    assert any(p.startswith('drop-in dropin_queue_jumper: ') and expected in p for p in found), found
+
+
+def test_a_dropin_task_must_be_complete_phase_2_and_new_to_its_archetype(parts, scenarios):
+    task = parts.dropins['dropin_queue_jumper'].task
+    for broken, expected in (
+            (dataclasses.replace(task, translations={}), 'missing English or Japanese task goal'),
+            (dataclasses.replace(task, hint=''), 'missing English or Japanese task hint'),
+            (dataclasses.replace(task, done_when=' '), 'missing task done_when'),
+            (dataclasses.replace(task, phase=3), 'task phase 3'),
+            (dataclasses.replace(task, goal=scenarios['scenario_03'].tasks[0].goal),
+             'is already a task of scenario_03')):
+        found = dropin_problems(_dropin(parts, task=broken), scenarios)
+        assert any('dropin_queue_jumper' in p and expected in p for p in found), expected
 
 
 def test_a_drifted_default_is_reported(parts, scenarios):
