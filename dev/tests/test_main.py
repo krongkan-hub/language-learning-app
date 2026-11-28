@@ -670,22 +670,26 @@ def test_word_matches_rejects_false_positives():
 # call_actor retry loop tests (mocked _llm_chat)
 # ---------------------------------------------------------------------------
 
+_GOOD_CARD = ('\n\nword: bespoke\nexplanation: made to order for one customer\n'
+              'encourage: Try using "bespoke" in your next reply.')
+
+
 def test_call_actor_returns_immediately_on_first_valid_reply():
-    reply = 'Hi there. What can I get you?'
+    reply = 'Hi there. Our bespoke blends are popular. What can I get you?' + _GOOD_CARD
     with patch('app.llm.client._llm_chat', return_value=_fake_response(reply)) as mock_chat:
         result = call_actor([{'role': 'user', 'content': 'hi'}], 'system prompt')
-        assert result == reply
+        assert result.startswith('Hi there.') and 'word: bespoke' in result
         assert mock_chat.call_count == 1
 
 def test_call_actor_retries_until_valid():
     responses = [
         _fake_response('Do you want anything?'),    # closed yes/no -> rejected
         _fake_response('Do you want something?'),   # closed yes/no -> rejected
-        _fake_response('What would you like today?'),  # open -> accepted
+        _fake_response('Our bespoke blends are popular. What would you like today?' + _GOOD_CARD),  # open -> accepted
     ]
     with patch('app.llm.client._llm_chat', side_effect=responses) as mock_chat:
         result = call_actor([{'role': 'user', 'content': 'hi'}], 'system prompt')
-        assert result == 'What would you like today?'
+        assert result.startswith('Our bespoke blends are popular. What would you like today?')
         assert mock_chat.call_count == 3
 
 def test_call_actor_gives_up_after_max_attempts():
@@ -695,6 +699,48 @@ def test_call_actor_gives_up_after_max_attempts():
         ok, _ = validate(result)
         assert ok
         assert mock_chat.call_count == 3
+
+_VENUE_TURN = ('こんにちは、面接室にようこそ。今日の流れを簡単にご説明しますね。どちらから始めましょうか。\n'
+               'word: 面接室\nexplanation: 面接をする部屋です。\nencourage: 面接室を使ってみましょう。')
+_REROLLED_CARD = ('<vocab>\nword: 流れ\nexplanation: 物事が進んでいく順番のことです。\n'
+                  'encourage: 「流れ」を使ってみましょう。\n</vocab>')
+
+
+def test_call_actor_rerolls_a_card_the_filter_would_drop():
+    """A greeting that names the venue and teaches it (面接室) keeps its
+    dialogue and gets a card on another word it said, from one extra call."""
+    from app.vocab_card import extract_and_format_vocab
+    responses = [_fake_response(_VENUE_TURN), _fake_response(_REROLLED_CARD)]
+    with patch('app.llm.client._llm_chat', side_effect=responses) as mock_chat:
+        result = call_actor([{'role': 'user', 'content': 'hi'}], 'sys', language='Japanese')
+    assert mock_chat.call_count == 2
+    assert '面接室' in mock_chat.call_args.kwargs['messages'][-1]['content']
+    spoken, box = extract_and_format_vocab(result, 'Japanese')
+    assert spoken.startswith('こんにちは、面接室にようこそ。') and '流れ' in box
+
+
+def test_call_actor_keeps_the_turn_when_the_reroll_is_no_better():
+    for second in (_VENUE_TURN, 'すみません。', '<vocab>\nword: 流れ\nexplanation: 流程的意思。\nencourage: 试试吧。\n</vocab>'):
+        with patch('app.llm.client._llm_chat', side_effect=[_fake_response(_VENUE_TURN), _fake_response(second)]):
+            assert call_actor([{'role': 'user', 'content': 'hi'}], 'sys', language='Japanese') == _VENUE_TURN
+
+
+def test_call_actor_asks_for_a_card_when_the_turn_has_none():
+    turn = 'こんにちは。今日の流れをご説明します。どちらから始めましょうか。'
+    with patch('app.llm.client._llm_chat', side_effect=[_fake_response(turn), _fake_response(_REROLLED_CARD)]) as mock_chat:
+        result = call_actor([{'role': 'user', 'content': 'hi'}], 'sys', language='Japanese')
+    note = mock_chat.call_args.kwargs['messages'][-1]['content']
+    assert 'no vocabulary block' in note and turn in note
+    assert result.startswith(turn) and 'word: 流れ' in result
+
+
+def test_call_actor_does_not_reroll_a_good_card():
+    turn = ('こんにちは。今日の流れをご説明します。どちらから始めましょうか。\n'
+            'word: 流れ\nexplanation: 物事が進んでいく順番のことです。\nencourage: 使ってみましょう。')
+    with patch('app.llm.client._llm_chat', return_value=_fake_response(turn)) as mock_chat:
+        assert call_actor([{'role': 'user', 'content': 'hi'}], 'sys', language='Japanese') == turn
+    assert mock_chat.call_count == 1
+
 
 def test_call_actor_strips_known_speaker_prefix():
     reply = _fake_response('Barista: Here you go.')

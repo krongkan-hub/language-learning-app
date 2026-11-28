@@ -151,6 +151,16 @@ less faithful to the model's own words than the one before it, and
 `call_actor` is guaranteed to return something that passes `validate()` even
 when every stage before the fallback line fails.
 
+A turn `call_actor` accepts with no vocabulary card, or one the card filter
+would drop (`app/vocab_card.card_rejected`, scenario rule aside), gets one
+more, short call asking for the card alone on a word the quoted dialogue
+says; the dialogue is kept and the new card is used only if it passes the
+same filter. The 7B's
+Japanese greetings name the venue and teach it (面接室にようこそ → word:
+面接室) whatever the place text says, and a system-prompt rule against it
+had no effect. `stream_actor` does not do this: mid-conversation turns rarely
+pick the venue, and its card arrives after the speech is already shown.
+
 ### Explain mode
 
 A second thing to do, beside the roleplay scenarios: the learner explains
@@ -210,7 +220,7 @@ before retrieval existed.
 
 ## 3. File map
 - `main.py` — entrypoint; sets `HF_HUB_OFFLINE=1` only if the model cache directory already exists before importing the app.
-- `app/vocab_card/` — parsing the NPC's vocabulary card and deciding whether to show it; used by `app/cli/turns.py` (word tables in `tables.py`).
+- `app/vocab_card/` — parsing the NPC's vocabulary card and deciding whether to show it (`card_rejected`); used by `app/cli/turns.py`, and by `call_actor` to ask for a card on another word (word tables in `tables.py`).
   A taught word is practised by USING it: after each learner turn, every due word the learner wrote (whole word or regular -s/-ed/-ing in English; as written, 2+ characters, in Japanese) gets one `times_correct`, unless the coach marked that phrase ❌ this turn. Three uses and it leaves the review list. The other is the warm-up quiz before a roleplay (§5), restored 2026-10-23.
 - `app/llm/` — lazy model loading (`_ensure_model`), `_llm_chat` (shared MLX chat wrapper), actor system prompts (`ACTOR_SYS`, `GREETING_SYS`), output `sanitize()`, `validate()`, `repair_actor_output()` (over-length truncation), `salvage_actor_output()` (drops closed yes/no questions, re-attaches vocab block), and `call_actor` (guaranteed never to return text that fails `validate()`).
 - `app/coach/` — `COACH_SYS` prompt, the optional `COACH_SITUATION` block, `filter_coach_output` post-processing, and the deterministic post-LLM nets that catch Japanese classes the model calls natural.
@@ -220,7 +230,7 @@ before retrieval existed.
 - `app/scenarios/models.py` — `Scenario`/`Task` dataclasses.
 - `app/scenarios/builtins.py` — a 56-line **loader**: reads `app/scenarios/data/scenario_*.json` into `Scenario`/`Task` objects and exposes `SCENARIOS` (and `scenarios_by_archetype()`, keyed by file stem). The content itself lives in those 80 JSON files (80 scenarios × 69 tasks = 5,520 tasks), not in this module.
 - `app/scenarios/parts.py` — loader for the scene-part pools in `app/scenarios/parts/` (archetypes, places, characters, complications) that composed scenes draw from (ADR-007, `docs/plans/dynamic-scenarios.md`). Seeded by `dev/tools/extract_parts.py`.
-- `app/scenarios/compose.py` — `compose(archetype, rng)` draws a place, a character and the complications that place can host, and returns an ordinary `Scenario` (tasks limited to the goals the place fits) plus its `SceneSpec`; `compose_from_spec` rebuilds a scene, falling back to defaults for a vanished part, and `default_spec` is exactly the legacy scenario. `dev/tools/sample_scenes.py` prints draws for eyeballing. Pure. A persona character's `role` carries its name, trait and Japanese register for the actor and greeting prompts; its label goes on `Scenario.speaker`/`speaker_translations` and a plain 'Name, a role' on `Scenario.listener` for the coach's situation line. Served by the CLI's random offer behind `LANGUAGE_COACH_COMPOSE=1`, or by `--seed N` (§5).
+- `app/scenarios/compose.py` — `compose(archetype, rng)` draws a place, a character and the complications that place can host, and returns an ordinary `Scenario` (tasks limited to the goals the place fits) plus its `SceneSpec`; `compose_from_spec` rebuilds a scene, falling back to defaults for a vanished part, and `default_spec` is exactly the legacy scenario. `dev/tools/sample_scenes.py` prints draws for eyeballing. Pure. A persona character's `role` carries its name, trait and Japanese register for the actor and greeting prompts; its label goes on `Scenario.speaker`/`speaker_translations` and a plain 'Name, a role' on `Scenario.listener` for the coach's situation line. Served by the CLI's random offer (off with `LANGUAGE_COACH_COMPOSE=0`), and by `--seed N` (§5).
 - `app/retrieval.py` — semantic retrieval over the learner's own taught vocabulary: `embed`, `cosine`, `rank_by_similarity`, `scenario_query`; falls back to arrival order (least-recently-seen) with the optional `mlx-embeddings` package absent.
 - `app/db/` — PostgreSQL (psycopg 3 + pgvector) session logging, one module per table group (`schema`, `sessions`, `progress`, `vocab`, `mistakes` — which also owns `mistake_reviews`: a mistake class retires from the Practice-your-mistakes redo once used right in `RETIRE_AFTER` = 2 separate review sessions since it was last made, and making it again brings it back, #67); `connection.py` maps each `init_db(path)` to its own schema so tests stay isolated, and `due_words_for` ranks review words by pgvector cosine distance in SQL. Old SQLite files import once via `app.db.import_sqlite` (`~/.language-coach/sessions.db`), including `vocab_log.embedding` and `due_words_for` (the retrieval read path).
 - `app/cli/` — the front end (§5): `game.py` (`main()`, the loop, the terminal renderer), `turns.py` (every model call), `state.py` (session state, starting one, skip, drill check), `menus.py` (choosers, `--stats`), `terminal.py` (spinner, quit-aware input). Holds no conversation logic of its own; it drives the `session`/`llm`/`coach`/`judge` modules. Every turn is traced (`app/telemetry.py`, OpenTelemetry): a `turn` span with `judge`/`actor`/`coach` children and an `llm.generate` span per model call, stored in the `spans` table.
@@ -286,7 +296,7 @@ was removed to put the work back on the model (ADR-006).
 - `menus.py` — language, mode (roleplay / practise your mistakes / explain),
   the scenario and topic choosers (the random scenario offer is a composed
   scene — `state.composed_scene`, the drawn archetype at a drawn place with a
-  drawn character — when `LANGUAGE_COACH_COMPOSE=1`, and `--seed N` offers the
+  drawn character — unless `LANGUAGE_COACH_COMPOSE=0`, and `--seed N` offers the
   scene that seed names; a scenario picked from the list is always the legacy
   one, and a composed session stores its `SceneSpec` in `sessions.scene` so a
   resume rebuilds it), and the `--stats` report: totals, scenarios

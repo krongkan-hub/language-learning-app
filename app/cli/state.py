@@ -133,12 +133,12 @@ def _random_scenario(conn, user_id, catalogue):
 
 
 # The random offer serves a composed scene (docs/plans/dynamic-scenarios.md)
-# when this is '1'; a scenario picked from the list is always the legacy one.
+# unless this is '0'; a scenario picked from the list is always the legacy one.
 COMPOSE_ENV = 'LANGUAGE_COACH_COMPOSE'
 
 
 def compose_enabled() -> bool:
-    return os.environ.get(COMPOSE_ENV) == '1'
+    return os.environ.get(COMPOSE_ENV, '1') != '0'
 
 
 def composed_scene(legacy=None, seed: Optional[int] = None):

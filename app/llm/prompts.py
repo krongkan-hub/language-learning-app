@@ -128,3 +128,19 @@ FALLBACK_ACTOR_LINE_JA = "失礼いたしました。どのようなご用件で
 # A greeting whose every sentence answered a request nobody made (OPEN-41).
 GREETING_FALLBACK_LINE = "Hello, welcome in! What can I help you with today?"
 GREETING_FALLBACK_LINE_JA = "いらっしゃいませ。本日はどのようなご用件でしょうか。"
+
+
+# Sent after a turn `call_actor` accepted whose vocabulary card is missing or
+# would be dropped by the card filter (app/vocab_card.card_rejected) — most
+# often the venue the greeting just named: 「面接室にようこそ」 then word: 面接室.
+# A rule against that in the system prompt did nothing (面接室 in 5 of 5
+# greetings). The dialogue is quoted back because, unquoted, the model took
+# its new word from its old explanation (調剤), which the learner never heard.
+CARD_REJECTED_NOTE = ('The word "{word}" cannot be the vocabulary word: it names this place, '
+                      'a job or a person, or is not a reusable word from your dialogue.')
+CARD_MISSING_NOTE = 'Your turn has no vocabulary block.'
+CARD_REROLL_NOTE = (
+    '{problem} Your dialogue was: "{spoken}" '
+    'Do NOT repeat the dialogue. Write ONLY a <vocab> block, in {language}, for an '
+    'advanced word or set phrase that appears exactly in that dialogue and is not '
+    'the name of this place, a job or a person.')

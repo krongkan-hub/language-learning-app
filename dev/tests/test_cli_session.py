@@ -1016,13 +1016,14 @@ def test_a_japanese_composed_scene_shows_the_persona_label():
     assert '[マルコ・ベリーニ（販売員）]:' in out
 
 
-def test_the_random_offer_is_composed_only_behind_the_flag(monkeypatch):
+def test_the_random_offer_is_composed_unless_the_flag_turns_it_off(monkeypatch):
+    monkeypatch.setenv(state.COMPOSE_ENV, '0')
     run_cli(['English', '1', 'y', 'quit'])
     assert _only_session_row()['scene'] is None
     with state._database() as conn:
         conn.execute('DELETE FROM sessions')
         conn.commit()
-    monkeypatch.setenv(state.COMPOSE_ENV, '1')
+    monkeypatch.delenv(state.COMPOSE_ENV)
     run_cli(['English', '1', 'y', 'quit'])
     row = _only_session_row()
     assert row['scene'] is not None
