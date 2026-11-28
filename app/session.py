@@ -2,6 +2,7 @@ import re
 from typing import Optional, Union, Callable
 from app.llm import GREETING_SYS, ACTOR_SYS, build_task_setup_block, call_actor
 from app.llm.actor import drop_presupposing_greeting
+from app.llm.prompts import DROPIN_NOTE, DROPIN_SYS
 from app.i18n import scenario_role
 from app.scenarios.models import Scenario, Task
 
@@ -137,6 +138,29 @@ def build_actor_system_prompt(
         complication=_build_complication_block(complication),
         task_setup=task_setup
     )
+
+
+DROPIN_MAX_SENTENCES = 2
+
+
+def build_dropin_system_prompt(scenario: Scenario, dropin, language: str = 'English') -> str:
+    """The system prompt of a drop-in character (DROPIN_SYS): its persona,
+    how it arrives and the words that make the situation recognisable. Not
+    the main NPC's role, task or mood, and no vocabulary block."""
+    p = dropin.persona
+    ja = language == 'Japanese'
+    return DROPIN_SYS.format(
+        name=p.name_ja if ja else p.name_en, trait=p.trait,
+        place=scenario.place, entry_brief=dropin.entry_brief, language=language,
+        register=f', {p.ja_register}' if ja else '',
+        anchors=', '.join(f'"{w}"' for w in dropin.anchor_terms['ja' if ja else 'en']))
+
+
+def build_dropin_note(dropin, language: str = 'English') -> str:
+    """The main NPC's one line on a drop-in's exchange (DROPIN_NOTE)."""
+    who = (dropin.speaker_translations.get(language, dropin.speaker)
+           if language == 'Japanese' else dropin.speaker.lower())
+    return DROPIN_NOTE.format(who=who)
 
 
 # How many messages of conversation history the actor sees. The full list is

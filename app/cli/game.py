@@ -12,6 +12,7 @@ from .. import db
 from ..i18n import mood_label, normalize_language, scenario_name, scenario_place, scenario_speaker, t
 from ..llm import (BASE_MODEL, DEBUG, MLX_ERRORS, _ensure_model, describe_llm_error,
                    reset_prompt_caches, sanitize_learner_input)
+from ..session import MAIN_SPEAKER
 from ..telemetry import setup as setup_tracing
 from . import turns
 from .menus import (choose_language, choose_mode, print_stats_report, run_vocab_quiz,
@@ -172,6 +173,19 @@ def _goal_text(sess) -> str:
     return sess.hint_translations.get((sess.task_idx, task.goal), task.goal)
 
 
+def _objective_line(sess) -> str:
+    """The objective, and who it is aimed at when that is a drop-in
+    character rather than the main NPC."""
+    lang = sess.language
+    if sess.explaining:
+        return t('objective_line', lang, hint=_goal_text(sess))
+    speaker = sess.speaker_at(sess.task_idx)
+    if speaker == MAIN_SPEAKER:
+        return t('objective_line', lang, hint=_goal_text(sess))
+    return t('objective_line_to', lang, hint=_goal_text(sess),
+             speaker=turns._label(sess, speaker))
+
+
 def _run_drill(sess):
     """One prompt per correction, and no way past a wrong one: the drill is
     the one place the learner is meant to be held. `quit` still ends the
@@ -213,7 +227,7 @@ def run_session(sess):
                 break
             if shown_idx != sess.task_idx:
                 print(f"\n{t('task_header', lang, n=sess.task_idx + 1, total=sess.total_tasks)}")
-                print(t('objective_line', lang, hint=_goal_text(sess)))
+                print(_objective_line(sess))
                 shown_idx = sess.task_idx
             raw = safe_input(t('you_prompt', lang), language=lang,
                              on_exit=lambda: turns._finish(sess))

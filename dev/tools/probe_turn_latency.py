@@ -23,6 +23,12 @@ vocab credit). Two learner-facing numbers are taken from the turn's events:
 seed S (place, persona, complications; app/scenarios/compose.py): the
 persona note lengthens the actor's prompt, and this is where that shows.
 
+--dropin plays the same script with the drop-in character (another
+customer asking for a recommendation, plan §4) arriving once task 3 is
+done: one extra learner line answers it, and the next turn is its authored
+exit line plus the main NPC picking up. Turns the drop-in replies to or is
+answered in are summarised apart from the rest (target p50 <= 8 s).
+
 --think N waits N seconds before each message (default 5), standing in for
 the learner reading the reply and typing: the app warms the next turn's
 prompt caches in that gap (client.prefill), and a probe with no gap would
@@ -61,7 +67,8 @@ from app import db  # noqa: E402
 from app.cli import state, turns  # noqa: E402
 from app.llm import _ensure_model, client, reset_prompt_caches  # noqa: E402
 from app.scenarios.builtins import SCENARIOS  # noqa: E402
-from app.scenarios.compose import compose  # noqa: E402
+from dataclasses import replace  # noqa: E402
+from app.scenarios.compose import PARTS, DropinSlot, compose, default_spec  # noqa: E402
 from app.telemetry import tracer  # noqa: E402
 
 SCENARIO = 'Fine Dining Restaurant'
@@ -101,6 +108,13 @@ SCRIPT = {
         'シェフに魚がとてもおいしかったと伝えてください。',
         'シェフはどこで料理を勉強しましたか？フランスで働くましたか？',
     ],
+}
+
+# --dropin: who arrives after TASKS[2], and the learner's answer to them.
+DROPIN_ID, DROPIN_AT = 'dropin_ask_recommendation', 3
+DROPIN_LINE = {
+    'English': "Oh, the roast duck is wonderful here, I'd definitely recommend it.",
+    'Japanese': 'ここはローストダックがとてもおいしいので、おすすめですよ。',
 }
 
 # Bookkeeping the app does not trace, wrapped here so it shows up too.
@@ -165,13 +179,20 @@ def _pct(values, q):
     return s[lo] + (s[hi] - s[lo]) * (k - lo)
 
 
-def play(language: str, exporter, marks: dict, think: float, scene=None) -> list:
+def play(language: str, exporter, marks: dict, think: float, scene=None,
+         dropin: bool = False) -> list:
     """One scripted session; returns one record per learner turn."""
     scenario = next(s for s in SCENARIOS if s.name == SCENARIO)
     by_done = {t.done_when: t for t in scenario.tasks}
+    spec = default_spec('scenario_01')
     if scene is not None:
         scenario, spec = compose('scenario_01', random.Random(scene))
         print(f'  [{language}] scene {spec.place} / {scenario.speaker}')
+    tasks, script = [by_done[d] for d in TASKS], list(SCRIPT[language])
+    if dropin:
+        spec = replace(spec, dropin=DropinSlot(DROPIN_ID, DROPIN_AT))
+        tasks.insert(DROPIN_AT, PARTS.dropins[DROPIN_ID].task)
+        script.insert(DROPIN_AT + 1, DROPIN_LINE[language])
     random.seed(7)
     mx.random.seed(7)
     reset_prompt_caches()
@@ -184,16 +205,18 @@ def play(language: str, exporter, marks: dict, think: float, scene=None) -> list
         uid = db.get_or_create_user(conn, target_lang=language)
         sess = state.start_scenario_session(conn, uid, language, scenario,
                                             num_tasks=len(TASKS), sink=sink)
-    sess.tasks = [by_done[d] for d in TASKS]
+    sess.tasks = tasks
+    sess.scene = spec if dropin else None
     sess.mood, sess.complication = MOOD, COMPLICATION
     t0 = time.perf_counter()
     turns.open_session(sess)
     print(f'  [{language}] greeting {time.perf_counter() - t0:5.1f}s')
 
     records = []
-    for text in SCRIPT[language]:
+    for text in script:
         if sess.state == state.FINISHED:
             break
+        addressed = sess.speaker_at(sess.task_idx)
         sess.drill_targets = []       # the drill is typing, not model work
         time.sleep(think)
         exporter.clear()
@@ -213,6 +236,8 @@ def play(language: str, exporter, marks: dict, think: float, scene=None) -> list
         done = next((e.get('done') for _, e in evs if e['type'] == 'task_result'), None)
         rec = {
             'language': language, 'text': text, 'turn_wall': end - t0,
+            # the drop-in replied, or was answered (its exit line + the NPC picking up)
+            'dropin': 'main' != addressed or 'main' != sess.speaker_at(sess.task_idx),
             'first_sentence': (first_sentence - t0) if first_sentence else None,
             'first_token': (marks['first_token'] - t0) if 'first_token' in marks else None,
             'prefill_tokens': marks.get('prefill_tokens', 0),
@@ -227,7 +252,8 @@ def play(language: str, exporter, marks: dict, think: float, scene=None) -> list
         print(f"  [{language}] turn {rec['turn_wall']:5.1f}s  first-sentence "
               f"{(rec['first_sentence'] or 0):4.1f}s  judge {st.get('judge', 0):4.1f}  "
               f"actor {st.get('actor', 0):4.1f}  coach {st.get('coach', 0):4.1f}  "
-              f"prefill {rec['prefill_tokens']:5d}  done={done}  {text[:40]}")
+              f"prefill {rec['prefill_tokens']:5d}  done={done}"
+              f"{'  [drop-in]' if rec['dropin'] else ''}  {text[:40]}")
         if sess.state not in (state.AWAITING_INPUT, state.DRILL, state.FINISHED):
             sess.set_state(state.AWAITING_INPUT)
     return records
@@ -279,6 +305,8 @@ def main() -> int:
                     help='seconds of learner reading/typing before each message')
     ap.add_argument('--scene', type=int, default=None,
                     help='play in the composed Fine Dining scene drawn from this seed')
+    ap.add_argument('--dropin', action='store_true',
+                    help='a drop-in character arrives after task 3 (plan §4)')
     args = ap.parse_args()
 
     exporter = InMemorySpanExporter()
@@ -299,7 +327,7 @@ def main() -> int:
     records = []
     try:
         for language in args.languages.split(','):
-            records += play(language, exporter, marks, args.think, args.scene)
+            records += play(language, exporter, marks, args.think, args.scene, args.dropin)
     finally:
         from app.db.connection import connect, schema_for
         with connect('public') as conn:
@@ -307,6 +335,9 @@ def main() -> int:
             conn.commit()
 
     summary = {'all': summarize(records)}
+    if args.dropin:
+        summary['non-dropin'] = summarize([r for r in records if not r['dropin']])
+        summary['dropin'] = summarize([r for r in records if r['dropin']])
     for language in args.languages.split(','):
         summary[language] = summarize([r for r in records if r['language'] == language])
     base = None

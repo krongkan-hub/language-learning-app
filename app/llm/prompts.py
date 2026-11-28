@@ -96,6 +96,26 @@ CRITICAL LANGUAGE RULES:
   no parentheses, no emojis, no character name prefixes."""
 
 
+# A drop-in character's system prompt (docs/plans/dynamic-scenarios.md §4):
+# someone who interrupts the scene for one task of their own. Short on
+# purpose, and no vocabulary block: one or two lines, then they are gone.
+# "use one of these words: ..." was measured making the line the bare word
+# ("line", "Weekend.", "upstairs") in 12 of 27 English openings; asking for
+# complete sentences that work a word in naturally fixed it.
+DROPIN_SYS = """\
+You are {name}, {trait}. Setting: {place}.
+{entry_brief}
+Speak to the learner now, in character: 1-2 natural, complete spoken sentences in ONLY {language}{register} that make it clear what you want. Work in one of these words naturally: {anchors}.
+If the learner has already answered you, react to what they said instead, still in character.
+Write ONLY spoken words: no narration, no stage directions, no name prefix, no vocabulary block."""
+
+# What the main NPC's history holds in place of a drop-in's exchange, which it
+# never sees (actor_view): a system line where the interruption happened.
+DROPIN_NOTE = ('Just now someone else ({who}) interrupted the learner; the learner has dealt '
+               'with it and that person has gone. In your next line, briefly acknowledge the '
+               'interruption, then reply to the learner.')
+
+
 # Service lines that fit every scenario, because they are appended to MANY
 # turns — five of fifteen in one play session — and "What would you like to
 # sort out first?" read as a non sequitur at a café counter, right after
