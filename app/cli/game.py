@@ -56,14 +56,15 @@ class Renderer:
         name = ev['name']
         label = {'preparing': t('preparing_session', self.language),
                  'greeting': t('spinner_connecting_model', self.language),
-                 'replying': t('spinner_thinking', self.language, speaker=self.speaker),
+                 'replying': t('spinner_thinking', self.language,
+                               speaker=ev.get('speaker') or self.speaker),
                  }.get(name, t('spinner_analyzing', self.language))
         self.spinner = Spinner(label)
         self.spinner.start()
 
     def on_sentence(self, ev):
         if not self.streaming:
-            sys.stdout.write(f"\n[{self.speaker}]: {ev['text']}")
+            sys.stdout.write(f"\n[{ev.get('speaker') or self.speaker}]: {ev['text']}")
             self.streaming = True
             self.streamed = [ev['text']]
         else:

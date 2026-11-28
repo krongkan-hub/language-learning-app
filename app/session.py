@@ -161,9 +161,24 @@ def recent_history(messages: list, limit: int = ACTOR_HISTORY_MESSAGES) -> list:
     return messages[-limit:]
 
 
-def actor_view(messages: list, limit: int = ACTOR_HISTORY_MESSAGES) -> list:
-    """The actor's history: recent_history, with each NPC line followed by the
-    vocabulary block it was written with.
+# Who a message belongs to: on an NPC line, who said it; on a learner line,
+# who it was addressed to. Until the drop-in character (docs/plans/
+# dynamic-scenarios.md §4) every message is the main NPC's, and a message
+# stored without the key is too.
+MAIN_SPEAKER = 'main'
+
+
+def speaker_of(message: dict) -> str:
+    return message.get('speaker', MAIN_SPEAKER)
+
+
+def actor_view(messages: list, speaker: str = MAIN_SPEAKER,
+               limit: int = ACTOR_HISTORY_MESSAGES) -> list:
+    """`speaker`'s history: its own exchanges only, recent_history of those,
+    with each NPC line followed by the vocabulary block it was written with.
+
+    The main NPC does not see an exchange with a drop-in character, and a
+    drop-in sees only its own; with one speaker this is the whole history.
 
     The transcript keeps only what was said, so the actor used to see its own
     earlier turns without a card and imitate them: in a traced Japanese
@@ -171,9 +186,10 @@ def actor_view(messages: list, limit: int = ACTOR_HISTORY_MESSAGES) -> list:
     stripped 1/40 next turns wrote a block, the same turns with their blocks
     39/40 (dev/tools/probe_history_cards.py, #38).
     """
+    own = [m for m in messages if speaker_of(m) == speaker]
     return [{'role': m['role'], 'content': m['content'] + '\n\n' + m['card']} if m.get('card')
             else {'role': m['role'], 'content': m['content']}
-            for m in recent_history(messages, limit)]
+            for m in recent_history(own, limit)]
 
 
 def produce_actor_turn(
