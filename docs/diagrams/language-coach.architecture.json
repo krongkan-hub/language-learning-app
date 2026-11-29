@@ -10,7 +10,7 @@
     ],
     "repository": {
       "url": "https://github.com/krongkan-hub/language-learning-app",
-      "revision": "8b14fe97381d50ea1b1fbe1cb133efaa6066a610"
+      "revision": "80280b07d0c0bb2f0dd4b41ffd2ae8ac4c1c5b25"
     },
     "views": [
       {
@@ -125,17 +125,17 @@
       "sources": [
         {
           "path": "app/cli/game.py",
-          "line": 161,
+          "line": 214,
           "label": "run_session()"
         },
         {
           "path": "app/cli/turns.py",
-          "line": 362,
+          "line": 374,
           "label": "_run_turn()"
         },
         {
           "path": "app/cli/state.py",
-          "line": 144,
+          "line": 173,
           "label": "composed_scene()"
         }
       ]
@@ -156,7 +156,7 @@
       "sources": [
         {
           "path": "app/db/__init__.py",
-          "line": 49,
+          "line": 48,
           "label": "init_db()"
         }
       ]
@@ -177,12 +177,12 @@
       "sources": [
         {
           "path": "app/scenarios/parts.py",
-          "line": 145,
+          "line": 219,
           "label": "load_parts()"
         },
         {
           "path": "app/scenarios/compose.py",
-          "line": 70,
+          "line": 86,
           "label": "compose()"
         },
         {
@@ -196,7 +196,7 @@
       "id": "actor",
       "type": "backend",
       "label": "Actor (NPC)",
-      "sublabel": "app/llm/actor.py",
+      "sublabel": "app/llm/actor.py · + drop-in",
       "pos": [
         590,
         80
@@ -208,17 +208,17 @@
       "sources": [
         {
           "path": "app/session.py",
-          "line": 178,
+          "line": 219,
           "label": "produce_actor_turn()"
         },
         {
-          "path": "app/llm/actor.py",
-          "line": 193,
-          "label": "call_actor()"
+          "path": "app/cli/turns.py",
+          "line": 445,
+          "label": "_actor_system(): NPC or DROPIN_SYS"
         },
         {
           "path": "app/llm/actor.py",
-          "line": 273,
+          "line": 311,
           "label": "stream_actor()"
         }
       ]
@@ -260,7 +260,7 @@
       "sources": [
         {
           "path": "app/coach/pipeline.py",
-          "line": 308,
+          "line": 323,
           "label": "call_coach()"
         }
       ]
@@ -323,7 +323,7 @@
       "sources": [
         {
           "path": "app/llm/client.py",
-          "line": 200,
+          "line": 289,
           "label": "_llm_chat()"
         },
         {
@@ -354,7 +354,7 @@
       "sources": [
         {
           "path": "app/llm/client.py",
-          "line": 172,
+          "line": 261,
           "label": "_ensure_model()"
         }
       ]
@@ -408,7 +408,7 @@
       "id": "parts-cli",
       "from": "parts",
       "to": "cli",
-      "label": "composed scene (flag)",
+      "label": "composed scene · drop-in",
       "variant": "dashed"
     },
     {
@@ -422,7 +422,7 @@
       "id": "cli-actor",
       "from": "cli",
       "to": "actor",
-      "label": "produce_actor_turn()"
+      "label": "responder: NPC or drop-in"
     },
     {
       "id": "cli-coach",
@@ -494,7 +494,7 @@
       "title": "Per-turn pipeline",
       "items": [
         "Judge first: its verdict picks the actor's next task",
-        "Actor streams sentence by sentence; one rule set for both paths",
+        "A drop-in may answer for one task, then leave on an authored line",
         "Coach corrects the last message; nets catch what the model misses",
         "A correction must be retyped before the turn ends"
       ]

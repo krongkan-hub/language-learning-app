@@ -230,7 +230,7 @@ before retrieval existed.
 - `app/scenarios/models.py` — `Scenario`/`Task` dataclasses.
 - `app/scenarios/builtins.py` — a 56-line **loader**: reads `app/scenarios/data/scenario_*.json` into `Scenario`/`Task` objects and exposes `SCENARIOS` (and `scenarios_by_archetype()`, keyed by file stem). The content itself lives in those 80 JSON files (80 scenarios × 69 tasks = 5,520 tasks), not in this module.
 - `app/scenarios/parts.py` — loader for the scene-part pools in `app/scenarios/parts/` (archetypes, places, characters, complications and drop-in characters) that composed scenes draw from (ADR-007, `docs/plans/dynamic-scenarios.md`). Seeded by `dev/tools/extract_parts.py`.
-- `app/scenarios/compose.py` — `compose(archetype, rng)` draws a place, a character and the complications that place can host, and returns an ordinary `Scenario` (tasks limited to the goals the place fits) plus its `SceneSpec`; `compose_from_spec` rebuilds a scene, falling back to defaults for a vanished part, and `default_spec` is exactly the legacy scenario. A spec may schedule one drop-in (`SceneSpec.dropin = {id, at_task}`, drawn last with probability `DROPIN_PROBABILITY`, 0 until the drop-in runtime lands); `schedule_dropin` inserts its authored task into the drawn session between two phase-2 tasks, and `Session.speaker_at` names the drop-in on that task. `dev/tools/sample_scenes.py` prints draws for eyeballing. Pure. A persona character's `role` carries its name, trait and Japanese register for the actor and greeting prompts; its label goes on `Scenario.speaker`/`speaker_translations` and a plain 'Name, a role' on `Scenario.listener` for the coach's situation line. Served by the CLI's random offer (off with `LANGUAGE_COACH_COMPOSE=0`), and by `--seed N` (§5).
+- `app/scenarios/compose.py` — `compose(archetype, rng)` draws a place, a character and the complications that place can host, and returns an ordinary `Scenario` (tasks limited to the goals the place fits) plus its `SceneSpec`; `compose_from_spec` rebuilds a scene, falling back to defaults for a vanished part, and `default_spec` is exactly the legacy scenario. A spec may schedule one drop-in (`SceneSpec.dropin = {id, at_task}`, drawn last with probability `DROPIN_PROBABILITY`); `schedule_dropin` inserts its authored task into the drawn session between two phase-2 tasks, and `Session.speaker_at` names the drop-in on that task (the runtime is in §5). `dev/tools/sample_scenes.py` prints draws for eyeballing. Pure. A persona character's `role` carries its name, trait and Japanese register for the actor and greeting prompts; its label goes on `Scenario.speaker`/`speaker_translations` and a plain 'Name, a role' on `Scenario.listener` for the coach's situation line. Served by the CLI's random offer (off with `LANGUAGE_COACH_COMPOSE=0`), and by `--seed N` (§5).
 - `app/retrieval.py` — semantic retrieval over the learner's own taught vocabulary: `embed`, `cosine`, `rank_by_similarity`, `scenario_query`; falls back to arrival order (least-recently-seen) with the optional `mlx-embeddings` package absent.
 - `app/db/` — PostgreSQL (psycopg 3 + pgvector) session logging, one module per table group (`schema`, `sessions`, `progress`, `vocab`, `mistakes` — which also owns `mistake_reviews`: a mistake class retires from the Practice-your-mistakes redo once used right in `RETIRE_AFTER` = 2 separate review sessions since it was last made, and making it again brings it back, #67); `connection.py` maps each `init_db(path)` to its own schema so tests stay isolated, and `due_words_for` ranks review words by pgvector cosine distance in SQL. Old SQLite files import once via `app.db.import_sqlite` (`~/.language-coach/sessions.db`), including `vocab_log.embedding` and `due_words_for` (the retrieval read path).
 - `app/cli/` — the front end (§5): `game.py` (`main()`, the loop, the terminal renderer), `turns.py` (every model call), `state.py` (session state, starting one, skip, drill check), `menus.py` (choosers, `--stats`), `terminal.py` (spinner, quit-aware input). Holds no conversation logic of its own; it drives the `session`/`llm`/`coach`/`judge` modules. Every turn is traced (`app/telemetry.py`, OpenTelemetry): a `turn` span with `judge`/`actor`/`coach` children and an `llm.generate` span per model call, stored in the `spans` table.
@@ -288,6 +288,23 @@ was removed to put the work back on the model (ADR-006).
 - `state.py` — the `Session` dataclass, how a roleplay / review / explain
   session starts, `skip_task`, and the drill check (`drill_form` compares the
   words, not capitals or punctuation).
+
+**The drop-in character** (docs/plans/dynamic-scenarios.md §4). A composed
+scene may schedule one character who interrupts for one authored task of its
+own. It becomes current only when the judge says YES to the task before it
+(skipped or run out, `state.postpone_dropin` moves it after the next task, or
+drops it when no slot is left). While its task is current it answers instead
+of the main NPC: `_actor_system` returns `DROPIN_SYS` (persona, how it
+arrives, its anchor words; 1-2 sentences, no vocabulary card, yes/no
+questions allowed — `stream_actor(open_questions=False)`), in the same parity
+cache slot and warmed by the same next-task job. It has two attempts. When its
+task ends (done, run out or skipped) its authored `exit_line` is said with no
+model call, and the main NPC — which never sees that exchange (`actor_view`) —
+answers the message it was interrupted on, with one system line
+(`DROPIN_NOTE`) in its history where the exchange was. Its lines carry its label
+(`i18n.dropin_speaker`, 'Gary Holt (Man in line)'), the objective line shows
+`→ label`, and the coach's situation names whom the message was addressed to.
+The judge grades its task as any other.
 - `game.py` — `main()`, the input loop, and `Renderer`, which turns each event
   into terminal output. A spinner runs while a stage works and stops on the
   next event; the actor's reply is printed sentence by sentence as
@@ -362,10 +379,14 @@ the two cannot drift). Runs in seconds:
 **`make check-evals` → `dev/check_evals.sh`** — the LLM-graded gate: an
 **offline evaluation suite run as a regression gate**, in the field's term —
 a fixed labelled case set per suite, scored against a floor, a drop fails the
-build. Nine suites are gated by default (`dev/evals/eval_coach.py`,
-`eval_judge.py`, `eval_actor.py`, `eval_moods.py`, `eval_coachreason.py`,
-`eval_coachrecall.py`, `eval_explain.py`, `eval_jarecall.py`,
-`eval_jalength.py`) scored against `dev/fixtures/eval_baselines.json`. Kept
+build. The suites gated by default (`dev/evals/eval_coach.py`,
+`eval_judge.py`, `eval_actor.py`, `eval_moods.py`, `eval_rawactor.py`,
+`eval_coachreason.py`, `eval_coachrecall.py`, `eval_explain.py`,
+`eval_jarecall.py`, `eval_jalength.py`, `eval_jalearner.py`, `eval_dropin.py`)
+are scored against `dev/fixtures/eval_baselines.json`. `eval_dropin.py`
+rule-grades every drop-in's opening line in English and Japanese (script, at
+most 2 sentences, an anchor word, never the main NPC's name) and the main
+NPC's turn after one leaves. Kept
 out of `check_all.sh` and out of CI on purpose: each needs MLX with the 7B
 loaded and together they take minutes. Run it before shipping anything
 touching a prompt, the judge, the coach, or the actor. Each suite runs under a
@@ -456,7 +477,7 @@ a list for the event sink and the model patched on `app.cli.turns`; and `main()`
 end to end, with stdin as the learner and stdout as what they saw.
 
 Behavioural regression cases for the LLM roles live in `dev/fixtures/`
-(`coach_cases.json` 72 cases, `judge_cases.json` 30, `actor_cases.json` 20;
+(`coach_cases.json` 72 cases, `judge_cases.json` 40, `actor_cases.json` 20;
 `eval_moods.py` generates its own 96 samples, `eval_coachreason.py` its own 8). These run against the live model
 via `check_evals.sh`, not in `check_all.sh`. `dev/evals/eval_rawactor.py` sits
 beside them and is deliberately **ungated**: it scores the actor's first

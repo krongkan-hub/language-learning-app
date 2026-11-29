@@ -20,7 +20,7 @@ from ..explain import load_topics
 from ..llm import NPC_MOODS
 from ..review import build_review_scenario, review_items
 from ..scenarios.builtins import load_scenarios
-from ..scenarios.compose import (ARCHETYPES, SceneSpec, compose, compose_from_spec,
+from ..scenarios.compose import (ARCHETYPES, PARTS, SceneSpec, compose, compose_from_spec,
                                  dropin_task, schedule_dropin)
 from ..session import MAIN_SPEAKER
 
@@ -32,6 +32,8 @@ DRILL = 'drill'
 FINISHED = 'finished'
 
 MAX_TASK_ATTEMPTS = 4
+# A drop-in character's task: someone interrupting does not wait four turns.
+DROPIN_MAX_ATTEMPTS = 2
 
 # Kana (U+3040-30FF) and CJK unified ideographs (U+4E00-9FFF).
 JAPANESE_SCRIPT = re.compile(r'[\u3040-\u30ff\u4e00-\u9fff]')
@@ -94,11 +96,20 @@ class Session:
 
     def speaker_at(self, task_idx: int) -> str:
         """Who the learner speaks with while task `task_idx` is current: the
-        drop-in (by its id) on its own task, else the main NPC. No scene
-        schedules a drop-in until the drop-in runtime (dynamic-scenarios
-        plan, PR 7) raises compose.DROPIN_PROBABILITY."""
+        drop-in (by its id) on its own task, else the main NPC."""
         dropin = self.scene.dropin if self.scene else None
         return dropin.id if dropin and dropin.at_task == task_idx else MAIN_SPEAKER
+
+    @property
+    def dropin(self):
+        """The scene's drop-in character (scenarios.parts.Dropin), or None."""
+        slot = self.scene.dropin if self.scene else None
+        return PARTS.dropins[slot.id] if slot else None
+
+    @property
+    def max_attempts(self) -> int:
+        return (MAX_TASK_ATTEMPTS if self.speaker_at(self.task_idx) == MAIN_SPEAKER
+                else DROPIN_MAX_ATTEMPTS)
 
     def emit(self, kind: str, **payload):
         self.sink({'type': kind, **payload})
@@ -312,6 +323,29 @@ def skip_task(sess: Session):
     sess.task_idx += 1
     sess.attempts = 0
     sess.task_start_idx = len(sess.messages)
+    if not sess.explaining:
+        postpone_dropin(sess)
+
+
+def postpone_dropin(sess: Session):
+    """A drop-in arrives only on a task the learner completed (plan §4): one
+    whose previous task was skipped or ran out of attempts moves after the
+    next task, or is dropped when no slot is left (and the session's stored
+    task count with it). Hint translations are keyed by task index, so they
+    move with the tasks."""
+    slot = sess.scene.dropin if sess.scene else None
+    if slot is None or slot.at_task != sess.task_idx:
+        return
+    before = list(sess.tasks)
+    rest = before[:slot.at_task] + before[slot.at_task + 1:]
+    sess.tasks, sess.scene = schedule_dropin(sess.scene, rest, start=sess.task_idx)
+    if sess.scene.dropin is None:
+        with _database() as conn:
+            db.set_tasks_total(conn, sess.db_session_id, len(sess.tasks))
+    moved = {id(task): i for i, task in enumerate(sess.tasks)}
+    sess.hint_translations = {(moved[id(before[i])], text): shown
+                              for (i, text), shown in sess.hint_translations.items()
+                              if id(before[i]) in moved}
 
 
 def drill_form(text: str) -> str:

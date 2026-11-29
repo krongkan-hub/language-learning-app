@@ -18,18 +18,21 @@ from ..coach import (call_coach, coach_system, correction_targets,
                      describe_situation, is_clean_verdict)
 from ..coach.verdict import _CORRECTION_BULLET
 from ..explain import listen
-from ..i18n import scenario_speaker, t
+from ..i18n import dropin_speaker, scenario_speaker, t
 from ..judge import evaluate_task
 from ..llm import (DEBUG, MLX_ERRORS, call_actor, describe_llm_error, prefill,
-                   sanitize, stop_prefill, stream_actor, translate_hints)
+                   sanitize, stop_prefill, stream_actor, strip_vocab_block, translate_hints)
 from ..llm.guards import reads_as_chinese
-from ..session import (ACTOR_MAX_SENTENCES, GREETING_MAX_SENTENCES, MAIN_SPEAKER,
-                       actor_view, build_actor_system_prompt, build_greeting_system_prompt,
-                       produce_actor_turn, produce_greeting_turn)
+from ..scenarios.compose import PARTS
+from ..session import (ACTOR_MAX_SENTENCES, DROPIN_MAX_SENTENCES, GREETING_MAX_SENTENCES,
+                       MAIN_SPEAKER, actor_view, build_actor_system_prompt,
+                       build_dropin_note, build_dropin_system_prompt,
+                       build_greeting_system_prompt,
+                       produce_actor_turn, produce_greeting_turn, speaker_of)
 from ..telemetry import tracer
 from ..vocab_card import _not_in_dialogue, extract_and_format_vocab, parse_vocab, words_used
 from .state import (AWAITING_INPUT, BUSY, DRILL, FINISHED, JAPANESE_SCRIPT,
-                    MAX_TASK_ATTEMPTS, Session, _database)
+                    Session, _database, postpone_dropin)
 
 WRAP_UP = ('The customer has just completed their final interaction. '
            'Wrap up the conversation naturally in 1-2 sentences.')
@@ -82,6 +85,9 @@ def _run_scene_turn(sess: Session):
     otherwise it carries on with the one the learner just gave up on while
     the objective on screen has moved on."""
     try:
+        skipped = sess.speaker_at(sess.task_idx - 1)
+        if skipped != MAIN_SPEAKER:
+            _dropin_leaves(sess, skipped)
         speaker = sess.speaker_at(sess.task_idx)
         sess.emit('stage', name='replying', speaker=_label(sess, speaker))
         raw = _traced('actor', produce_actor_turn, _actor_messages(sess, sess.task_idx),
@@ -177,6 +183,8 @@ def _deliver_actor_turn(sess: Session, raw: str, speaker: str = MAIN_SPEAKER) ->
     """Split one actor turn by `speaker` into what the learner sees, and log
     the card. Returns the word the card taught for the first time this
     session, if any."""
+    if speaker != MAIN_SPEAKER:            # a drop-in teaches no word
+        raw = strip_vocab_block(raw)
     spoken, vocab_box = extract_and_format_vocab(raw, sess.language, sess.scenario)
     parsed = parse_vocab(raw)
     card = _card_for_history(parsed, spoken, sess.language)
@@ -213,7 +221,8 @@ def _advance_after_judge(sess: Session, is_done: bool, hint: Optional[str]):
         sess.task_start_idx = len(sess.messages)
         return
     sess.attempts += 1
-    if sess.attempts >= MAX_TASK_ATTEMPTS:
+    max_attempts = sess.max_attempts
+    if sess.attempts >= max_attempts:
         with _database() as conn:
             db.log_task(conn, sess.db_session_id, sess.scenario.name,
                         sess.user_id, sess.task_idx, task.goal, task.done_when,
@@ -229,13 +238,14 @@ def _advance_after_judge(sess: Session, is_done: bool, hint: Optional[str]):
         sess.task_idx += 1
         sess.attempts = 0
         sess.task_start_idx = len(sess.messages)
+        postpone_dropin(sess)
     else:
         # The judge's note says what was missing; the task's strategy hint
         # says how to get there.
         strategy = (sess.hint_translations.get((sess.task_idx, task.hint), task.hint)
                     if task.hint else None)
         sess.emit('task_result', done=False, moved_on=False,
-                  attempts=sess.attempts, max_attempts=MAX_TASK_ATTEMPTS,
+                  attempts=sess.attempts, max_attempts=max_attempts,
                   hint=hint, strategy=strategy)
 
 
@@ -376,21 +386,27 @@ def _run_turn(sess: Session, text: str):
             return
 
         # who the message was addressed to, before the judge moves the task on
-        addressed = sess.speaker_at(sess.task_idx)
+        addressed, judged_idx = sess.speaker_at(sess.task_idx), sess.task_idx
         sess.emit('stage', name='judging')
         vocab_targets = (getattr(task, 'vocab_translations', {}) or {}).get(sess.language)
         is_done, hint = _traced('judge', evaluate_task, text, task.done_when,
                                 sess.messages[sess.task_start_idx:],
                                 sess.language, vocab_targets)
         _advance_after_judge(sess, is_done, hint)
+        if addressed != MAIN_SPEAKER and sess.task_idx != judged_idx:
+            _dropin_leaves(sess, addressed)
 
+        # the drop-in interrupts in place of the main NPC while its task is current
         speaker = sess.speaker_at(sess.task_idx)
+        dropin = speaker != MAIN_SPEAKER
         label = _label(sess, speaker)
         sess.emit('stage', name='replying', speaker=label)
         trace = [] if _TRACE_FILE else None
         raw = _traced('actor', produce_actor_turn,
                       _actor_messages(sess, sess.task_idx), _actor_system(sess, sess.task_idx),
-                      speaker=sess.scenario.speaker, max_sentences=ACTOR_MAX_SENTENCES,
+                      speaker=_label(sess, speaker, 'English') if dropin else sess.scenario.speaker,
+                      max_sentences=DROPIN_MAX_SENTENCES if dropin else ACTOR_MAX_SENTENCES,
+                      open_questions=not dropin,
                       actor_fn=stream_actor, cache_key=_actor_cache_key(sess.task_idx),
                       callback=lambda s: sess.emit('sentence', text=s, speaker=label),
                       language=sess.language, **({'trace': trace} if trace is not None else {}))
@@ -427,10 +443,29 @@ def _actor_cache_key(task_idx: int) -> str:
 
 
 def _actor_system(sess: Session, task_idx: int) -> str:
+    """The system prompt of whoever answers while task `task_idx` is
+    current: the drop-in's own (DROPIN_SYS) on its task, else the main
+    NPC's."""
+    speaker = sess.speaker_at(task_idx)
+    if speaker != MAIN_SPEAKER:
+        return build_dropin_system_prompt(sess.scenario, PARTS.dropins[speaker], sess.language)
+    return _main_system(sess, task_idx)
+
+
+def _main_system(sess: Session, task_idx: int) -> str:
+    """The main NPC's system prompt for the task at `task_idx`."""
     task = sess.tasks[task_idx] if task_idx < len(sess.tasks) else WRAP_UP
     return build_actor_system_prompt(sess.scenario, task, language=sess.language,
                                      mood=sess.mood, complication=sess.complication,
                                      review_words=sess.review_words)
+
+
+def _dropin_leaves(sess: Session, speaker: str):
+    """The drop-in's authored exit line, said as its task ends: no model
+    call, and the main NPC never sees it (actor_view)."""
+    lines = PARTS.dropins[speaker].exit_line
+    sess.say(lines.get(sess.language, lines['English']), by=speaker,
+             speaker=_label(sess, speaker))
 
 
 def _actor_messages(sess: Session, task_idx: int, typing: bool = False) -> list:
@@ -440,22 +475,43 @@ def _actor_messages(sess: Session, task_idx: int, typing: bool = False) -> list:
     oldest line. The warm path and the turn both build it here, so the
     prompt the warm path cached is the one the turn sends."""
     speaker = sess.speaker_at(task_idx)
-    if not typing:
-        return actor_view(sess.messages, speaker)
+    messages = _with_dropin_note(sess, speaker)
+    # the next message goes to whoever is current; another speaker never sees it
+    addressed = sess.speaker_at(sess.task_idx)
+    if not typing or addressed != speaker:
+        return actor_view(messages, speaker)
     pending = {'role': 'user', 'content': '', 'speaker': speaker}
-    return actor_view(sess.messages + [pending], speaker)[:-1]
+    return actor_view(messages + [pending], speaker)[:-1]
 
 
-def _label(sess: Session, speaker: str) -> str:
-    """The name `speaker` is shown under. Only the main NPC exists until the
-    drop-in runtime (dynamic-scenarios plan, PR 7)."""
-    return scenario_speaker(sess.scenario, sess.language)
+def _with_dropin_note(sess: Session, speaker: str) -> list:
+    """The transcript as the main NPC is handed it: once the drop-in has
+    spoken, a system line (DROPIN_NOTE) where it came in, in place of the
+    exchange actor_view leaves out. Only for the actor; the judge and the
+    coach read sess.messages."""
+    dropin = sess.dropin
+    if dropin is None or speaker != MAIN_SPEAKER:
+        return sess.messages
+    at = next((i for i, m in enumerate(sess.messages) if speaker_of(m) == dropin.id), None)
+    if at is None:
+        return sess.messages
+    note = {'role': 'system', 'content': build_dropin_note(dropin, sess.language)}
+    return sess.messages[:at] + [note] + sess.messages[at:]
+
+
+def _label(sess: Session, speaker: str, language: Optional[str] = None) -> str:
+    """The name `speaker` is shown under, in `language` (the session's)."""
+    language = language or sess.language
+    if speaker == MAIN_SPEAKER:
+        return scenario_speaker(sess.scenario, language)
+    return dropin_speaker(PARTS.dropins[speaker], language)
 
 
 def _situation(sess: Session, speaker: str = MAIN_SPEAKER):
-    """The coach's one line on who the learner is speaking to: `speaker`,
-    which is only ever the main NPC until the drop-in runtime."""
+    """The coach's one line on who the learner is speaking to: `speaker`."""
     sc = sess.scenario
+    if speaker != MAIN_SPEAKER:
+        return describe_situation(sc.place, None, _label(sess, speaker, 'English'))
     return describe_situation(sc.place, sc.listener or sc.role, sc.speaker)
 
 
@@ -473,8 +529,21 @@ def _warm_next_turn(sess: Session):
                       {'role': 'user', 'content': ''}], 'coach_situation'))
         # Last: the only one still costly after the first turn, so a quick
         # learner cuts this one rather than the rest.
-        jobs.append(_actor_job(sess, sess.task_idx + 1))
+        jobs.append(_next_actor_job(sess))
     prefill(jobs)
+
+
+def _next_actor_job(sess: Session) -> tuple:
+    """The warm job for the task after the current one. On the last attempt
+    before a drop-in, a NO postpones it (state.postpone_dropin) and the next
+    main task slides into its slot, so that prompt is warmed instead: the
+    drop-in's own is short enough to build cold if the judge says YES."""
+    nxt = sess.task_idx + 1
+    if sess.speaker_at(nxt) == MAIN_SPEAKER or sess.attempts < sess.max_attempts - 1:
+        return _actor_job(sess, nxt)
+    return ([{'role': 'system', 'content': _main_system(sess, nxt + 1)}]
+            + _actor_messages(sess, sess.task_idx, typing=True),
+            _actor_cache_key(nxt))
 
 
 def _actor_job(sess: Session, task_idx: int) -> tuple:

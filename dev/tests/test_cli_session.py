@@ -1365,15 +1365,219 @@ def test_warm_path_and_turn_build_the_same_prompt(monkeypatch, judge):
 def test_the_coach_hears_who_the_message_was_addressed_to(model, monkeypatch):
     """Captured before the judge moves the task on: a message that completes
     a drop-in's task was still said to the drop-in."""
-    sess, _ = _scenario_session()
-    monkeypatch.setattr(type(sess), 'speaker_at',
-                        lambda self, idx: 'dropin' if idx == 0 else 'main')
+    sess, _ = _dropin_session()
     heard = []
+    monkeypatch.setattr(turns, 'call_coach', lambda text, language, **kw: (
+        heard.append(kw.get('situation')), CLEAN)[1])
+    turns.take_turn(sess, 'Sure, a quiet room.')            # task 0 -> 1
+    turns.take_turn(sess, 'And breakfast?')                 # task 1 -> the drop-in
+    turns.take_turn(sess, 'Yes, that one is mine.')         # the drop-in's task -> 3
     real = turns._situation
-    monkeypatch.setattr(turns, '_situation', lambda s, speaker='main': (
-        heard.append(speaker), real(s, speaker))[1])
-    turns.take_turn(sess, 'Sure, take the seat.')
-    assert sess.task_idx == 1 and heard[0] == 'dropin'
-    assert sess.messages[-2] == {'role': 'user', 'content': 'Sure, take the seat.',
-                                 'speaker': 'dropin'}
+    assert sess.task_idx == 3 and heard == [real(sess), real(sess), real(sess, _DROPIN_ID)]
+    said = [m for m in sess.messages if m['content'] == 'Yes, that one is mine.']
+    assert said == [{'role': 'user', 'content': 'Yes, that one is mine.', 'speaker': _DROPIN_ID}]
     assert sess.messages[-1]['speaker'] == 'main'
+    assert real(sess, _DROPIN_ID) == ('The learner is speaking to Samuel Ortiz (Porter), at '
+                                      + sess.scenario.place[0].lower() + sess.scenario.place[1:]
+                                      .rstrip('.') + '.')
+
+
+# ── the drop-in character at runtime (dynamic-scenarios plan §4, PR 7) ──────
+
+def _dropin_session(language='English', at=2, n=5):
+    """A composed scenario_05 session with the porter's task at `at`, as a
+    scene that drew one would have it, and the greeting said."""
+    from dataclasses import replace
+    from app.scenarios.compose import PARTS, DropinSlot, SceneSpec, compose_from_spec
+    scenario, spec = compose_from_spec(SceneSpec.from_dict(_spec()))
+    main = [t for t in scenario.tasks if t.phase == 2][:n - 1]
+    tasks = main[:at] + [PARTS.dropins[_DROPIN_ID].task] + main[at:]
+    spec = replace(spec, dropin=DropinSlot(_DROPIN_ID, at))
+    events = []
+    with state._database() as conn:
+        uid = db.get_or_create_user(conn, target_lang=language)
+        sess = state._new_scenario_session(conn, uid, language, scenario, tasks,
+                                           events.append, spec)
+    turns.open_session(sess)
+    return sess, events
+
+
+def _recording_actor(monkeypatch, reply=NPC_REPLY):
+    """stream_actor recording (messages, system prompt, kwargs) per call;
+    `reply` is the line, or a function of the system prompt giving it."""
+    calls = []
+
+    def actor(messages, system_prompt, **kw):
+        calls.append((messages, system_prompt, kw))
+        said = reply(system_prompt) if callable(reply) else reply
+        if kw.get('callback'):
+            kw['callback'](said)
+        return said
+    monkeypatch.setattr(turns, 'stream_actor', actor)
+    return calls
+
+
+def test_the_dropin_interrupts_then_leaves_and_the_npc_picks_up(model, monkeypatch):
+    from app.i18n import scenario_speaker
+    sess, events = _dropin_session()
+    calls = _recording_actor(monkeypatch, lambda system: (
+        'Excuse me, is that suitcase yours?' if system.startswith('You are Samuel')
+        else NPC_REPLY))
+    main_label = scenario_speaker(sess.scenario, 'English')
+    turns.take_turn(sess, 'Could I have a quiet room?')        # task 0 done
+    turns.take_turn(sess, 'Is breakfast included?')            # task 1 done: in comes the porter
+    msgs, system, kw = calls[-1]
+    assert system.startswith('You are Samuel Ortiz, courteous')
+    assert 'suitcase' in system and '<vocab>' not in system and 'Grace Lin' not in system
+    assert msgs == [] and kw['max_sentences'] == 2 and kw['open_questions'] is False
+    assert kw['speaker'] == 'Samuel Ortiz (Porter)'
+    assert sess.messages[-1] == {'role': 'assistant', 'speaker': _DROPIN_ID,
+                                 'content': 'Excuse me, is that suitcase yours?'}
+    replying = [e for e in events if e['type'] == 'stage' and e['name'] == 'replying']
+    assert replying[-1]['speaker'] == 'Samuel Ortiz (Porter)'
+    assert [e for e in events if e['type'] == 'sentence'][-1]['speaker'] == 'Samuel Ortiz (Porter)'
+
+    del events[:]
+    calls_before = len(calls)
+    turns.take_turn(sess, "Yes, it's mine, sorry.")            # the porter's task done
+    npc = [e for e in events if e['type'] == 'npc']
+    assert npc[0] == {'type': 'npc', 'text': "Thank you. I'll take care of it.",
+                      'speaker': 'Samuel Ortiz (Porter)'}       # authored, not generated
+    assert npc[1]['speaker'] == main_label and len(calls) == calls_before + 1
+    msgs, system, kw = calls[-1]
+    assert kw['max_sentences'] == 3 and kw['open_questions'] is True
+    # the main NPC never saw the porter's exchange: in its place, after the
+    # learner's message the porter cut into, one system line
+    assert msgs[-2:] == [{'role': 'user', 'content': 'Is breakfast included?'},
+                         {'role': 'system', 'content': turns.build_dropin_note(sess.dropin, 'English')}]
+    assert '(porter)' in msgs[-1]['content'] and 'interrupted the learner' in msgs[-1]['content']
+    assert 'interrupted' not in system
+    assert not {'Excuse me, is that suitcase yours?', "Yes, it's mine, sorry.",
+                "Thank you. I'll take care of it."} & {m['content'] for m in msgs}
+    assert [m['speaker'] for m in sess.messages[-5:]] == ['main', _DROPIN_ID, _DROPIN_ID,
+                                                          _DROPIN_ID, 'main']
+    # it stays where the interruption happened
+    turns.take_turn(sess, 'Great, thanks.')
+    msgs = calls[-1][0]
+    at = msgs.index({'role': 'user', 'content': 'Is breakfast included?'})
+    assert msgs[at + 1]['role'] == 'system' and msgs[at + 2]['content'] == NPC_REPLY
+    assert [m['role'] for m in msgs].count('system') == 1
+
+
+@pytest.mark.parametrize('model', [{'judge': (False, 'not yet')}], indirect=True)
+def test_a_dropin_gives_up_after_two_tries(model, monkeypatch):
+    sess, events = _dropin_session()
+    _recording_actor(monkeypatch)
+    sess.task_idx = 2                                          # the porter, current
+    turns.take_turn(sess, 'Sorry?')
+    assert sess.task_idx == 2
+    result = [e for e in events if e['type'] == 'task_result'][-1]
+    assert result['max_attempts'] == 2 and not result['moved_on']
+    turns.take_turn(sess, 'What?')
+    result = [e for e in events if e['type'] == 'task_result'][-1]
+    assert result['moved_on'] and sess.task_idx == 3 and sess.tasks_skipped == 1
+    npc = [e for e in events if e['type'] == 'npc']
+    assert npc[-2]['text'] == "Thank you. I'll take care of it." and npc[-1]['speaker'] != npc[-2]['speaker']
+
+
+def test_skipping_the_dropin_still_lets_it_leave(model, monkeypatch):
+    sess, events = _dropin_session()
+    calls = _recording_actor(monkeypatch)
+    monkeypatch.setattr(turns, 'call_actor', lambda m, s, **k: (calls.append((m, s, k)), NPC_REPLY)[1])
+    sess.task_idx = 2
+    state.skip_task(sess)
+    turns.after_skip(sess)
+    npc = [e for e in events if e['type'] == 'npc']
+    assert npc[-2]['text'] == "Thank you. I'll take care of it."
+    assert sess.task_idx == 3 and calls[-1][0][-1]['role'] == 'system'
+
+
+@pytest.mark.parametrize('model', [{'judge': (False, 'not yet')}], indirect=True)
+def test_a_dropin_arrives_only_on_a_completed_task(model, monkeypatch):
+    """Running out of attempts on the task before it, or skipping it, moves
+    the drop-in after the next task — with the objectives' translations."""
+    sess, events = _dropin_session(n=6)
+    sess.hint_translations = {(i, t.goal): f'goal {i}' for i, t in enumerate(sess.tasks)}
+    porter = sess.tasks[2]
+    sess.task_idx, sess.attempts = 1, state.MAX_TASK_ATTEMPTS - 1
+    turns.take_turn(sess, 'Hmm.')                              # task 1 runs out
+    assert sess.task_idx == 2 and sess.speaker_at(2) == 'main'
+    assert sess.tasks.index(porter) == 3 == sess.scene.dropin.at_task
+    assert sess.hint_translations[(3, porter.goal)] == 'goal 2'
+    assert sess.hint_translations[(2, sess.tasks[2].goal)] == 'goal 3'
+    state.skip_task(sess)                                      # and skipped
+    assert sess.tasks.index(porter) == 4 == sess.scene.dropin.at_task
+    state.skip_task(sess)                                      # no slot left: gone
+    assert porter not in sess.tasks and sess.scene.dropin is None and len(sess.tasks) == 5
+    with state._database() as conn:
+        total = conn.execute('SELECT tasks_total FROM sessions WHERE id = %s',
+                             (sess.db_session_id,)).fetchone()['tasks_total']
+    assert total == 5
+
+
+@pytest.mark.parametrize('judge', [(True, None), (False, 'not yet')])
+def test_warm_path_and_turn_agree_across_the_dropin(monkeypatch, judge):
+    """Each turn on the way through the drop-in finds its prompt already
+    warmed, whichever way the judge decides: the drop-in's own, and the
+    main NPC's with the note after it left."""
+    patches = _patched(judge=judge)
+    for p in patches:
+        p.start()
+    try:
+        sess, _ = _dropin_session()
+        for i in range(24):                    # past a full window
+            sess.messages.append({'role': 'assistant' if i % 2 else 'user', 'content': str(i)})
+        # a YES walks in through task 1; NOs run task 1 out, which moves the
+        # drop-in on, and the main task taking its slot was warmed instead
+        sess.task_idx = 1
+        for _ in range(4):
+            warmed = []
+            monkeypatch.setattr(turns, 'prefill', lambda jobs: warmed.extend(jobs))
+            turns._warm_next_turn(sess)
+            calls = _recording_actor(monkeypatch)
+            turns.take_turn(sess, 'Hello there.')
+            msgs, system, kw = calls[-1]
+            sent = [{'role': 'system', 'content': system}] + msgs
+            jobs = [m for m, key in warmed if key == kw['cache_key']]
+            assert any(sent[:len(m)] == m and len(m) >= len(sent) - 1 for m in jobs), sess.task_idx
+    finally:
+        for p in patches:
+            p.stop()
+
+
+def test_the_objective_names_the_dropin(model):
+    sess, _ = _dropin_session()
+    assert '→' not in game._objective_line(sess)
+    sess.task_idx = 2
+    assert game._objective_line(sess) == ("🎯 Objective: Tell the porter whether the suitcase "
+                                          "is yours → Samuel Ortiz (Porter) (type 'skip' to move on)")
+    ja, _ = _dropin_session(language='Japanese')
+    ja.task_idx = 2
+    assert ' → サミュエル・オルティス（ポーター） (次へ進むには' in game._objective_line(ja)
+
+
+def test_the_dropin_prompt_speaks_the_session_language():
+    from app.scenarios.compose import PARTS
+    from app.session import build_dropin_system_prompt
+    sess_scenario = ARCHETYPES['scenario_05']
+    for d in PARTS.dropins.values():
+        en = build_dropin_system_prompt(sess_scenario, d, 'English')
+        ja = build_dropin_system_prompt(sess_scenario, d, 'Japanese')
+        assert d.persona.name_en in en and d.persona.name_ja not in en
+        assert d.persona.name_ja in ja and d.persona.name_en not in ja
+        assert d.persona.ja_register in ja and d.persona.ja_register not in en
+        assert all(w in en for w in d.anchor_terms['en'])
+        assert all(w in ja for w in d.anchor_terms['ja'])
+        assert 'in ONLY English' in en and 'in ONLY Japanese' in ja
+        assert '<vocab>' not in en + ja and '1-2 natural, complete spoken sentences' in en
+        assert d.entry_brief in en and 'neither of you staff' in en       # who the learner is
+
+
+def test_a_dropin_may_ask_yes_or_no_and_gets_no_service_question():
+    from app.llm import stream_actor
+    line = 'Excuse me, is that suitcase yours? It was left by the door.'
+    npc = stream_actor([], 'sys', generator_fn=lambda: iter([line]), max_sentences=3)
+    dropin = stream_actor([], 'sys', generator_fn=lambda: iter([line]), max_sentences=2,
+                          open_questions=False)
+    assert 'is that suitcase yours?' not in npc and npc.endswith('?')      # dropped, salvaged
+    assert dropin == line

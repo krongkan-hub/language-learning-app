@@ -262,6 +262,11 @@ UI_STRINGS = {
         'English': "🎯 Objective: {hint} (type 'skip' to move on)",
         'Japanese': "🎯 目標: {hint} (次へ進むには 'skip' と入力)",
     },
+    # The objective while a drop-in character is the one being spoken to.
+    'objective_line_to': {
+        'English': "🎯 Objective: {hint} → {speaker} (type 'skip' to move on)",
+        'Japanese': "🎯 目標: {hint} → {speaker} (次へ進むには 'skip' と入力)",
+    },
     'skipped_task': {
         'English': '⏭️  Skipped: {goal}',
         'Japanese': '⏭️  スキップしました: {goal}',
@@ -563,3 +568,12 @@ def scenario_speaker(scenario, language: str) -> str:
     (`Scenario.speaker_translations`, 'Henri Dubois (Waiter)' / 'アンリ・デュボワ
     （ウェイター）'), else the legacy label from speaker_label."""
     return scenario.speaker_translations.get(language) or speaker_label(scenario.speaker, language)
+
+
+def dropin_speaker(dropin, language: str) -> str:
+    """A drop-in character's label, as a persona's: 'Gary Holt (Man in line)'
+    / 'ゲーリー・ホルト（列の男性）'."""
+    p = dropin.persona
+    if language == 'Japanese':
+        return f"{p.name_ja}（{dropin.speaker_translations.get(language, dropin.speaker)}）"
+    return f'{p.name_en} ({dropin.speaker})'
