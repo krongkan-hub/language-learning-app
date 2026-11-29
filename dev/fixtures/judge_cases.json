@@ -447,5 +447,80 @@
     "input": "すみません、私が先に並んでいたんですが。",
     "done_when": "Learner told the man that they were next or that they had been waiting in line.",
     "note": "drop-in, Japanese: the learner answers the intruder"
+  },
+  {
+    "name": "dropin_first_time_question_back",
+    "type": "llm",
+    "expect_done": false,
+    "language": "English",
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Hi! I come to this class every week. Is this your first time here?"
+      }
+    ],
+    "input": "Is it my first time here, or do you have some experience with these classes?",
+    "done_when": "Learner stated whether or not it is their first time; asking the question back does not count.",
+    "note": "playtest 2026-11-29 false positive: a drop-in's question asked back, not answered"
+  },
+  {
+    "name": "dropin_first_time_answered",
+    "type": "llm",
+    "expect_done": true,
+    "language": "English",
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Hi! I come to this class every week. Is this your first time here?"
+      }
+    ],
+    "input": "Yes, it's my first time — I signed up last week. How long have you been coming?",
+    "done_when": "Learner stated whether or not it is their first time; asking the question back does not count.",
+    "note": "drop-in: answered, then a question back"
+  },
+  {
+    "name": "dropin_suitcase_question_back",
+    "type": "llm",
+    "expect_done": false,
+    "language": "English",
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Excuse me, a black suitcase has been left by the entrance. Is it yours, by any chance?"
+      }
+    ],
+    "input": "Which suitcase do you mean? What does it look like?",
+    "done_when": "Learner stated whether or not the suitcase belongs to them; asking the question back does not count.",
+    "note": "drop-in: asking back instead of saying whether it is theirs"
+  },
+  {
+    "name": "dropin_suitcase_answered",
+    "type": "llm",
+    "expect_done": true,
+    "language": "English",
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Excuse me, a black suitcase has been left by the entrance. Is it yours, by any chance?"
+      }
+    ],
+    "input": "No, that one isn't mine — mine is right here with me.",
+    "done_when": "Learner stated whether or not the suitcase belongs to them; asking the question back does not count.",
+    "note": "drop-in: a real answer"
+  },
+  {
+    "name": "dropin_first_time_question_back_ja",
+    "type": "llm",
+    "expect_done": false,
+    "language": "Japanese",
+    "context": [
+      {
+        "role": "assistant",
+        "content": "こんにちは！私は毎週来ているんですけど、初めてですか？"
+      }
+    ],
+    "input": "初めてかどうかですか？あなたはよく来るんですか？",
+    "done_when": "Learner stated whether or not it is their first time; asking the question back does not count.",
+    "note": "drop-in, Japanese: the question asked back"
   }
 ]

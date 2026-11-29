@@ -1509,6 +1509,10 @@ def test_a_dropin_arrives_only_on_a_completed_task(model, monkeypatch):
     assert sess.tasks.index(porter) == 4 == sess.scene.dropin.at_task
     state.skip_task(sess)                                      # no slot left: gone
     assert porter not in sess.tasks and sess.scene.dropin is None and len(sess.tasks) == 5
+    with state._database() as conn:
+        total = conn.execute('SELECT tasks_total FROM sessions WHERE id = %s',
+                             (sess.db_session_id,)).fetchone()['tasks_total']
+    assert total == 5
 
 
 @pytest.mark.parametrize('judge', [(True, None), (False, 'not yet')])
@@ -1523,9 +1527,9 @@ def test_warm_path_and_turn_agree_across_the_dropin(monkeypatch, judge):
         sess, _ = _dropin_session()
         for i in range(24):                    # past a full window
             sess.messages.append({'role': 'assistant' if i % 2 else 'user', 'content': str(i)})
-        # a YES walks in through task 1; NOs start on the drop-in and run it out
-        # (the task before it running out moves it on, and that turn is cold)
-        sess.task_idx = 1 if judge[0] else 2
+        # a YES walks in through task 1; NOs run task 1 out, which moves the
+        # drop-in on, and the main task taking its slot was warmed instead
+        sess.task_idx = 1
         for _ in range(4):
             warmed = []
             monkeypatch.setattr(turns, 'prefill', lambda jobs: warmed.extend(jobs))
@@ -1566,6 +1570,7 @@ def test_the_dropin_prompt_speaks_the_session_language():
         assert all(w in ja for w in d.anchor_terms['ja'])
         assert 'in ONLY English' in en and 'in ONLY Japanese' in ja
         assert '<vocab>' not in en + ja and '1-2 natural, complete spoken sentences' in en
+        assert d.entry_brief in en and 'neither of you staff' in en       # who the learner is
 
 
 def test_a_dropin_may_ask_yes_or_no_and_gets_no_service_question():

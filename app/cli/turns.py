@@ -449,6 +449,11 @@ def _actor_system(sess: Session, task_idx: int) -> str:
     speaker = sess.speaker_at(task_idx)
     if speaker != MAIN_SPEAKER:
         return build_dropin_system_prompt(sess.scenario, PARTS.dropins[speaker], sess.language)
+    return _main_system(sess, task_idx)
+
+
+def _main_system(sess: Session, task_idx: int) -> str:
+    """The main NPC's system prompt for the task at `task_idx`."""
     task = sess.tasks[task_idx] if task_idx < len(sess.tasks) else WRAP_UP
     return build_actor_system_prompt(sess.scenario, task, language=sess.language,
                                      mood=sess.mood, complication=sess.complication,
@@ -524,8 +529,21 @@ def _warm_next_turn(sess: Session):
                       {'role': 'user', 'content': ''}], 'coach_situation'))
         # Last: the only one still costly after the first turn, so a quick
         # learner cuts this one rather than the rest.
-        jobs.append(_actor_job(sess, sess.task_idx + 1))
+        jobs.append(_next_actor_job(sess))
     prefill(jobs)
+
+
+def _next_actor_job(sess: Session) -> tuple:
+    """The warm job for the task after the current one. On the last attempt
+    before a drop-in, a NO postpones it (state.postpone_dropin) and the next
+    main task slides into its slot, so that prompt is warmed instead: the
+    drop-in's own is short enough to build cold if the judge says YES."""
+    nxt = sess.task_idx + 1
+    if sess.speaker_at(nxt) == MAIN_SPEAKER or sess.attempts < sess.max_attempts - 1:
+        return _actor_job(sess, nxt)
+    return ([{'role': 'system', 'content': _main_system(sess, nxt + 1)}]
+            + _actor_messages(sess, sess.task_idx, typing=True),
+            _actor_cache_key(nxt))
 
 
 def _actor_job(sess: Session, task_idx: int) -> tuple:

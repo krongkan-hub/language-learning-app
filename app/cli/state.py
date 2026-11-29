@@ -330,14 +330,18 @@ def skip_task(sess: Session):
 def postpone_dropin(sess: Session):
     """A drop-in arrives only on a task the learner completed (plan §4): one
     whose previous task was skipped or ran out of attempts moves after the
-    next task, or is dropped when no slot is left. Hint translations are
-    keyed by task index, so they move with the tasks."""
+    next task, or is dropped when no slot is left (and the session's stored
+    task count with it). Hint translations are keyed by task index, so they
+    move with the tasks."""
     slot = sess.scene.dropin if sess.scene else None
     if slot is None or slot.at_task != sess.task_idx:
         return
     before = list(sess.tasks)
     rest = before[:slot.at_task] + before[slot.at_task + 1:]
     sess.tasks, sess.scene = schedule_dropin(sess.scene, rest, start=sess.task_idx)
+    if sess.scene.dropin is None:
+        with _database() as conn:
+            db.set_tasks_total(conn, sess.db_session_id, len(sess.tasks))
     moved = {id(task): i for i, task in enumerate(sess.tasks)}
     sess.hint_translations = {(moved[id(before[i])], text): shown
                               for (i, text), shown in sess.hint_translations.items()

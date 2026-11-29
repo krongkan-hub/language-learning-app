@@ -3036,7 +3036,7 @@
       "trait": "in a hurry and a little pushy, but apologetic the moment he is told",
       "ja_register": "teineigo: plain polite です/ます, hurried and a little curt"
     },
-    "entry_brief": "You step in front of the learner as if they were not there and say you only have a quick question.",
+    "entry_brief": "You are another customer, not staff. The learner is a customer too, next in line; you step in front of them as if they were not there and say you only have a quick question for the staff.",
     "anchor_terms": {
       "en": [
         "quick",
@@ -3098,7 +3098,7 @@
       "trait": "friendly, a little unsure whether she is in the right place",
       "ja_register": "teineigo: plain polite です/ます, slightly hesitant"
     },
-    "entry_brief": "You have just joined the line behind the learner and are not sure it is the right one; ask them what this line is for.",
+    "entry_brief": "You are a customer who has just joined the line behind the learner, also a customer; you are not sure it is the right line, so you ask them what this line is for.",
     "anchor_terms": {
       "en": [
         "line",
@@ -3116,7 +3116,7 @@
     "task": {
       "goal": "Tell the woman behind you what this line is for",
       "hint": "Someone is unsure about the line. Tell her what people are waiting for here.",
-      "done_when": "Learner told the woman what the line is for.",
+      "done_when": "Learner told the woman what the line is for; asking the question back does not count.",
       "translations": {
         "Japanese": {
           "goal": "後ろの女性に、何の列か教える",
@@ -3161,7 +3161,7 @@
       "trait": "an old friend who talks fast and wants to make weekend plans right now",
       "ja_register": "casual speech between friends (〜だよね, 〜しようよ), no です/ます"
     },
-    "entry_brief": "You phone the learner out of the blue, in the middle of their errand, wanting to make plans for the weekend.",
+    "entry_brief": "You are the learner's friend, phoning them out of the blue while they are in the middle of an errand here, wanting to make plans for the weekend.",
     "anchor_terms": {
       "en": [
         "weekend"
@@ -3215,7 +3215,7 @@
       "trait": "easygoing, already waiting at the meeting place",
       "ja_register": "casual speech between friends (〜だよね, 〜しようよ), no です/ます"
     },
-    "entry_brief": "You call the learner because you are already waiting for them at the meeting place, and ask when they will get there.",
+    "entry_brief": "You are the learner's friend, already waiting for them at the place you agreed to meet; you phone them and ask when they will get there.",
     "anchor_terms": {
       "en": [
         "arrive",
@@ -3233,7 +3233,7 @@
     "task": {
       "goal": "Tell your friend on the phone roughly when you'll arrive",
       "hint": "Your friend is waiting for you. Tell them about when you will get there.",
-      "done_when": "Learner told the friend when they expect to arrive.",
+      "done_when": "Learner told the friend when they expect to arrive; asking the question back does not count.",
       "translations": {
         "Japanese": {
           "goal": "電話の友人に、だいたい何時に着くか伝える",
@@ -3275,7 +3275,7 @@
       "trait": "cheerful but rushed, carrying a stack of boxes on a tight schedule",
       "ja_register": "teineigo: plain polite です/ます, brisk"
     },
-    "entry_brief": "You come in carrying a parcel, assume the learner works here, and ask them where to put it and who can sign for it.",
+    "entry_brief": "You are a delivery driver coming in with a parcel. The learner is really a customer here, but you assume they work here and ask them where to put the parcel and who can sign for it.",
     "anchor_terms": {
       "en": [
         "sign",
@@ -3340,7 +3340,7 @@
       "trait": "warm and talkative, delighted at the coincidence",
       "ja_register": "casual speech between friends (久しぶり！, 〜じゃん), no です/ます"
     },
-    "entry_brief": "You spot the learner by chance, an old friend you have not seen for months, and come over delighted to say hello.",
+    "entry_brief": "You are an old friend of the learner's, not staff; you have not seen them for months, spot them here by chance and come over delighted to say hello.",
     "anchor_terms": {
       "en": [
         "long time",
@@ -3395,7 +3395,7 @@
       "trait": "an eager new sales assistant who wants to help every customer",
       "ja_register": "keigo: full service honorifics (いらっしゃいませ, かしこまりました, 〜でございます)"
     },
-    "entry_brief": "You are a second staff member who has just come onto the floor; without noticing that your colleague is already with the learner, you come over and ask if they need any help.",
+    "entry_brief": "You are a second member of staff who has just come onto the floor. The learner is a customer who is already being helped by your colleague, which you have not noticed; you come over and ask if they need any help.",
     "anchor_terms": {
       "en": [
         "help",
@@ -3452,7 +3452,7 @@
       "trait": "a cheerful visitor on holiday, holding out her phone",
       "ja_register": "teineigo: plain polite です/ます, friendly and a little apologetic"
     },
-    "entry_brief": "You are on holiday; you hold out your phone and ask the learner if they would mind taking a photo of you.",
+    "entry_brief": "You are a tourist on holiday, not staff; the learner is another visitor here. You hold out your phone and ask them if they would mind taking a photo of you.",
     "anchor_terms": {
       "en": [
         "photo",
@@ -3506,7 +3506,7 @@
       "trait": "anxious, looking around constantly, grateful for any help",
       "ja_register": "teineigo: plain polite です/ます, anxious and hurried"
     },
-    "entry_brief": "You rush up to the learner, worried: you have lost sight of your six-year-old son in a red cap, and you ask whether they have seen him.",
+    "entry_brief": "You are a worried father, a visitor here, not staff; the learner is another visitor. You rush up to them: you have lost sight of your six-year-old son in a red cap, and you ask whether they have seen him.",
     "anchor_terms": {
       "en": [
         "son",
@@ -3524,7 +3524,7 @@
     "task": {
       "goal": "Tell the father whether you've seen his son",
       "hint": "A father is looking for his child. Tell him whether you have seen the boy.",
-      "done_when": "Learner told the father whether they had seen the boy.",
+      "done_when": "Learner stated whether or not they had seen the boy; asking the question back does not count.",
       "translations": {
         "Japanese": {
           "goal": "父親に、男の子を見かけたかどうか伝える",
@@ -3559,7 +3559,7 @@
       "trait": "an elderly woman, chatty and a little impatient about the wait",
       "ja_register": "teineigo with a gentle older-speaker tone (〜ですねえ, 〜かしらね)"
     },
-    "entry_brief": "You are waiting too and getting restless; you lean over and ask the learner how long they have been waiting.",
+    "entry_brief": "You are another person waiting your turn here, not staff, and getting restless; the learner is waiting too. You lean over and ask them how long they have been waiting.",
     "anchor_terms": {
       "en": [
         "waiting",
@@ -3576,7 +3576,7 @@
     "task": {
       "goal": "Tell the woman how long you've been waiting",
       "hint": "Someone asks about the wait. Tell her how long you have been here.",
-      "done_when": "Learner told the woman how long they had been waiting.",
+      "done_when": "Learner stated how long they had been waiting; asking the question back does not count.",
       "translations": {
         "Japanese": {
           "goal": "女性に、どのくらい待っているか伝える",
@@ -3608,7 +3608,7 @@
       "trait": "a friendly retired neighbor who has lived on this street for thirty years",
       "ja_register": "teineigo with a gentle older-speaker tone (〜ですねえ, 〜かしらね)"
     },
-    "entry_brief": "You live next door; seeing someone viewing the property, you pop your head in to say hello and introduce yourself.",
+    "entry_brief": "You live next door, not staff. The learner is viewing the property as a possible new resident; you pop your head in to say hello and introduce yourself.",
     "anchor_terms": {
       "en": [
         "next door",
@@ -3657,7 +3657,7 @@
       "trait": "a frustrated tenant who has also been waiting weeks for repairs",
       "ja_register": "teineigo: plain polite です/ます, frustrated but civil"
     },
-    "entry_brief": "You live upstairs; hearing the landlord is here, you knock on the open door to mention that your flat has had problems too.",
+    "entry_brief": "You are the tenant who lives upstairs. The learner is the tenant of this flat, talking to the landlord about a problem; you knock on the open door to mention that your flat has had problems too.",
     "anchor_terms": {
       "en": [
         "upstairs",
@@ -3706,7 +3706,7 @@
       "trait": "polite but lost, squinting at a smudged address label",
       "ja_register": "teineigo: plain polite です/ます, brisk"
     },
-    "entry_brief": "You are delivering a parcel for apartment 4B but cannot find it; you ask the learner, who lives here, where it is.",
+    "entry_brief": "You are a courier delivering a parcel for apartment 4B and cannot find it. The learner lives in this building; you ask them where it is.",
     "anchor_terms": {
       "en": [
         "4B"
@@ -3763,7 +3763,7 @@
       "trait": "a polite, unobtrusive assistant",
       "ja_register": "keigo: full service honorifics (〜でございます, いかがなさいますか)"
     },
-    "entry_brief": "You come in quietly, apologise for interrupting, and offer the learner something to drink: water, tea or coffee.",
+    "entry_brief": "You are a member of staff here. The learner is a visitor in the middle of their meeting or appointment; you come in quietly, apologise for interrupting, and offer them something to drink: water, tea or coffee.",
     "anchor_terms": {
       "en": [
         "coffee",
@@ -3817,7 +3817,7 @@
       "trait": "apologetic but firm, with her team waiting outside",
       "ja_register": "teineigo: plain polite です/ます, businesslike"
     },
-    "entry_brief": "You knock and open the door: you have this room booked next, your team is waiting outside, and you ask how long they will be.",
+    "entry_brief": "You are a colleague from the same company. The learner is in this meeting room; you knock and open the door: you have the room booked next, your team is waiting outside, and you ask how long they will be.",
     "anchor_terms": {
       "en": [
         "booked",
@@ -3875,7 +3875,7 @@
       "trait": "apologetic, has forgotten his own pen",
       "ja_register": "teineigo: plain polite です/ます, apologetic (すみません, 〜てもいいですか)"
     },
-    "entry_brief": "You are filling in a form nearby, realise you have no pen, and politely ask the learner if you could borrow theirs for a moment.",
+    "entry_brief": "You are another visitor filling in a form nearby, not staff; the learner is a visitor here too. You realise you have no pen and politely ask them if you could borrow theirs for a moment.",
     "anchor_terms": {
       "en": [
         "pen"
@@ -3929,7 +3929,7 @@
       "trait": "curious and indecisive, here for the first time",
       "ja_register": "teineigo: plain polite です/ます, friendly"
     },
-    "entry_brief": "It is your first time here and you cannot decide; you turn to the learner and ask what they would recommend.",
+    "entry_brief": "You are another customer, not staff, here for the first time; the learner is a customer too. You cannot decide, so you turn to them and ask what they would recommend.",
     "anchor_terms": {
       "en": [
         "recommend",
@@ -3983,7 +3983,7 @@
       "trait": "flustered, juggling a coffee and a phone",
       "ja_register": "teineigo: plain polite です/ます, hurried"
     },
-    "entry_brief": "You are in a rush and ask the learner to keep an eye on your suitcase for a minute while you run to buy something.",
+    "entry_brief": "You are a traveler in a rush, not staff; the learner is a fellow traveler. You ask them to keep an eye on your suitcase for a minute while you run to buy something.",
     "anchor_terms": {
       "en": [
         "bag",
@@ -4038,7 +4038,7 @@
       "trait": "polite but determined, has been hunting for this item for weeks",
       "ja_register": "teineigo: plain polite です/ます, polite but persistent"
     },
-    "entry_brief": "You notice the learner looking at the item you came for, which seems to be the last one, and politely ask whether they are going to take it.",
+    "entry_brief": "You are another shopper, not staff; the learner is a shopper too. You notice them looking at the item you came for, which seems to be the last one, and politely ask whether they are going to take it.",
     "anchor_terms": {
       "en": [
         "last one"
@@ -4054,7 +4054,7 @@
     "task": {
       "goal": "Tell the other shopper whether you're taking the item",
       "hint": "Someone else wants the last one. Tell her whether you plan to buy it.",
-      "done_when": "Learner told the other shopper whether they are taking the item.",
+      "done_when": "Learner stated whether or not they are taking the item; asking the question back does not count.",
       "translations": {
         "Japanese": {
           "goal": "別のお客さんに、その商品を買うつもりか伝える",
@@ -4085,7 +4085,7 @@
       "trait": "an excited fan desperate to get into the sold-out show",
       "ja_register": "teineigo: plain polite です/ます, excited"
     },
-    "entry_brief": "The show is sold out and you are desperate to get in; you ask the learner whether they happen to have a spare ticket.",
+    "entry_brief": "You are a fan, not staff; the show is sold out and you are desperate to get in. The learner is another customer at the box office; you ask them whether they happen to have a spare ticket.",
     "anchor_terms": {
       "en": [
         "spare",
@@ -4103,7 +4103,7 @@
     "task": {
       "goal": "Tell the fan whether you have a spare ticket",
       "hint": "A fan is looking for a ticket. Tell him whether you have one to spare.",
-      "done_when": "Learner told the fan whether they had a spare ticket.",
+      "done_when": "Learner stated whether or not they had a spare ticket; asking the question back does not count.",
       "translations": {
         "Japanese": {
           "goal": "ファンに、余っているチケットがあるかどうか伝える",
@@ -4134,7 +4134,7 @@
       "trait": "courteous and unhurried, used to sorting out luggage mix-ups",
       "ja_register": "keigo: full service honorifics (いらっしゃいませ, かしこまりました, 〜でございます)"
     },
-    "entry_brief": "A black suitcase has been left by the entrance; you approach the learner and ask politely whether it is theirs.",
+    "entry_brief": "You are a porter at this hotel. The learner is a guest; a black suitcase has been left by the entrance, and you approach them and ask politely whether it is theirs.",
     "anchor_terms": {
       "en": [
         "suitcase"
@@ -4150,7 +4150,7 @@
     "task": {
       "goal": "Tell the porter whether the suitcase is yours",
       "hint": "A porter found a suitcase. Tell him whether it belongs to you.",
-      "done_when": "Learner told the porter whether the suitcase belongs to them.",
+      "done_when": "Learner stated whether or not the suitcase belongs to them; asking the question back does not count.",
       "translations": {
         "Japanese": {
           "goal": "ポーターに、スーツケースが自分のものかどうか伝える",
@@ -4183,7 +4183,7 @@
       "trait": "breathless and apologetic, just off the train",
       "ja_register": "casual speech between friends (〜だよね, 〜しようよ), no です/ます"
     },
-    "entry_brief": "You arrive late and out of breath, apologise, and ask the learner what you have missed and what has been sorted out so far.",
+    "entry_brief": "You are the learner's friend, part of their group, not staff. You arrive late and out of breath, apologise, and ask them what you have missed and what has been sorted out so far.",
     "anchor_terms": {
       "en": [
         "sorry",
@@ -4235,7 +4235,7 @@
       "trait": "a friendly regular, happy to chat",
       "ja_register": "teineigo: plain polite です/ます, friendly and chatty"
     },
-    "entry_brief": "You are a regular here; you smile at the learner and ask whether this is their first time.",
+    "entry_brief": "You are another participant, a regular here, not staff; the learner is a fellow participant. You smile at them and ask whether this is their first time.",
     "anchor_terms": {
       "en": [
         "first time"
@@ -4251,7 +4251,7 @@
     "task": {
       "goal": "Tell the other participant whether it's your first time",
       "hint": "Someone is making conversation. Tell them whether you have been here before.",
-      "done_when": "Learner told the participant whether it is their first time.",
+      "done_when": "Learner stated whether or not it is their first time; asking the question back does not count.",
       "translations": {
         "Japanese": {
           "goal": "ほかの参加者に、初めてかどうか伝える",
@@ -4282,7 +4282,7 @@
       "trait": "gruff but kind, has seen a thousand roadside stops",
       "ja_register": "teineigo: plain polite です/ます, plain-spoken"
     },
-    "entry_brief": "You pull over behind the learner's car in your tow truck and lean out to ask whether they need a tow or any help.",
+    "entry_brief": "You are a tow-truck driver passing by, not the police. The learner is the driver of the car that has been pulled over; you pull up behind it and lean out to ask whether they need a tow or any help.",
     "anchor_terms": {
       "en": [
         "tow",
@@ -4300,7 +4300,7 @@
     "task": {
       "goal": "Tell the tow-truck driver whether you need help",
       "hint": "A driver stops to help. Tell him whether you need anything.",
-      "done_when": "Learner told the driver whether they need help.",
+      "done_when": "Learner stated whether or not they need help; asking the question back does not count.",
       "translations": {
         "Japanese": {
           "goal": "レッカー車の運転手に、助けが必要かどうか伝える",
@@ -4331,7 +4331,7 @@
       "trait": "hungry and indecisive, reading the menu board out loud",
       "ja_register": "casual speech between friends (〜だよね, 〜しようよ), no です/ます"
     },
-    "entry_brief": "You are sitting in the passenger seat; you lean over and say you are hungry too and want something, but cannot decide.",
+    "entry_brief": "You are the learner's friend, sitting in the passenger seat of their car at the drive-thru; you lean over and say you are hungry too and want something, but cannot decide.",
     "anchor_terms": {
       "en": [
         "hungry"
@@ -4379,7 +4379,7 @@
       "trait": "a chatty dog lover with a nervous beagle on a lead",
       "ja_register": "teineigo: plain polite です/ます, chatty"
     },
-    "entry_brief": "You are waiting with your nervous beagle; you smile at the learner and ask what their pet's name is.",
+    "entry_brief": "You are another pet owner waiting with your nervous beagle, not staff; the learner is waiting with their pet too. You smile at them and ask what their pet's name is.",
     "anchor_terms": {
       "en": [
         "name"
@@ -4395,7 +4395,7 @@
     "task": {
       "goal": "Tell the other pet owner your pet's name",
       "hint": "Someone is curious about your pet. Tell her its name.",
-      "done_when": "Learner told the other owner their pet's name.",
+      "done_when": "Learner told the other owner their pet's name; asking the question back does not count.",
       "translations": {
         "Japanese": {
           "goal": "ほかの飼い主に、自分のペットの名前を教える",
@@ -4427,7 +4427,7 @@
       "trait": "excited and a little nervous about how it turned out",
       "ja_register": "teineigo: plain polite です/ます, excited"
     },
-    "entry_brief": "You have just finished your appointment; still excited, you show the learner the result and ask what they think of it.",
+    "entry_brief": "You are another client who has just finished your appointment, not staff; the learner is a client too. Still excited, you show them the result and ask what they think of it.",
     "anchor_terms": {
       "en": [
         "think"
