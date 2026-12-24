@@ -1585,8 +1585,7 @@ def test_a_dropin_may_ask_yes_or_no_and_gets_no_service_question():
 
 def test_a_dropin_task_is_judged_strictly(monkeypatch):
     """A drop-in's task: a reply of questions only cannot state the fact asked
-    for, the judge prompt carries DROPIN_RULE, and a NO is not overturned by
-    the context-free second opinion a main task gets."""
+    for, and both judge passes carry DROPIN_RULE; a main task's do not."""
     from app import judge
     prompts = []
 
@@ -1600,14 +1599,15 @@ def test_a_dropin_task_is_judged_strictly(monkeypatch):
     assert judge.evaluate_task(conv[-1]['content'], first, conv, 'English', dropin=True) == (False, None)
     assert prompts == []                                         # no model call
     conv[-1]['content'] = 'Sure, go ahead. I will wait.'
-    assert judge.evaluate_task(conv[-1]['content'], 'Learner told the man they were next.',
-                               conv, 'English', dropin=True)[0] is False
-    assert [k for k, _ in prompts] == ['judge'] and judge.DROPIN_RULE in prompts[0][1]
-    prompts.clear()
-    assert judge.evaluate_task(conv[-1]['content'], 'Learner told the man they were next.',
-                               conv, 'English')[0] is True      # a main task: overturned
+    judge.evaluate_task(conv[-1]['content'], 'Learner told the man they were next.',
+                        conv, 'English', dropin=True)
     assert [k for k, _ in prompts] == ['judge', 'judge_confirm']
-    assert judge.DROPIN_RULE not in prompts[0][1]
+    assert all(judge.DROPIN_RULE in p for _, p in prompts)
+    prompts.clear()
+    judge.evaluate_task(conv[-1]['content'], 'Learner told the man they were next.',
+                        conv, 'English')
+    assert [k for k, _ in prompts] == ['judge', 'judge_confirm']
+    assert not any(judge.DROPIN_RULE in p for _, p in prompts)
 
 
 def test_the_turn_tells_the_judge_when_the_task_is_a_dropin(model, monkeypatch):

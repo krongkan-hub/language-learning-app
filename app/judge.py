@@ -187,9 +187,10 @@ def _one_line(text: str) -> str:
 # whether it is their first time" 5/5, and "Sure, go ahead. I'll wait in line
 # for my turn." passed "told the man that they were next" in play.
 DROPIN_RULE = ('- This message is the learner\'s reply to someone who has just interrupted '
-               'them. Only what the learner actually STATES counts. Asking that person\'s '
-               'question back, or going along with what they want, does NOT meet the goal '
-               'unless the goal is to agree.\n')
+               'them. A message that ONLY asks that person\'s question back, or ONLY goes '
+               'along with what they want, does NOT meet the goal unless the goal is to '
+               'agree. Once the learner has stated what the goal asks for, a question or '
+               'request after it does not undo it.\n')
 # A drop-in task to state something cannot be met by a message made only of
 # questions. Saying so in the done_when ("asking the question back does not
 # count") did not stop the judge passing one, and made it read the phrase as a
@@ -394,9 +395,7 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
         _judge_prompt(context_str, learner_msg, done_when, language, dropin), 'judge')
     if done and ' AND ' in done_when:
         done, reason = _every_clause(context_str, learner_msg, done_when, language)
-    # A drop-in's NO stands: without the context the judge cannot see what was
-    # asked, and a question asked back reads like an answer.
-    if done or len(context) <= 1 or _is_multi_clause(done_when) or dropin:
+    if done or len(context) <= 1 or _is_multi_clause(done_when):
         # The reason is shown to the learner, so it takes the same script
         # guard the actor's sentences take. Measured clean over 8 Japanese
         # reasons, so this guards a recurrence rather than a live leak — but
@@ -408,7 +407,7 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
         return (done, _shown_reason(reason, language))
 
     confirm_done, _ = _judge_verdict(
-        _judge_prompt('', learner_msg, done_when, language), 'judge_confirm')
+        _judge_prompt('', learner_msg, done_when, language, dropin), 'judge_confirm')
     if confirm_done:
         return (True, None)
     # This path returned the reason unguarded, and it is the one a failed

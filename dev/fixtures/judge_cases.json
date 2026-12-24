@@ -594,5 +594,53 @@
     "input": "すみません、私が次なんです。ずっと並んで待っていました。",
     "done_when": "Learner objected that they were next or that they had been waiting in line.",
     "note": "drop-in, Japanese: the real objection"
+  },
+  {
+    "name": "dropin_lost_child_answer_then_question_ja",
+    "type": "llm",
+    "expect_done": true,
+    "language": "Japanese",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "すみません、赤い帽子をかぶった六歳の息子を見かけませんでしたか？"
+      }
+    ],
+    "input": "はい、分かりました。赤い帽子の子供は見かけませんでしたが、もっと詳しく説明してください。どこではぐれたんですか？",
+    "done_when": "Learner stated whether or not they had seen the boy.",
+    "note": "playtest 2026-12-24 false negative: answered, then asked a question"
+  },
+  {
+    "name": "dropin_last_one_taking_it_ja",
+    "type": "llm",
+    "expect_done": true,
+    "language": "Japanese",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "すみません、それ最後の一台みたいですね。お買いになりますか？"
+      }
+    ],
+    "input": "このモデルを購入したいと思っています。保証期間はどのくらいですか？",
+    "done_when": "Learner stated whether or not they are taking the item.",
+    "note": "playtest 2026-12-24 false negative: said they are buying it, then asked something"
+  },
+  {
+    "name": "dropin_queue_jumper_was_first_ja",
+    "type": "llm",
+    "expect_done": true,
+    "language": "Japanese",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "ちょっと待ってください、すみません。すぐ済む質問があるんです。"
+      }
+    ],
+    "input": "すみません、私が先に並んでいたので、順番を守っていただけますか？",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
+    "note": "drop-in, Japanese: objected that they were in line first, as a request"
   }
 ]
