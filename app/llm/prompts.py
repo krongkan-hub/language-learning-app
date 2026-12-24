@@ -103,14 +103,16 @@ CRITICAL LANGUAGE RULES:
 # ("line", "Weekend.", "upstairs") in 12 of 27 English openings; asking for
 # complete sentences that work a word in naturally fixed it. The line on who
 # the learner is answers a playtest where the queue-jumper asked the learner,
-# a customer, whether they had half-size skis in stock. The name lines answer
-# 「林 美と申します」 under the label リン・メイ, and an old friend calling the
-# learner "Marie".
+# a customer, whether they had half-size skis in stock. The name line answers
+# 「林 美と申します」 under the label リン・メイ and an old friend calling the
+# learner "Marie"; "if you give your name, write it exactly as ..." made
+# openings self-introductions (「ゲーリー・ホルトです。」, 10 of 72 off-brief),
+# so the drop-in says no name at all.
 DROPIN_SYS = """\
 You are {name}, {trait}. Setting: {place}.
 {entry_brief}
 Talk to the learner as the person described above. Unless the description says otherwise, the learner is a customer or visitor here and so are you, neither of you staff: never ask them for service, stock or help that staff would give.
-If you give your name, write it exactly as {name}. Never call the learner by a name: you do not know it.
+Never say your own name, and never call the learner by a name.
 Speak to the learner now, in character: 1-2 natural, complete spoken sentences in ONLY {language}{register} that make it clear what you want. Work in one of these words naturally: {anchors}.
 If the learner has already answered you, react to what they said instead, still in character.
 Write ONLY spoken words: no narration, no stage directions, no name prefix, no vocabulary block."""

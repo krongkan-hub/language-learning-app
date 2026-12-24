@@ -89,6 +89,14 @@ def _session(scenario, spec, language) -> Session:
     return sess
 
 
+def _says(name: str, text: str) -> bool:
+    """`name` said in `text`: as a whole word in Latin script ('Sho' is not
+    in 'show'), anywhere in Japanese."""
+    if _JAPANESE.search(name):
+        return name in text
+    return re.search(rf'\b{re.escape(name)}\b', text, re.IGNORECASE) is not None
+
+
 def _script_problem(text: str, language: str, allowed=()) -> str:
     if language == 'Japanese':
         if not _KANA.search(text):
@@ -118,7 +126,7 @@ def grade_opening(out: str, dropin, main_names, language) -> list:
     anchors = dropin.anchor_terms['ja' if language == 'Japanese' else 'en']
     if not any(a.lower() in spoken.lower() for a in anchors):
         problems.append(f'no anchor {list(anchors)}')
-    said = [n for n in main_names if n.lower() in spoken.lower()]
+    said = [n for n in main_names if _says(n, spoken)]
     if said:
         problems.append(f'main NPC name {said}')
     return problems
@@ -134,7 +142,7 @@ def grade_resume(out: str, dropin, language) -> list:
     n = len(split_sentences(spoken))
     if n > ACTOR_MAX_SENTENCES:
         problems.append(f'{n} sentences')
-    said = [n for n in _names(dropin.persona) if n.lower() in spoken.lower()]
+    said = [n for n in _names(dropin.persona) if _says(n, spoken)]
     if said:
         problems.append(f'drop-in name {said}')
     return problems
