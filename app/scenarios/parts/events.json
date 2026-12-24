@@ -3054,7 +3054,7 @@
     "task": {
       "goal": "Tell the man who cut in that you were next",
       "hint": "Someone stepped in front of you. Politely tell him you were next in line.",
-      "done_when": "Learner told the man that they were next or that they had been waiting in line.",
+      "done_when": "Learner told the man that they were next or that they had been waiting in line before him; letting him go ahead does not count.",
       "translations": {
         "Japanese": {
           "goal": "割り込んできた男性に、自分が先に並んでいたと伝える",

@@ -152,7 +152,7 @@ def build_dropin_system_prompt(scenario: Scenario, dropin, language: str = 'Engl
     return DROPIN_SYS.format(
         name=p.name_ja if ja else p.name_en, trait=p.trait,
         place=scenario.place, entry_brief=dropin.entry_brief, language=language,
-        register=f', {p.ja_register}' if ja else '',
+        register=f', {p.ja_register}, never calling the learner あなた' if ja else '',
         anchors=', '.join(f'"{w}"' for w in dropin.anchor_terms['ja' if ja else 'en']))
 
 
@@ -160,7 +160,9 @@ def build_dropin_note(dropin, language: str = 'English') -> str:
     """The main NPC's one line on a drop-in's exchange (DROPIN_NOTE)."""
     who = (dropin.speaker_translations.get(language, dropin.speaker)
            if language == 'Japanese' else dropin.speaker.lower())
-    return DROPIN_NOTE.format(who=who)
+    # Japanese turns skipped the acknowledgement where English ones made it
+    example = ' (e.g. 「お待たせいたしました」)' if language == 'Japanese' else ''
+    return DROPIN_NOTE.format(who=who, example=example)
 
 
 # How many messages of conversation history the actor sees. The full list is

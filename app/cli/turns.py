@@ -391,7 +391,8 @@ def _run_turn(sess: Session, text: str):
         vocab_targets = (getattr(task, 'vocab_translations', {}) or {}).get(sess.language)
         is_done, hint = _traced('judge', evaluate_task, text, task.done_when,
                                 sess.messages[sess.task_start_idx:],
-                                sess.language, vocab_targets)
+                                sess.language, vocab_targets,
+                                **({'dropin': True} if addressed != MAIN_SPEAKER else {}))
         _advance_after_judge(sess, is_done, hint)
         if addressed != MAIN_SPEAKER and sess.task_idx != judged_idx:
             _dropin_leaves(sess, addressed)

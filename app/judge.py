@@ -1,5 +1,5 @@
 from .llm import _llm_chat, strip_think_tags, find_wrong_script
-from .llm.guards import find_english_word
+from .llm.guards import find_english_word, split_sentences
 import re
 
 JUDGE_OPTS = {'temperature': 0.0, 'max_tokens': 64}
@@ -181,7 +181,27 @@ def _one_line(text: str) -> str:
     return re.sub(r'\s*\n\s*', ' ', text).replace('"', '”').strip()
 
 
-def _judge_prompt(context_str: str, learner_msg: str, done_when: str, language: str) -> str:
+# A drop-in character's task (docs/plans/dynamic-scenarios.md §4) is the
+# learner's reply to someone who interrupted them. Judged like any other task,
+# "Is it my first time here, or do you have some experience…?" passed "stated
+# whether it is their first time" 5/5, and "Sure, go ahead. I'll wait in line
+# for my turn." passed "told the man that they were next" in play.
+DROPIN_RULE = ('- This message is the learner\'s reply to someone who has just interrupted '
+               'them. Only what the learner actually STATES counts. Asking that person\'s '
+               'question back, or going along with what they want, does NOT meet the goal '
+               'unless the goal is to agree.\n')
+# A drop-in task whose done_when carries this phrase is answered with a fact;
+# a message made only of questions cannot state one.
+QUESTION_BACK = 'asking the question back does not count'
+
+
+def _only_questions(text: str) -> bool:
+    sentences = split_sentences(text)
+    return bool(sentences) and all(s.rstrip().endswith(('?', '？')) for s in sentences)
+
+
+def _judge_prompt(context_str: str, learner_msg: str, done_when: str, language: str,
+                  dropin: bool = False) -> str:
     """The judge prompt. With context_str empty, the learner's sentence stands alone."""
     context_block = f'''Conversation so far (background context only):
 {context_str}
@@ -193,7 +213,7 @@ The LEARNER's most recent message was:
 "{_one_line(learner_msg)}"
 
 Decide whether the LEARNER's OWN words satisfy this goal. Rules:
-- Judge ONLY what the learner said. The goal describes the learner's contribution, never the NPC's.
+{DROPIN_RULE if dropin else ''}- Judge ONLY what the learner said. The goal describes the learner's contribution, never the NPC's.
 - Judge by MEANING, not keywords. A message that merely mentions a related topic, or happens to share a word with the goal, does NOT count — the learner must actually DO what the goal describes. (E.g. idly comparing two products does not satisfy 'point out a discrepancy on the label and ask for clarification'.)
 - The learner need not use the goal's exact words; a clear paraphrase or equivalent expression counts (e.g. 'somewhere quiet' satisfies 'asked for a quiet room', and asking 'how much should I take each time' satisfies a goal about dosage even without the word 'dose').
 - Do NOT require unstated specifics. If the goal does not mention an amount, a price, a date, a quantity or any similar detail, the learner need not supply one; a clause is met once the learner has expressed what that clause actually says. This does not relax multi-clause AND goals — every clause an AND goal states must still be met.
@@ -340,7 +360,8 @@ def _every_clause(context_str: str, learner_msg: str, done_when: str, language: 
     return True, None
 
 
-def judge_llm(conversation: list, done_when: str, language: str='English') -> tuple:
+def judge_llm(conversation: list, done_when: str, language: str='English',
+              dropin: bool = False) -> tuple:
     """Use LLM to evaluate task completion, anchored on the learner's own message.
 
     A NO is re-checked against the learner's sentence alone. Every judge false
@@ -367,10 +388,12 @@ def judge_llm(conversation: list, done_when: str, language: str='English') -> tu
     learner_msg = next((m['content'] for m in reversed(context) if m['role'] == 'user'), '')
 
     done, reason = _judge_verdict(
-        _judge_prompt(context_str, learner_msg, done_when, language), 'judge')
+        _judge_prompt(context_str, learner_msg, done_when, language, dropin), 'judge')
     if done and ' AND ' in done_when:
         done, reason = _every_clause(context_str, learner_msg, done_when, language)
-    if done or len(context) <= 1 or _is_multi_clause(done_when):
+    # A drop-in's NO stands: without the context the judge cannot see what was
+    # asked, and a question asked back reads like an answer.
+    if done or len(context) <= 1 or _is_multi_clause(done_when) or dropin:
         # The reason is shown to the learner, so it takes the same script
         # guard the actor's sentences take. Measured clean over 8 Japanese
         # reasons, so this guards a recurrence rather than a live leak — but
@@ -391,15 +414,19 @@ def judge_llm(conversation: list, done_when: str, language: str='English') -> tu
     return (done, _shown_reason(reason, language))
 
 
-def evaluate_task(user_input: str, done_when: str, conversation: list, language: str, vocab_targets=None) -> tuple:
-    """Evaluate task: deterministic first, LLM fallback.
+def evaluate_task(user_input: str, done_when: str, conversation: list, language: str,
+                  vocab_targets=None, dropin: bool = False) -> tuple:
+    """Evaluate task: deterministic first, LLM fallback. `dropin`: the task
+    is a drop-in character's, judged more strictly (DROPIN_RULE).
 
     Returns (done, hint) — hint explains what's missing on a miss, else None.
     """
+    if dropin and QUESTION_BACK in done_when and _only_questions(user_input):
+        return (False, None)
     result = judge_deterministic(user_input, done_when, language, vocab_targets)
     if result is not None:
         return result
     result = judge_identifier_readback(user_input, done_when, conversation, language)
     if result is not None:
         return result
-    return judge_llm(conversation, done_when, language)
+    return judge_llm(conversation, done_when, language, dropin)

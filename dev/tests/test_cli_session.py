@@ -1581,3 +1581,41 @@ def test_a_dropin_may_ask_yes_or_no_and_gets_no_service_question():
                           open_questions=False)
     assert 'is that suitcase yours?' not in npc and npc.endswith('?')      # dropped, salvaged
     assert dropin == line
+
+
+def test_a_dropin_task_is_judged_strictly(monkeypatch):
+    """A drop-in's task: a reply of questions only cannot state the fact asked
+    for, the judge prompt carries DROPIN_RULE, and a NO is not overturned by
+    the context-free second opinion a main task gets."""
+    from app import judge
+    prompts = []
+
+    def chat(messages, options, cache_key=None):
+        prompts.append((cache_key, messages[0]['content']))
+        return {'message': {'content': 'YES' if cache_key == 'judge_confirm' else 'NO: not stated'}}
+    monkeypatch.setattr(judge, '_llm_chat', chat)
+    first = 'Learner stated whether or not it is their first time; ' + judge.QUESTION_BACK + '.'
+    conv = [{'role': 'assistant', 'content': 'Is this your first time here?'},
+            {'role': 'user', 'content': 'Is it my first time here, or have you been before?'}]
+    assert judge.evaluate_task(conv[-1]['content'], first, conv, 'English', dropin=True) == (False, None)
+    assert prompts == []                                         # no model call
+    conv[-1]['content'] = 'Sure, go ahead. I will wait.'
+    assert judge.evaluate_task(conv[-1]['content'], 'Learner told the man they were next.',
+                               conv, 'English', dropin=True)[0] is False
+    assert [k for k, _ in prompts] == ['judge'] and judge.DROPIN_RULE in prompts[0][1]
+    prompts.clear()
+    assert judge.evaluate_task(conv[-1]['content'], 'Learner told the man they were next.',
+                               conv, 'English')[0] is True      # a main task: overturned
+    assert [k for k, _ in prompts] == ['judge', 'judge_confirm']
+    assert judge.DROPIN_RULE not in prompts[0][1]
+
+
+def test_the_turn_tells_the_judge_when_the_task_is_a_dropin(model, monkeypatch):
+    sess, _ = _dropin_session()
+    seen = []
+    monkeypatch.setattr(turns, 'evaluate_task', lambda *a, **k: (seen.append(k), (True, None))[1])
+    _recording_actor(monkeypatch)
+    sess.task_idx = 1
+    turns.take_turn(sess, 'Is breakfast included?')
+    turns.take_turn(sess, 'Yes, that one is mine.')
+    assert seen == [{}, {'dropin': True}]
