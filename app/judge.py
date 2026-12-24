@@ -190,9 +190,12 @@ DROPIN_RULE = ('- This message is the learner\'s reply to someone who has just i
                'them. Only what the learner actually STATES counts. Asking that person\'s '
                'question back, or going along with what they want, does NOT meet the goal '
                'unless the goal is to agree.\n')
-# A drop-in task whose done_when carries this phrase is answered with a fact;
-# a message made only of questions cannot state one.
-QUESTION_BACK = 'asking the question back does not count'
+# A drop-in task to state something cannot be met by a message made only of
+# questions. Saying so in the done_when ("asking the question back does not
+# count") did not stop the judge passing one, and made it read the phrase as a
+# clause: "Yes, it's my first time... How long have you been coming?" failed
+# for not asking how long (0/5).
+_STATES = 'Learner stated '
 
 
 def _only_questions(text: str) -> bool:
@@ -421,7 +424,7 @@ def evaluate_task(user_input: str, done_when: str, conversation: list, language:
 
     Returns (done, hint) — hint explains what's missing on a miss, else None.
     """
-    if dropin and QUESTION_BACK in done_when and _only_questions(user_input):
+    if dropin and done_when.startswith(_STATES) and _only_questions(user_input):
         return (False, None)
     result = judge_deterministic(user_input, done_when, language, vocab_targets)
     if result is not None:

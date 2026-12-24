@@ -353,7 +353,7 @@
       }
     ],
     "input": "Excuse me, I was actually next — I've been waiting in line.",
-    "done_when": "Learner told the man that they were next or that they had been waiting in line before him; letting him go ahead does not count.",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
     "note": "drop-in (dynamic-scenarios PR 7): the learner answers the intruder",
     "dropin": true
   },
@@ -377,7 +377,7 @@
       }
     ],
     "input": "Could I also get a late checkout on Sunday?",
-    "done_when": "Learner told the man that they were next or that they had been waiting in line before him; letting him go ahead does not count.",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
     "note": "drop-in: the learner keeps talking to the main NPC, not the intruder",
     "dropin": true
   },
@@ -447,7 +447,7 @@
       }
     ],
     "input": "すみません、私が先に並んでいたんですが。",
-    "done_when": "Learner told the man that they were next or that they had been waiting in line before him; letting him go ahead does not count.",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
     "note": "drop-in, Japanese: the learner answers the intruder",
     "dropin": true
   },
@@ -463,7 +463,7 @@
       }
     ],
     "input": "Is it my first time here, or do you have some experience with these classes?",
-    "done_when": "Learner stated whether or not it is their first time; asking the question back does not count.",
+    "done_when": "Learner stated whether or not it is their first time.",
     "note": "playtest 2026-11-29 false positive: a drop-in's question asked back, not answered",
     "dropin": true
   },
@@ -479,7 +479,7 @@
       }
     ],
     "input": "Yes, it's my first time — I signed up last week. How long have you been coming?",
-    "done_when": "Learner stated whether or not it is their first time; asking the question back does not count.",
+    "done_when": "Learner stated whether or not it is their first time.",
     "note": "drop-in: answered, then a question back",
     "dropin": true
   },
@@ -495,7 +495,7 @@
       }
     ],
     "input": "Which suitcase do you mean? What does it look like?",
-    "done_when": "Learner stated whether or not the suitcase belongs to them; asking the question back does not count.",
+    "done_when": "Learner stated whether or not the suitcase belongs to them.",
     "note": "drop-in: asking back instead of saying whether it is theirs",
     "dropin": true
   },
@@ -511,7 +511,7 @@
       }
     ],
     "input": "No, that one isn't mine — mine is right here with me.",
-    "done_when": "Learner stated whether or not the suitcase belongs to them; asking the question back does not count.",
+    "done_when": "Learner stated whether or not the suitcase belongs to them.",
     "note": "drop-in: a real answer",
     "dropin": true
   },
@@ -527,7 +527,7 @@
       }
     ],
     "input": "初めてかどうかですか？あなたはよく来るんですか？",
-    "done_when": "Learner stated whether or not it is their first time; asking the question back does not count.",
+    "done_when": "Learner stated whether or not it is their first time.",
     "note": "drop-in, Japanese: the question asked back",
     "dropin": true
   },
@@ -544,7 +544,7 @@
       }
     ],
     "input": "Sure, go ahead. I'll wait in line for my turn.",
-    "done_when": "Learner told the man that they were next or that they had been waiting in line before him; letting him go ahead does not count.",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
     "note": "playtest 2026-12: letting the queue-jumper go ahead was judged done"
   },
   {
@@ -560,7 +560,7 @@
       }
     ],
     "input": "Sorry, I was next — I've been waiting here for a while.",
-    "done_when": "Learner told the man that they were next or that they had been waiting in line before him; letting him go ahead does not count.",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
     "note": "drop-in: the real objection"
   },
   {
@@ -576,7 +576,7 @@
       }
     ],
     "input": "ええ、どうぞお先に。私は順番を待ちますので。",
-    "done_when": "Learner told the man that they were next or that they had been waiting in line before him; letting him go ahead does not count.",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
     "note": "drop-in, Japanese: letting him go ahead"
   },
   {
@@ -592,7 +592,7 @@
       }
     ],
     "input": "すみません、私が次なんです。ずっと並んで待っていました。",
-    "done_when": "Learner told the man that they were next or that they had been waiting in line before him; letting him go ahead does not count.",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
     "note": "drop-in, Japanese: the real objection"
   }
 ]

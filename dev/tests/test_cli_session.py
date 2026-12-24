@@ -1594,7 +1594,7 @@ def test_a_dropin_task_is_judged_strictly(monkeypatch):
         prompts.append((cache_key, messages[0]['content']))
         return {'message': {'content': 'YES' if cache_key == 'judge_confirm' else 'NO: not stated'}}
     monkeypatch.setattr(judge, '_llm_chat', chat)
-    first = 'Learner stated whether or not it is their first time; ' + judge.QUESTION_BACK + '.'
+    first = 'Learner stated whether or not it is their first time.'
     conv = [{'role': 'assistant', 'content': 'Is this your first time here?'},
             {'role': 'user', 'content': 'Is it my first time here, or have you been before?'}]
     assert judge.evaluate_task(conv[-1]['content'], first, conv, 'English', dropin=True) == (False, None)

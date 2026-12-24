@@ -3054,7 +3054,7 @@
     "task": {
       "goal": "Tell the man who cut in that you were next",
       "hint": "Someone stepped in front of you. Politely tell him you were next in line.",
-      "done_when": "Learner told the man that they were next or that they had been waiting in line before him; letting him go ahead does not count.",
+      "done_when": "Learner objected that they were next or that they had been waiting in line.",
       "translations": {
         "Japanese": {
           "goal": "割り込んできた男性に、自分が先に並んでいたと伝える",
@@ -3116,7 +3116,7 @@
     "task": {
       "goal": "Tell the woman behind you what this line is for",
       "hint": "Someone is unsure about the line. Tell her what people are waiting for here.",
-      "done_when": "Learner told the woman what the line is for; asking the question back does not count.",
+      "done_when": "Learner stated what the line is for.",
       "translations": {
         "Japanese": {
           "goal": "後ろの女性に、何の列か教える",
@@ -3233,7 +3233,7 @@
     "task": {
       "goal": "Tell your friend on the phone roughly when you'll arrive",
       "hint": "Your friend is waiting for you. Tell them about when you will get there.",
-      "done_when": "Learner told the friend when they expect to arrive; asking the question back does not count.",
+      "done_when": "Learner stated when they expect to arrive.",
       "translations": {
         "Japanese": {
           "goal": "電話の友人に、だいたい何時に着くか伝える",
@@ -3524,7 +3524,7 @@
     "task": {
       "goal": "Tell the father whether you've seen his son",
       "hint": "A father is looking for his child. Tell him whether you have seen the boy.",
-      "done_when": "Learner stated whether or not they had seen the boy; asking the question back does not count.",
+      "done_when": "Learner stated whether or not they had seen the boy.",
       "translations": {
         "Japanese": {
           "goal": "父親に、男の子を見かけたかどうか伝える",
@@ -3576,7 +3576,7 @@
     "task": {
       "goal": "Tell the woman how long you've been waiting",
       "hint": "Someone asks about the wait. Tell her how long you have been here.",
-      "done_when": "Learner stated how long they had been waiting; asking the question back does not count.",
+      "done_when": "Learner stated how long they had been waiting.",
       "translations": {
         "Japanese": {
           "goal": "女性に、どのくらい待っているか伝える",
@@ -4054,7 +4054,7 @@
     "task": {
       "goal": "Tell the other shopper whether you're taking the item",
       "hint": "Someone else wants the last one. Tell her whether you plan to buy it.",
-      "done_when": "Learner stated whether or not they are taking the item; asking the question back does not count.",
+      "done_when": "Learner stated whether or not they are taking the item.",
       "translations": {
         "Japanese": {
           "goal": "別のお客さんに、その商品を買うつもりか伝える",
@@ -4103,7 +4103,7 @@
     "task": {
       "goal": "Tell the fan whether you have a spare ticket",
       "hint": "A fan is looking for a ticket. Tell him whether you have one to spare.",
-      "done_when": "Learner stated whether or not they had a spare ticket; asking the question back does not count.",
+      "done_when": "Learner stated whether or not they had a spare ticket.",
       "translations": {
         "Japanese": {
           "goal": "ファンに、余っているチケットがあるかどうか伝える",
@@ -4150,7 +4150,7 @@
     "task": {
       "goal": "Tell the porter whether the suitcase is yours",
       "hint": "A porter found a suitcase. Tell him whether it belongs to you.",
-      "done_when": "Learner stated whether or not the suitcase belongs to them; asking the question back does not count.",
+      "done_when": "Learner stated whether or not the suitcase belongs to them.",
       "translations": {
         "Japanese": {
           "goal": "ポーターに、スーツケースが自分のものかどうか伝える",
@@ -4251,7 +4251,7 @@
     "task": {
       "goal": "Tell the other participant whether it's your first time",
       "hint": "Someone is making conversation. Tell them whether you have been here before.",
-      "done_when": "Learner stated whether or not it is their first time; asking the question back does not count.",
+      "done_when": "Learner stated whether or not it is their first time.",
       "translations": {
         "Japanese": {
           "goal": "ほかの参加者に、初めてかどうか伝える",
@@ -4300,7 +4300,7 @@
     "task": {
       "goal": "Tell the tow-truck driver whether you need help",
       "hint": "A driver stops to help. Tell him whether you need anything.",
-      "done_when": "Learner stated whether or not they need help; asking the question back does not count.",
+      "done_when": "Learner stated whether or not they need help.",
       "translations": {
         "Japanese": {
           "goal": "レッカー車の運転手に、助けが必要かどうか伝える",
@@ -4395,7 +4395,7 @@
     "task": {
       "goal": "Tell the other pet owner your pet's name",
       "hint": "Someone is curious about your pet. Tell her its name.",
-      "done_when": "Learner told the other owner their pet's name; asking the question back does not count.",
+      "done_when": "Learner stated their pet's name.",
       "translations": {
         "Japanese": {
           "goal": "ほかの飼い主に、自分のペットの名前を教える",

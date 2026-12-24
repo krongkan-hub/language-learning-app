@@ -307,9 +307,9 @@ answers the message it was interrupted on, with one system line
 The judge grades its task more strictly (`evaluate_task(dropin=True)`): its
 prompt gets `DROPIN_RULE` (a question asked back, or going along with what
 the person wants, does not count unless the goal is to agree), a NO is not
-overturned by the context-free second opinion, and on a task answered with a
-fact (`done_when` says asking the question back does not count) a message of
-questions only is a NO with no model call.
+overturned by the context-free second opinion, and on a task to state
+something (`done_when` "Learner stated …") a message of questions only is a NO
+with no model call.
 - `game.py` — `main()`, the input loop, and `Renderer`, which turns each event
   into terminal output. A spinner runs while a stage works and stops on the
   next event; the actor's reply is printed sentence by sentence as
