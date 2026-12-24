@@ -187,10 +187,9 @@ def _one_line(text: str) -> str:
 # whether it is their first time" 5/5, and "Sure, go ahead. I'll wait in line
 # for my turn." passed "told the man that they were next" in play.
 DROPIN_RULE = ('- This message is the learner\'s reply to someone who has just interrupted '
-               'them. A message that ONLY asks that person\'s question back, or ONLY goes '
-               'along with what they want, does NOT meet the goal unless the goal is to '
-               'agree. Once the learner has stated what the goal asks for, a question or '
-               'request after it does not undo it.\n')
+               'them. Only what the learner actually STATES counts. Asking that person\'s '
+               'question back, or going along with what they want, does NOT meet the goal '
+               'unless the goal is to agree.\n')
 # A drop-in task to state something cannot be met by a message made only of
 # questions. Saying so in the done_when ("asking the question back does not
 # count") did not stop the judge passing one, and made it read the phrase as a
@@ -199,9 +198,22 @@ DROPIN_RULE = ('- This message is the learner\'s reply to someone who has just i
 _STATES = 'Learner stated '
 
 
+def _is_question(sentence: str) -> bool:
+    return sentence.rstrip().endswith(('?', '？'))
+
+
 def _only_questions(text: str) -> bool:
     sentences = split_sentences(text)
-    return bool(sentences) and all(s.rstrip().endswith(('?', '？')) for s in sentences)
+    return bool(sentences) and all(_is_question(s) for s in sentences)
+
+
+def _statements(text: str) -> str:
+    """`text` without its questions, when it has anything else. A drop-in's
+    task judged with them failed real answers that went on to ask something
+    (「赤い帽子の子供は見かけませんでしたが、…どこではぐれたんですか？」,
+    「このモデルを購入したいと思っています。保証期間は…？」 0/5)."""
+    kept = [s for s in split_sentences(text) if not _is_question(s)]
+    return ' '.join(kept) if kept else text
 
 
 def _judge_prompt(context_str: str, learner_msg: str, done_when: str, language: str,
@@ -395,7 +407,10 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
         _judge_prompt(context_str, learner_msg, done_when, language, dropin), 'judge')
     if done and ' AND ' in done_when:
         done, reason = _every_clause(context_str, learner_msg, done_when, language)
-    if done or len(context) <= 1 or _is_multi_clause(done_when):
+    # A drop-in's NO stands: the context-free second opinion passed "Sure, go
+    # ahead. I'll wait in line for my turn." for "objected that they were
+    # next" 5/5, with DROPIN_RULE in it or not.
+    if done or len(context) <= 1 or _is_multi_clause(done_when) or dropin:
         # The reason is shown to the learner, so it takes the same script
         # guard the actor's sentences take. Measured clean over 8 Japanese
         # reasons, so this guards a recurrence rather than a live leak — but
@@ -407,7 +422,7 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
         return (done, _shown_reason(reason, language))
 
     confirm_done, _ = _judge_verdict(
-        _judge_prompt('', learner_msg, done_when, language, dropin), 'judge_confirm')
+        _judge_prompt('', learner_msg, done_when, language), 'judge_confirm')
     if confirm_done:
         return (True, None)
     # This path returned the reason unguarded, and it is the one a failed
@@ -423,8 +438,15 @@ def evaluate_task(user_input: str, done_when: str, conversation: list, language:
 
     Returns (done, hint) — hint explains what's missing on a miss, else None.
     """
-    if dropin and done_when.startswith(_STATES) and _only_questions(user_input):
-        return (False, None)
+    if dropin:
+        if done_when.startswith(_STATES) and _only_questions(user_input):
+            return (False, None)
+        stated = _statements(user_input)
+        if stated != user_input:
+            last = max(i for i, m in enumerate(conversation) if m['role'] == 'user')
+            conversation = (conversation[:last] + [{**conversation[last], 'content': stated}]
+                            + conversation[last + 1:])
+            user_input = stated
     result = judge_deterministic(user_input, done_when, language, vocab_targets)
     if result is not None:
         return result

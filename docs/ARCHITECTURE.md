@@ -306,9 +306,10 @@ answers the message it was interrupted on, with one system line
 `→ label`, and the coach's situation names whom the message was addressed to.
 The judge grades its task more strictly (`evaluate_task(dropin=True)`): its
 prompt gets `DROPIN_RULE` (a question asked back, or going along with what
-the person wants, does not count unless the goal is to agree; a question
-after a real answer does not undo it), in its context-free second opinion too,
-and on a task to state
+the person wants, does not count unless the goal is to agree), it reads the
+reply without its questions when there is anything else (an answer followed
+by a question was failed), a NO is not overturned by the context-free second
+opinion, and on a task to state
 something (`done_when` "Learner stated …") a message of questions only is a NO
 with no model call.
 - `game.py` — `main()`, the input loop, and `Renderer`, which turns each event
