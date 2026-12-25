@@ -194,7 +194,8 @@ def _one_line(text: str) -> str:
 #     でしたが、…」 (0/3 without it) — and there it decides YES as well as NO:
 #     with the conversation, a bare 「はい、その通りです。」 to the drop-in's
 #     last question passed "stated whether they are taking the item" 3/3,
-#     and the second opinion refused it 3/3. In the first pass the rule cost a real
+#     and the second opinion refused it 3/3. Checking a YES, it reads the
+#     reply's statements only. In the first pass the rule cost a real
 #     objection phrased as a request (「私が先に並んでいたので、順番を守って
 #     いただけますか？」 0/3) and caught nothing the rest did not.
 DROPIN_RULE = ('- This message is the learner\'s reply to someone who has just interrupted '
@@ -432,8 +433,11 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
         # loses an explanation instead of reading Chinese.
         return (done, _shown_reason(reason, language))
 
+    # A rescue reads the whole reply; a check on a YES reads what it states
+    # ("…購入したいと思っています。保証期間は…？" whole failed it 5/5).
+    confirm_on = learner_msg if done else (said or learner_msg)
     confirm_done, _ = _judge_verdict(
-        _judge_prompt('', said or learner_msg, done_when, language, dropin), 'judge_confirm')
+        _judge_prompt('', confirm_on, done_when, language, dropin), 'judge_confirm')
     if confirm_done:
         return (True, None)
     if done:                     # a drop-in "stated" task: the second opinion decides
