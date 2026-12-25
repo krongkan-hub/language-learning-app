@@ -309,7 +309,8 @@ a task to state something (`done_when` "Learner stated …") a reply of
 questions only is a NO with no model call; the first pass reads the reply
 without its questions; and only a "stated" task gets the context-free second
 opinion, on the whole reply with `DROPIN_RULE` (a question after a real answer
-does not undo it). An objection task gets none, since that second opinion
+does not undo it), and there it decides a YES as well as a NO (a bare "yes"
+to the drop-in's last question is not the fact asked for). An objection task gets none, since that second opinion
 passed the concession "Sure, go ahead".
 - `game.py` — `main()`, the input loop, and `Renderer`, which turns each event
   into terminal output. A spinner runs while a stage works and stops on the
@@ -483,7 +484,7 @@ a list for the event sink and the model patched on `app.cli.turns`; and `main()`
 end to end, with stdin as the learner and stdout as what they saw.
 
 Behavioural regression cases for the LLM roles live in `dev/fixtures/`
-(`coach_cases.json` 72 cases, `judge_cases.json` 47, `actor_cases.json` 20;
+(`coach_cases.json` 72 cases, `judge_cases.json` 51, `actor_cases.json` 20;
 `eval_moods.py` generates its own 96 samples, `eval_coachreason.py` its own 8). These run against the live model
 via `check_evals.sh`, not in `check_all.sh`. `dev/evals/eval_rawactor.py` sits
 beside them and is deliberately **ungated**: it scores the actor's first
