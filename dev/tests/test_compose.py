@@ -210,9 +210,18 @@ def dropins_on(monkeypatch):
     monkeypatch.setattr(compose_mod, 'DROPIN_PROBABILITY', 1.0)
 
 
-def test_no_dropin_is_scheduled_by_default():
+def test_about_half_of_composed_scenes_schedule_a_dropin():
     import app.scenarios.compose as compose_mod
-    assert compose_mod.DROPIN_PROBABILITY == 0
+    assert compose_mod.DROPIN_PROBABILITY == 0.5
+    rng = random.Random(6)
+    drawn = sum(compose(rng.choice(sorted(LEGACY)), rng)[1].dropin is not None
+                for _ in range(2000))
+    assert 900 < drawn < 1100
+
+
+def test_no_dropin_is_scheduled_at_probability_zero(monkeypatch):
+    import app.scenarios.compose as compose_mod
+    monkeypatch.setattr(compose_mod, 'DROPIN_PROBABILITY', 0.0)
     rng = random.Random(6)
     for _ in range(500):
         _, spec = compose(rng.choice(sorted(LEGACY)), rng)
@@ -225,6 +234,7 @@ def test_a_dropin_draw_leaves_the_rest_of_the_scene_alone(monkeypatch):
     """The drop-in is drawn after everything else, so raising the
     probability changes no seed's place, character, events or tasks."""
     import app.scenarios.compose as compose_mod
+    monkeypatch.setattr(compose_mod, 'DROPIN_PROBABILITY', 0.0)
     before = [compose(f'scenario_{s % 80 + 1:02d}', random.Random(s)) for s in range(300)]
     monkeypatch.setattr(compose_mod, 'DROPIN_PROBABILITY', 1.0)
     after = [compose(f'scenario_{s % 80 + 1:02d}', random.Random(s)) for s in range(300)]

@@ -318,12 +318,18 @@ def stream_actor(
     cache_key: Optional[str] = 'actor',
     language: str = '',
     trace: Optional[list] = None,
+    open_questions: bool = True,
 ) -> str:
     """Stream actor response sentence-by-sentence, checking each sentence against validation rules.
 
     `trace`, when given, collects one {'sentence', 'fate'} per candidate —
     shown, or why it was not — and {'salvage': line} if a canned question had
     to be appended (OPEN-52: which sentences a turn loses, and why).
+
+    `open_questions=False` lifts the main NPC's question rules (no yes/no
+    question, the turn ends on an open one) for a drop-in character, whose
+    "Is this your suitcase?" is the line, and whom a canned service question
+    ("What else can I do for you?") would turn into staff.
 
     `language` is optional and defaults to no script check, matching `validate`.
     """
@@ -360,6 +366,8 @@ def stream_actor(
             # turn would be rejected for must never be shown, and a sentence
             # already read by the learner cannot be retracted.
             reason = sentence_rejection_reason(sanitized_cand, language)
+            if reason == 'Closed yes/no question' and not open_questions:
+                reason = ''
             if reason:
                 if reason == 'Closed yes/no question':
                     dropped_closed.append(sanitized_cand)
@@ -374,7 +382,8 @@ def stream_actor(
 
             cand_has_q = invites_reply(sanitized_cand)
 
-            if len(emitted_sentences) == max_sentences - 1 and not has_question and not cand_has_q:
+            if (open_questions and len(emitted_sentences) == max_sentences - 1
+                    and not has_question and not cand_has_q):
                 if trace is not None:
                     trace.append({'sentence': sanitized_cand, 'fate': 'last slot kept for a question'})
                 continue
@@ -473,7 +482,7 @@ def stream_actor(
                 callback(s)
         return fallback_text
 
-    if not has_question and len(emitted_sentences) < max_sentences:
+    if open_questions and not has_question and len(emitted_sentences) < max_sentences:
         salvage_q = _closing_question(dropped_closed, language)
         if trace is not None:
             trace.append({'opened_up' if dropped_closed and salvage_q not in SALVAGE_QUESTIONS + SALVAGE_QUESTIONS_JA

@@ -37,7 +37,9 @@ def main():
             # differently with it, so evaluating bare utterances tests a
             # condition no user ever hits.
             conv = list(case.get('context', [])) + [{'role': 'user', 'content': case['input']}]
-            is_done, hint = evaluate_task(case['input'], case['done_when'], conv, case.get('language', 'English'))
+            is_done, hint = evaluate_task(case['input'], case['done_when'], conv,
+                                          case.get('language', 'English'),
+                                          dropin=case.get('dropin', False))
             passed = (is_done == case['expect_done'])
             if passed:
                 case_passes += 1

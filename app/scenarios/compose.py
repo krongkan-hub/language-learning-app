@@ -25,9 +25,10 @@ from .parts import Character, Parts, load_parts
 
 SPEC_VERSION = 1
 
-# Chance that a composed scene schedules a drop-in character. 0 until the
-# drop-in runtime (plan PR 7) can play one; the tests force it to 1.
-DROPIN_PROBABILITY = 0.0
+# Chance that a composed scene schedules a drop-in character (plan §4). Raised
+# from 0 once the drop-in runtime met its acceptance (PR 7: judge 0 FN/0 FP,
+# dropin suite 93.1%, drop-in turn p50 4.8 s); the tests force it to 1.
+DROPIN_PROBABILITY = 0.5
 # The session length the drop-in's target slot is drawn for: the default of
 # Scenario.get_session_tasks. schedule_dropin snaps it to the drawn session.
 _SESSION_TASKS = 10

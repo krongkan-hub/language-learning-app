@@ -70,6 +70,13 @@ def create_session(conn: psycopg.Connection, user_id: int, scenario_name: str,
     return new_id
 
 
+def set_tasks_total(conn: psycopg.Connection, session_id: int, tasks_total: int) -> None:
+    """A session's task count, when it changed after it started (a drop-in
+    character that found no slot to arrive in)."""
+    conn.execute("UPDATE sessions SET tasks_total = %s WHERE id = %s", (tasks_total, session_id))
+    conn.commit()
+
+
 def finish_session(conn: psycopg.Connection, session_id: int,
                    tasks_done: int, tasks_skipped: int) -> None:
     """Mark a session as finished with final counts."""

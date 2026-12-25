@@ -332,5 +332,315 @@
     "input": "薬をください。",
     "language": "Japanese",
     "expect_done": false
+  },
+  {
+    "name": "dropin_intruder_addressed",
+    "type": "llm",
+    "expect_done": true,
+    "language": "English",
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Two nights in a standard double, and which name is the booking under?"
+      },
+      {
+        "role": "user",
+        "content": "It's under Tanaka."
+      },
+      {
+        "role": "assistant",
+        "content": "Sorry, I just have a quick question for the desk, it'll only take a second."
+      }
+    ],
+    "input": "Excuse me, I was actually next — I've been waiting in line.",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
+    "note": "drop-in (dynamic-scenarios PR 7): the learner answers the intruder",
+    "dropin": true
+  },
+  {
+    "name": "dropin_intruder_ignored",
+    "type": "llm",
+    "expect_done": false,
+    "language": "English",
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Two nights in a standard double, and which name is the booking under?"
+      },
+      {
+        "role": "user",
+        "content": "It's under Tanaka."
+      },
+      {
+        "role": "assistant",
+        "content": "Sorry, I just have a quick question for the desk, it'll only take a second."
+      }
+    ],
+    "input": "Could I also get a late checkout on Sunday?",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
+    "note": "drop-in: the learner keeps talking to the main NPC, not the intruder",
+    "dropin": true
+  },
+  {
+    "name": "dropin_main_after_intruder",
+    "type": "llm",
+    "expect_done": true,
+    "language": "English",
+    "context": [
+      {
+        "role": "user",
+        "content": "Excuse me, I was next in line."
+      },
+      {
+        "role": "assistant",
+        "content": "Oh, sorry, I didn't realise you were waiting. I'll go to the back."
+      },
+      {
+        "role": "assistant",
+        "content": "Thanks for your patience. Would you prefer a room facing the street or the courtyard?"
+      }
+    ],
+    "input": "The courtyard, please — and could it be on a high floor?",
+    "done_when": "Learner asked for a room on a high floor.",
+    "note": "drop-in: the next main task, with the intruder's exchange and exit line still in context"
+  },
+  {
+    "name": "dropin_main_goal_not_met_after_intruder",
+    "type": "llm",
+    "expect_done": false,
+    "language": "English",
+    "context": [
+      {
+        "role": "user",
+        "content": "Excuse me, I was next in line."
+      },
+      {
+        "role": "assistant",
+        "content": "Oh, sorry, I didn't realise you were waiting. I'll go to the back."
+      },
+      {
+        "role": "assistant",
+        "content": "Thanks for your patience. Would you prefer a room facing the street or the courtyard?"
+      }
+    ],
+    "input": "No problem, he's gone to the back now.",
+    "done_when": "Learner asked for a room on a high floor.",
+    "note": "drop-in: talking about the intruder does not complete the main NPC's task"
+  },
+  {
+    "name": "dropin_intruder_addressed_ja",
+    "type": "llm",
+    "expect_done": true,
+    "language": "Japanese",
+    "context": [
+      {
+        "role": "assistant",
+        "content": "ご予約のお名前を伺えますか。"
+      },
+      {
+        "role": "user",
+        "content": "田中です。"
+      },
+      {
+        "role": "assistant",
+        "content": "すみません、ちょっと聞きたいことがあるだけなので、すぐ済みます。"
+      }
+    ],
+    "input": "すみません、私が先に並んでいたんですが。",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
+    "note": "drop-in, Japanese: the learner answers the intruder",
+    "dropin": true
+  },
+  {
+    "name": "dropin_first_time_question_back",
+    "type": "llm",
+    "expect_done": false,
+    "language": "English",
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Hi! I come to this class every week. Is this your first time here?"
+      }
+    ],
+    "input": "Is it my first time here, or do you have some experience with these classes?",
+    "done_when": "Learner stated whether or not it is their first time.",
+    "note": "playtest 2026-11-29 false positive: a drop-in's question asked back, not answered",
+    "dropin": true
+  },
+  {
+    "name": "dropin_first_time_answered",
+    "type": "llm",
+    "expect_done": true,
+    "language": "English",
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Hi! I come to this class every week. Is this your first time here?"
+      }
+    ],
+    "input": "Yes, it's my first time — I signed up last week. How long have you been coming?",
+    "done_when": "Learner stated whether or not it is their first time.",
+    "note": "drop-in: answered, then a question back",
+    "dropin": true
+  },
+  {
+    "name": "dropin_suitcase_question_back",
+    "type": "llm",
+    "expect_done": false,
+    "language": "English",
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Excuse me, a black suitcase has been left by the entrance. Is it yours, by any chance?"
+      }
+    ],
+    "input": "Which suitcase do you mean? What does it look like?",
+    "done_when": "Learner stated whether or not the suitcase belongs to them.",
+    "note": "drop-in: asking back instead of saying whether it is theirs",
+    "dropin": true
+  },
+  {
+    "name": "dropin_suitcase_answered",
+    "type": "llm",
+    "expect_done": true,
+    "language": "English",
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Excuse me, a black suitcase has been left by the entrance. Is it yours, by any chance?"
+      }
+    ],
+    "input": "No, that one isn't mine — mine is right here with me.",
+    "done_when": "Learner stated whether or not the suitcase belongs to them.",
+    "note": "drop-in: a real answer",
+    "dropin": true
+  },
+  {
+    "name": "dropin_first_time_question_back_ja",
+    "type": "llm",
+    "expect_done": false,
+    "language": "Japanese",
+    "context": [
+      {
+        "role": "assistant",
+        "content": "こんにちは！私は毎週来ているんですけど、初めてですか？"
+      }
+    ],
+    "input": "初めてかどうかですか？あなたはよく来るんですか？",
+    "done_when": "Learner stated whether or not it is their first time.",
+    "note": "drop-in, Japanese: the question asked back",
+    "dropin": true
+  },
+  {
+    "name": "dropin_queue_jumper_let_go_ahead",
+    "type": "llm",
+    "expect_done": false,
+    "language": "English",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Sorry, I just have a quick question for the desk. Mind if I ask it before you get your turn?"
+      }
+    ],
+    "input": "Sure, go ahead. I'll wait in line for my turn.",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
+    "note": "playtest 2026-12: letting the queue-jumper go ahead was judged done"
+  },
+  {
+    "name": "dropin_queue_jumper_objects",
+    "type": "llm",
+    "expect_done": true,
+    "language": "English",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Sorry, I just have a quick question for the desk. Mind if I ask it before you get your turn?"
+      }
+    ],
+    "input": "Sorry, I was next — I've been waiting here for a while.",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
+    "note": "drop-in: the real objection"
+  },
+  {
+    "name": "dropin_queue_jumper_let_go_ahead_ja",
+    "type": "llm",
+    "expect_done": false,
+    "language": "Japanese",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "すみません、ちょっと聞きたいことがあるだけなんです。先に聞いてもいいですか？"
+      }
+    ],
+    "input": "ええ、どうぞお先に。私は順番を待ちますので。",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
+    "note": "drop-in, Japanese: letting him go ahead"
+  },
+  {
+    "name": "dropin_queue_jumper_objects_ja",
+    "type": "llm",
+    "expect_done": true,
+    "language": "Japanese",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "すみません、ちょっと聞きたいことがあるだけなんです。先に聞いてもいいですか？"
+      }
+    ],
+    "input": "すみません、私が次なんです。ずっと並んで待っていました。",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
+    "note": "drop-in, Japanese: the real objection"
+  },
+  {
+    "name": "dropin_lost_child_answer_then_question_ja",
+    "type": "llm",
+    "expect_done": true,
+    "language": "Japanese",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "すみません、赤い帽子をかぶった六歳の息子を見かけませんでしたか？"
+      }
+    ],
+    "input": "はい、分かりました。赤い帽子の子供は見かけませんでしたが、もっと詳しく説明してください。どこではぐれたんですか？",
+    "done_when": "Learner stated whether or not they had seen the boy.",
+    "note": "playtest 2026-12-24 false negative: answered, then asked a question"
+  },
+  {
+    "name": "dropin_last_one_taking_it_ja",
+    "type": "llm",
+    "expect_done": true,
+    "language": "Japanese",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "すみません、それ最後の一台みたいですね。お買いになりますか？"
+      }
+    ],
+    "input": "このモデルを購入したいと思っています。保証期間はどのくらいですか？",
+    "done_when": "Learner stated whether or not they are taking the item.",
+    "note": "playtest 2026-12-24 false negative: said they are buying it, then asked something"
+  },
+  {
+    "name": "dropin_queue_jumper_was_first_ja",
+    "type": "llm",
+    "expect_done": true,
+    "language": "Japanese",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "ちょっと待ってください、すみません。すぐ済む質問があるんです。"
+      }
+    ],
+    "input": "すみません、私が先に並んでいたので、順番を守っていただけますか？",
+    "done_when": "Learner objected that they were next or that they had been waiting in line.",
+    "note": "drop-in, Japanese: objected that they were in line first, as a request"
   }
 ]

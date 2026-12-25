@@ -4,6 +4,10 @@
     ./venv/bin/python dev/playtest/playtest_scenes.py --seeds 2,4 --legacy
     ./venv/bin/python dev/playtest/playtest_scenes.py --seeds 2 --languages Japanese --out t.json
 
+--dropin forces a drop-in character into every scene that can host one
+(compose.DROPIN_PROBABILITY = 1), and the learner answers whoever is
+speaking to it.
+
 Each seed is the scene `main.py --seed N` offers (app/cli/state.py
 composed_scene); --legacy plays the same archetypes as their legacy scenarios,
 which is the control for the completion rate. A model learner (prompted with
@@ -35,6 +39,7 @@ from app import db  # noqa: E402
 from app.cli import state, turns  # noqa: E402
 from app.i18n import scenario_name, scenario_place, scenario_speaker  # noqa: E402
 from app.llm import _ensure_model, _llm_chat, reset_prompt_caches  # noqa: E402
+from app.scenarios import compose  # noqa: E402
 from app.scenarios.compose import ARCHETYPES  # noqa: E402
 
 LEARNER_SYS = """\
@@ -96,14 +101,16 @@ def play(seed: int, language: str, legacy: bool, num_tasks: int) -> dict:
         if sess.state == state.DRILL:
             sess.set_state(state.AWAITING_INPUT)
         task = sess.current_task
-        log.append({'who': '>', 'text': f'objective: {task.goal}'})
-        text = _learner_line(sess, speaker) or '...'
+        to = turns._label(sess, sess.speaker_at(sess.task_idx))
+        log.append({'who': '>', 'text': f'objective: {task.goal}'
+                    + (f' -> {to}' if to != speaker else '')})
+        text = _learner_line(sess, to) or '...'
         log.append({'who': 'learner', 'text': text})
         turns.take_turn(sess, text)
     if sess.state != state.FINISHED:
         turns._finish(sess)
     return {'seed': seed, 'language': language, 'legacy': legacy,
-            'spec': spec.as_dict() if spec else None,
+            'spec': sess.scene.as_dict() if sess.scene else None,
             'name': scenario_name(scenario, language), 'place': scenario_place(scenario, language),
             'speaker': speaker, 'complication': sess.complication,
             'tasks': [t.goal for t in sess.tasks], 'done': sess.tasks_done,
@@ -128,8 +135,11 @@ def main() -> int:
     ap.add_argument('--languages', default='English,Japanese')
     ap.add_argument('--tasks', type=int, default=4)
     ap.add_argument('--legacy', action='store_true', help='the same archetypes, legacy')
+    ap.add_argument('--dropin', action='store_true', help='force a drop-in where one fits')
     ap.add_argument('--out')
     args = ap.parse_args()
+    if args.dropin:
+        compose.DROPIN_PROBABILITY = 1.0
     _ensure_model()
     runs = []
     try:
