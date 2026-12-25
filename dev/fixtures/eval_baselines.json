@@ -80,6 +80,6 @@
   },
   "dropin": {
     "min_score": 90.0,
-    "_measured": "94.4% (68/72) on 2026-12-24 at 20dd6f4 (seed 42, one sample per case): EN openings 24/27, JA openings 26/27, resume turns 18/18. The four misses are an opening that greets without saying what it wants (no anchor term: friend_calls_busy, first_time, other_pet_owner) and one Japanese opening with the romaji 'Show'. Earlier readings on the way there: 93.1% at 90d2515, 86.1% when the prompt asked for the drop-in's name exactly as given (openings became self-introductions). Floor 90.0: three cases of slack under 72 single samples."
+    "_measured": "93.1% (67/72) on 2026-12-25 at 3c13598 through check_evals.sh (seed 42, one sample per case); 94.4% (68/72) at 20dd6f4: EN openings 24/27, JA openings 26/27, resume turns 18/18. The misses are openings that greet without saying what they want (no anchor term) and one or two Japanese openings with stray romaji. Earlier: 93.1% at 90d2515, 86.1% when the prompt asked for the drop-in's name exactly as given (openings became self-introductions). Floor 90.0: about two cases of slack under 72 single samples."
   }
 }
