@@ -191,7 +191,10 @@ def _one_line(text: str) -> str:
 #   - the reply is judged on its statements (_statements);
 #   - only a "Learner stated …" task gets the second opinion, on the whole
 #     reply, with DROPIN_RULE — which rescued 「赤い帽子の子供は見かけません
-#     でしたが、…」 (0/3 without it). In the first pass the rule cost a real
+#     でしたが、…」 (0/3 without it) — and there it decides YES as well as NO:
+#     with the conversation, a bare 「はい、その通りです。」 to the drop-in's
+#     last question passed "stated whether they are taking the item" 3/3,
+#     and the second opinion refused it 3/3. In the first pass the rule cost a real
 #     objection phrased as a request (「私が先に並んでいたので、順番を守って
 #     いただけますか？」 0/3) and caught nothing the rest did not.
 DROPIN_RULE = ('- This message is the learner\'s reply to someone who has just interrupted '
@@ -416,8 +419,9 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
         _judge_prompt(context_str, learner_msg, done_when, language), 'judge')
     if done and ' AND ' in done_when:
         done, reason = _every_clause(context_str, learner_msg, done_when, language)
-    if (done or len(context) <= 1 or _is_multi_clause(done_when)
-            or (dropin and not done_when.startswith(_STATES))):
+    stated = dropin and done_when.startswith(_STATES)
+    if ((done and not stated) or len(context) <= 1 or _is_multi_clause(done_when)
+            or (dropin and not stated)):
         # The reason is shown to the learner, so it takes the same script
         # guard the actor's sentences take. Measured clean over 8 Japanese
         # reasons, so this guards a recurrence rather than a live leak — but
@@ -432,6 +436,8 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
         _judge_prompt('', said or learner_msg, done_when, language, dropin), 'judge_confirm')
     if confirm_done:
         return (True, None)
+    if done:                     # a drop-in "stated" task: the second opinion decides
+        return (False, None)
     # This path returned the reason unguarded, and it is the one a failed
     # attempt usually takes — seen in the web front end as
     # 「…learnerのメッセージは…」 under a Japanese task.
