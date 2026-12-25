@@ -722,5 +722,37 @@
     "input": "Yes, I'm taking it, sorry. Do they have more in the back?",
     "done_when": "Learner stated whether or not they are taking the item.",
     "note": "drop-in near-miss: a yes that states the fact"
+  },
+  {
+    "name": "dropin_yes_with_reason_then_request_ja",
+    "type": "llm",
+    "expect_done": true,
+    "language": "Japanese",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "最後の一台のスマートテレビを見ていらっしゃいますね。ご検討はいかがでしょうか。"
+      }
+    ],
+    "input": "はい、このテレビの色再現性がとても良いですね。購入するつもりです。いくつかのオプションを試してみせることができますか？",
+    "done_when": "Learner stated whether or not they are taking the item.",
+    "note": "playtest 2026-12-25 false negative after the YES check: says they will buy it"
+  },
+  {
+    "name": "dropin_bare_no_then_statement",
+    "type": "llm",
+    "expect_done": true,
+    "language": "English",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Excuse me, are you taking the last one? I've been looking for it all week."
+      }
+    ],
+    "input": "No. Go ahead, it's yours.",
+    "done_when": "Learner stated whether or not they are taking the item.",
+    "note": "drop-in near-miss: a bare no that does answer the drop-in's question (the YES check must not fail it)"
   }
 ]

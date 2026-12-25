@@ -1619,9 +1619,10 @@ def test_a_dropin_task_is_judged_strictly(monkeypatch):
 
 
 def test_on_a_dropin_stated_task_the_second_opinion_decides_yes_too(monkeypatch):
-    """A first-pass YES on a "Learner stated" drop-in task is checked by the
-    context-free second opinion, which can refuse it (a bare yes to the
-    drop-in's last question); a main task's YES is final."""
+    """A first-pass YES on a "Learner stated" drop-in task whose reply holds a
+    bare yes or no is checked by the context-free second opinion, which can
+    refuse it (a bare yes to the drop-in's last question); any other YES,
+    and a main task's, is final."""
     from app import judge
     keys = []
 
@@ -1635,6 +1636,11 @@ def test_on_a_dropin_stated_task_the_second_opinion_decides_yes_too(monkeypatch)
     assert judge.evaluate_task(conv[-1]['content'], taking, conv, 'English', dropin=True) == (False, None)
     assert keys == ['judge', 'judge_confirm']
     keys.clear()
+    conv[-1]['content'] = "Yes, I'm buying it, sorry."      # no bare yes: the YES stands
+    assert judge.evaluate_task(conv[-1]['content'], taking, conv, 'English', dropin=True)[0] is True
+    assert keys == ['judge']
+    keys.clear()
+    conv[-1]['content'] = "Yes, that's right."
     assert judge.evaluate_task(conv[-1]['content'], taking, conv, 'English')[0] is True
     assert keys == ['judge']
 

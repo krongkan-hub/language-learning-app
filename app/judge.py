@@ -194,8 +194,9 @@ def _one_line(text: str) -> str:
 #     でしたが、…」 (0/3 without it) — and there it decides YES as well as NO:
 #     with the conversation, a bare 「はい、その通りです。」 to the drop-in's
 #     last question passed "stated whether they are taking the item" 3/3,
-#     and the second opinion refused it 3/3. Checking a YES, it reads the
-#     reply's statements only. In the first pass the rule cost a real
+#     and the second opinion refused it 3/3. So a YES on a reply holding a
+#     bare yes or no (_BARE_ANSWER) is checked, on the reply's statements;
+#     checking every YES failed 「…良いですね。購入するつもりです。…？」 in play. In the first pass the rule cost a real
 #     objection phrased as a request (「私が先に並んでいたので、順番を守って
 #     いただけますか？」 0/3) and caught nothing the rest did not.
 DROPIN_RULE = ('- This message is the learner\'s reply to someone who has just interrupted '
@@ -218,6 +219,21 @@ def _is_question(sentence: str) -> bool:
 def _only_questions(text: str) -> bool:
     sentences = split_sentences(text)
     return bool(sentences) and all(_is_question(s) for s in sentences)
+
+
+# A sentence that is only a yes or no, with at most an acknowledgement: it
+# answers whatever was asked last, which on a drop-in's task is often not the
+# question the goal is about.
+_BARE_ANSWER = re.compile(
+    r'^(?:(?:yes|yeah|yep|no|nope|sure|right)[\s,!.]*'
+    r'(?:that\'?s right|that is right|exactly|of course|please)?'
+    r'|(?:はい|いいえ|ええ|うん)[、,\s]*'
+    r'(?:その通りです|そうです|そうですね|わかりました|分かりました|お願いします)?)'
+    r'[\s.!。！]*$', re.IGNORECASE)
+
+
+def _has_bare_answer(text: str) -> bool:
+    return any(_BARE_ANSWER.match(s.strip()) for s in split_sentences(text))
 
 
 def _statements(text: str) -> str:
@@ -421,7 +437,8 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
     if done and ' AND ' in done_when:
         done, reason = _every_clause(context_str, learner_msg, done_when, language)
     stated = dropin and done_when.startswith(_STATES)
-    if ((done and not stated) or len(context) <= 1 or _is_multi_clause(done_when)
+    check_yes = stated and _has_bare_answer(learner_msg)
+    if ((done and not check_yes) or len(context) <= 1 or _is_multi_clause(done_when)
             or (dropin and not stated)):
         # The reason is shown to the learner, so it takes the same script
         # guard the actor's sentences take. Measured clean over 8 Japanese
@@ -440,7 +457,7 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
         _judge_prompt('', confirm_on, done_when, language, dropin), 'judge_confirm')
     if confirm_done:
         return (True, None)
-    if done:                     # a drop-in "stated" task: the second opinion decides
+    if done:                     # a bare yes or no, checked: the second opinion decides
         return (False, None)
     # This path returned the reason unguarded, and it is the one a failed
     # attempt usually takes — seen in the web front end as
