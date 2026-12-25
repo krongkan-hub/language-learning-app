@@ -642,5 +642,85 @@
     "input": "すみません、私が先に並んでいたので、順番を守っていただけますか？",
     "done_when": "Learner objected that they were next or that they had been waiting in line.",
     "note": "drop-in, Japanese: objected that they were in line first, as a request"
+  },
+  {
+    "name": "dropin_bare_yes_to_another_question_ja",
+    "type": "llm",
+    "expect_done": false,
+    "language": "Japanese",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "最後の一台のテレビをずっと探していました。すでに選んでいますか？"
+      },
+      {
+        "role": "user",
+        "content": "まだ決まっていません。このブランドのほかのモデルもあるか教えてください。"
+      },
+      {
+        "role": "assistant",
+        "content": "今すぐ確認しますか？"
+      }
+    ],
+    "input": "はい、その通りです。 このブランドのブルーミングモデルが在庫にありますか？確認してください。",
+    "done_when": "Learner stated whether or not they are taking the item.",
+    "note": "playtest 2026-12-25 false positive: a bare yes to the drop-in's last question, not to the goal"
+  },
+  {
+    "name": "dropin_bare_yes_to_another_question",
+    "type": "llm",
+    "expect_done": false,
+    "language": "English",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Excuse me, are you planning to take the last one? I've been looking for it all week."
+      },
+      {
+        "role": "user",
+        "content": "I haven't decided yet. Do you know if they have other models?"
+      },
+      {
+        "role": "assistant",
+        "content": "Shall I ask the staff now?"
+      }
+    ],
+    "input": "Yes, that's right. Can you check if they have the blue one in stock?",
+    "done_when": "Learner stated whether or not they are taking the item.",
+    "note": "drop-in: the English counterpart of the bare yes"
+  },
+  {
+    "name": "dropin_taking_it_stated_ja",
+    "type": "llm",
+    "expect_done": true,
+    "language": "Japanese",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "すみません、それ最後の一台ですよね。お買いになりますか？"
+      }
+    ],
+    "input": "はい、これを買います。ほかの色の在庫もありますか？",
+    "done_when": "Learner stated whether or not they are taking the item.",
+    "note": "drop-in near-miss: a yes that states the fact"
+  },
+  {
+    "name": "dropin_taking_it_stated",
+    "type": "llm",
+    "expect_done": true,
+    "language": "English",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Excuse me, are you taking the last one?"
+      }
+    ],
+    "input": "Yes, I'm taking it, sorry. Do they have more in the back?",
+    "done_when": "Learner stated whether or not they are taking the item.",
+    "note": "drop-in near-miss: a yes that states the fact"
   }
 ]
