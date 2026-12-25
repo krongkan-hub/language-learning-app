@@ -185,11 +185,20 @@ def _one_line(text: str) -> str:
 # learner's reply to someone who interrupted them. Judged like any other task,
 # "Is it my first time here, or do you have some experience…?" passed "stated
 # whether it is their first time" 5/5, and "Sure, go ahead. I'll wait in line
-# for my turn." passed "told the man that they were next" in play.
+# for my turn." passed "told the man that they were next" in play — the second
+# by the context-free second opinion. So evaluate_task(dropin=True):
+#   - a "Learner stated …" task is refused a reply made only of questions;
+#   - the reply is judged on its statements (_statements);
+#   - only a "Learner stated …" task gets the second opinion, on the whole
+#     reply, with DROPIN_RULE — which rescued 「赤い帽子の子供は見かけません
+#     でしたが、…」 (0/3 without it). In the first pass the rule cost a real
+#     objection phrased as a request (「私が先に並んでいたので、順番を守って
+#     いただけますか？」 0/3) and caught nothing the rest did not.
 DROPIN_RULE = ('- This message is the learner\'s reply to someone who has just interrupted '
-               'them. Only what the learner actually STATES counts. Asking that person\'s '
-               'question back, or going along with what they want, does NOT meet the goal '
-               'unless the goal is to agree.\n')
+               'them. A message that ONLY asks that person\'s question back, or ONLY goes '
+               'along with what they want, does NOT meet the goal unless the goal is to '
+               'agree. Once the learner has stated what the goal asks for, a question or '
+               'request after it does not undo it.\n')
 # A drop-in task to state something cannot be met by a message made only of
 # questions. Saying so in the done_when ("asking the question back does not
 # count") did not stop the judge passing one, and made it read the phrase as a
@@ -377,7 +386,7 @@ def _every_clause(context_str: str, learner_msg: str, done_when: str, language: 
 
 
 def judge_llm(conversation: list, done_when: str, language: str='English',
-              dropin: bool = False) -> tuple:
+              dropin: bool = False, said: str = '') -> tuple:
     """Use LLM to evaluate task completion, anchored on the learner's own message.
 
     A NO is re-checked against the learner's sentence alone. Every judge false
@@ -404,13 +413,11 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
     learner_msg = next((m['content'] for m in reversed(context) if m['role'] == 'user'), '')
 
     done, reason = _judge_verdict(
-        _judge_prompt(context_str, learner_msg, done_when, language, dropin), 'judge')
+        _judge_prompt(context_str, learner_msg, done_when, language), 'judge')
     if done and ' AND ' in done_when:
         done, reason = _every_clause(context_str, learner_msg, done_when, language)
-    # A drop-in's NO stands: the context-free second opinion passed "Sure, go
-    # ahead. I'll wait in line for my turn." for "objected that they were
-    # next" 5/5, with DROPIN_RULE in it or not.
-    if done or len(context) <= 1 or _is_multi_clause(done_when) or dropin:
+    if (done or len(context) <= 1 or _is_multi_clause(done_when)
+            or (dropin and not done_when.startswith(_STATES))):
         # The reason is shown to the learner, so it takes the same script
         # guard the actor's sentences take. Measured clean over 8 Japanese
         # reasons, so this guards a recurrence rather than a live leak — but
@@ -422,7 +429,7 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
         return (done, _shown_reason(reason, language))
 
     confirm_done, _ = _judge_verdict(
-        _judge_prompt('', learner_msg, done_when, language), 'judge_confirm')
+        _judge_prompt('', said or learner_msg, done_when, language, dropin), 'judge_confirm')
     if confirm_done:
         return (True, None)
     # This path returned the reason unguarded, and it is the one a failed
@@ -434,14 +441,14 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
 def evaluate_task(user_input: str, done_when: str, conversation: list, language: str,
                   vocab_targets=None, dropin: bool = False) -> tuple:
     """Evaluate task: deterministic first, LLM fallback. `dropin`: the task
-    is a drop-in character's, judged more strictly (DROPIN_RULE).
+    is a drop-in character's, judged more strictly (see DROPIN_RULE).
 
     Returns (done, hint) — hint explains what's missing on a miss, else None.
     """
     if dropin:
         if done_when.startswith(_STATES) and _only_questions(user_input):
             return (False, None)
-        stated = _statements(user_input)
+        said, stated = user_input, _statements(user_input)
         if stated != user_input:
             last = max(i for i, m in enumerate(conversation) if m['role'] == 'user')
             conversation = (conversation[:last] + [{**conversation[last], 'content': stated}]
@@ -453,4 +460,6 @@ def evaluate_task(user_input: str, done_when: str, conversation: list, language:
     result = judge_identifier_readback(user_input, done_when, conversation, language)
     if result is not None:
         return result
-    return judge_llm(conversation, done_when, language, dropin)
+    if dropin:
+        return judge_llm(conversation, done_when, language, dropin, said)
+    return judge_llm(conversation, done_when, language)

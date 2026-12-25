@@ -304,14 +304,13 @@ answers the message it was interrupted on, with one system line
 (`DROPIN_NOTE`) in its history where the exchange was. Its lines carry its label
 (`i18n.dropin_speaker`, 'Gary Holt (Man in line)'), the objective line shows
 `→ label`, and the coach's situation names whom the message was addressed to.
-The judge grades its task more strictly (`evaluate_task(dropin=True)`): its
-prompt gets `DROPIN_RULE` (a question asked back, or going along with what
-the person wants, does not count unless the goal is to agree), it reads the
-reply without its questions when there is anything else (an answer followed
-by a question was failed), a NO is not overturned by the context-free second
-opinion, and on a task to state
-something (`done_when` "Learner stated …") a message of questions only is a NO
-with no model call.
+The judge grades its task more strictly (`evaluate_task(dropin=True)`): on
+a task to state something (`done_when` "Learner stated …") a reply of
+questions only is a NO with no model call; the first pass reads the reply
+without its questions; and only a "stated" task gets the context-free second
+opinion, on the whole reply with `DROPIN_RULE` (a question after a real answer
+does not undo it). An objection task gets none, since that second opinion
+passed the concession "Sure, go ahead".
 - `game.py` — `main()`, the input loop, and `Renderer`, which turns each event
   into terminal output. A spinner runs while a stage works and stops on the
   next event; the actor's reply is printed sentence by sentence as
