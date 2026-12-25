@@ -309,8 +309,9 @@ a task to state something (`done_when` "Learner stated …") a reply of
 questions only is a NO with no model call; the first pass reads the reply
 without its questions; and only a "stated" task gets the context-free second
 opinion, on the whole reply with `DROPIN_RULE` (a question after a real answer
-does not undo it), and there it decides a YES as well as a NO (a bare "yes"
-to the drop-in's last question is not the fact asked for). An objection task gets none, since that second opinion
+does not undo it), and there it decides a YES as well as a NO, checking a YES
+on the reply's statements (a bare "yes" to the drop-in's last question is not
+the fact asked for). An objection task gets none, since that second opinion
 passed the concession "Sure, go ahead".
 - `game.py` — `main()`, the input loop, and `Renderer`, which turns each event
   into terminal output. A spinner runs while a stage works and stops on the
