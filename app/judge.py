@@ -188,10 +188,16 @@ def _one_line(text: str) -> str:
 # for my turn." passed "told the man that they were next" in play — the second
 # by the context-free second opinion. So evaluate_task(dropin=True):
 #   - a "Learner stated …" task is refused a reply made only of questions;
-#   - the reply is judged on its statements (_statements);
+#   - on a "Learner stated …" task the reply is judged on its statements
+#     (_statements);
 #   - only a "Learner stated …" task gets the second opinion, on the whole
 #     reply, with DROPIN_RULE — which rescued 「赤い帽子の子供は見かけません
-#     でしたが、…」 (0/3 without it). In the first pass the rule cost a real
+#     でしたが、…」 (0/3 without it) — and there it decides YES as well as NO:
+#     with the conversation, a bare 「はい、その通りです。」 to the drop-in's
+#     last question passed "stated whether they are taking the item" 3/3,
+#     and the second opinion refused it 3/3. So a YES on a reply holding a
+#     bare yes or no (_BARE_ANSWER) is checked, on the reply's statements;
+#     checking every YES failed 「…良いですね。購入するつもりです。…？」 in play. In the first pass the rule cost a real
 #     objection phrased as a request (「私が先に並んでいたので、順番を守って
 #     いただけますか？」 0/3) and caught nothing the rest did not.
 DROPIN_RULE = ('- This message is the learner\'s reply to someone who has just interrupted '
@@ -214,6 +220,21 @@ def _is_question(sentence: str) -> bool:
 def _only_questions(text: str) -> bool:
     sentences = split_sentences(text)
     return bool(sentences) and all(_is_question(s) for s in sentences)
+
+
+# A sentence that is only a yes or no, with at most an acknowledgement: it
+# answers whatever was asked last, which on a drop-in's task is often not the
+# question the goal is about.
+_BARE_ANSWER = re.compile(
+    r'^(?:(?:yes|yeah|yep|no|nope|sure|right)[\s,!.]*'
+    r'(?:that\'?s right|that is right|exactly|of course|please)?'
+    r'|(?:はい|いいえ|ええ|うん)[、,\s]*'
+    r'(?:その通りです|そうです|そうですね|わかりました|分かりました|お願いします)?)'
+    r'[\s.!。！]*$', re.IGNORECASE)
+
+
+def _has_bare_answer(text: str) -> bool:
+    return any(_BARE_ANSWER.match(s.strip()) for s in split_sentences(text))
 
 
 def _statements(text: str) -> str:
@@ -416,8 +437,10 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
         _judge_prompt(context_str, learner_msg, done_when, language), 'judge')
     if done and ' AND ' in done_when:
         done, reason = _every_clause(context_str, learner_msg, done_when, language)
-    if (done or len(context) <= 1 or _is_multi_clause(done_when)
-            or (dropin and not done_when.startswith(_STATES))):
+    stated = dropin and done_when.startswith(_STATES)
+    check_yes = stated and _has_bare_answer(learner_msg)
+    if ((done and not check_yes) or len(context) <= 1 or _is_multi_clause(done_when)
+            or (dropin and not stated)):
         # The reason is shown to the learner, so it takes the same script
         # guard the actor's sentences take. Measured clean over 8 Japanese
         # reasons, so this guards a recurrence rather than a live leak — but
@@ -428,10 +451,15 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
         # loses an explanation instead of reading Chinese.
         return (done, _shown_reason(reason, language))
 
+    # A rescue reads the whole reply; a check on a YES reads what it states
+    # ("…購入したいと思っています。保証期間は…？" whole failed it 5/5).
+    confirm_on = learner_msg if done else (said or learner_msg)
     confirm_done, _ = _judge_verdict(
-        _judge_prompt('', said or learner_msg, done_when, language, dropin), 'judge_confirm')
+        _judge_prompt('', confirm_on, done_when, language, dropin), 'judge_confirm')
     if confirm_done:
         return (True, None)
+    if done:                     # a bare yes or no, checked: the second opinion decides
+        return (False, None)
     # This path returned the reason unguarded, and it is the one a failed
     # attempt usually takes — seen in the web front end as
     # 「…learnerのメッセージは…」 under a Japanese task.
@@ -448,7 +476,11 @@ def evaluate_task(user_input: str, done_when: str, conversation: list, language:
     if dropin:
         if done_when.startswith(_STATES) and _only_questions(user_input):
             return (False, None)
-        said, stated = user_input, _statements(user_input)
+        # Only a task to state something: elsewhere the question may be the
+        # point ("How about we set a time to talk more later?" was stripped
+        # away from "suggest catching up another time" in play).
+        said = user_input
+        stated = _statements(user_input) if done_when.startswith(_STATES) else user_input
         if stated != user_input:
             last = max(i for i, m in enumerate(conversation) if m['role'] == 'user')
             conversation = (conversation[:last] + [{**conversation[last], 'content': stated}]

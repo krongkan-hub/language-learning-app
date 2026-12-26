@@ -1618,6 +1618,45 @@ def test_a_dropin_task_is_judged_strictly(monkeypatch):
     assert judge.DROPIN_RULE in second and 'How about you' in second
 
 
+def test_on_a_dropin_stated_task_the_second_opinion_decides_yes_too(monkeypatch):
+    """A first-pass YES on a "Learner stated" drop-in task whose reply holds a
+    bare yes or no is checked by the context-free second opinion, which can
+    refuse it (a bare yes to the drop-in's last question); any other YES,
+    and a main task's, is final."""
+    from app import judge
+    keys = []
+
+    def chat(messages, options, cache_key=None):
+        keys.append(cache_key)
+        return {'message': {'content': 'NO: not stated' if cache_key == 'judge_confirm' else 'YES'}}
+    monkeypatch.setattr(judge, '_llm_chat', chat)
+    conv = [{'role': 'assistant', 'content': 'Shall I ask the staff now?'},
+            {'role': 'user', 'content': "Yes, that's right."}]
+    taking = 'Learner stated whether or not they are taking the item.'
+    assert judge.evaluate_task(conv[-1]['content'], taking, conv, 'English', dropin=True) == (False, None)
+    assert keys == ['judge', 'judge_confirm']
+    keys.clear()
+    conv[-1]['content'] = "Yes, I'm buying it, sorry."      # no bare yes: the YES stands
+    assert judge.evaluate_task(conv[-1]['content'], taking, conv, 'English', dropin=True)[0] is True
+    assert keys == ['judge']
+    keys.clear()
+    conv[-1]['content'] = "Yes, that's right."
+    assert judge.evaluate_task(conv[-1]['content'], taking, conv, 'English')[0] is True
+    assert keys == ['judge']
+
+
+def test_a_dropin_reply_keeps_its_questions_unless_the_task_is_to_state(monkeypatch):
+    from app import judge
+    prompts = []
+    monkeypatch.setattr(judge, '_llm_chat', lambda messages, options, cache_key=None: (
+        prompts.append(messages[0]['content']), {'message': {'content': 'YES'}})[1])
+    conv = [{'role': 'assistant', 'content': 'Long time no see!'},
+            {'role': 'user', 'content': "Great to see you. How about we catch up later?"}]
+    judge.evaluate_task(conv[-1]['content'], 'Learner suggested catching up another time.',
+                        conv, 'English', dropin=True)
+    assert 'How about we catch up later?' in prompts[0]
+
+
 def test_the_turn_tells_the_judge_when_the_task_is_a_dropin(model, monkeypatch):
     sess, _ = _dropin_session()
     seen = []
