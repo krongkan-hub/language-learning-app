@@ -1248,7 +1248,15 @@ LEGACY_MODEL_INPUTS_SHA256 = {
 
 @pytest.mark.parametrize('idx,language', list(LEGACY_MODEL_INPUTS_SHA256))
 def test_what_the_model_is_handed_is_unchanged(monkeypatch, idx, language):
+    from app.coach import coach_system
     from app.session import ACTOR_HISTORY_MESSAGES
+    # The coach's own prompts moved on 2026-12-27 (issue #88: English grammar is
+    # read by app/coach/check.py). Put the old warm-up jobs back, so the pin
+    # still says that nothing else did.
+    monkeypatch.setattr(turns, 'coach_requests', lambda lang, situation: [
+        ([{'role': 'system', 'content': coach_system(lang, where)},
+          {'role': 'user', 'content': ''}], key)
+        for where, key in ((None, 'coach'), (situation, 'coach_situation'))])
     record = _model_inputs(monkeypatch, SCENARIOS[idx], language)
     # the script reaches what it is meant to: a full window, both cache
     # slots, a failed verdict and the turn after a skip

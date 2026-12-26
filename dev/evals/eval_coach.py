@@ -9,8 +9,7 @@ _here = os.path.abspath(__file__)
 while not os.path.exists(os.path.join(_here, 'pyproject.toml')):
     _here = os.path.dirname(_here)          # find the project root by
 sys.path.insert(0, _here)                   # marker, not by counting depth
-from app.llm import _llm_chat
-from app.coach import coach_feedback, is_clean_verdict, coach_system, describe_situation, COACH_OPTS
+from app.coach import call_coach, is_clean_verdict, describe_situation
 
 FIXTURE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'fixtures', 'coach_cases.json')
 
@@ -22,22 +21,10 @@ def evaluate_case(case):
     # language-only prompt, which is equally shipped: call_coach still runs
     # situation-free for any caller with no scenario to hand.
     situation = describe_situation(case.get('place'), case.get('role'), case.get('speaker'))
-    system = coach_system(language, situation)
-    messages = [
-        {"role": "system", "content": system},
-        {"role": "user", "content": case['input']},
-    ]
-
-    response = _llm_chat(messages=messages, options=COACH_OPTS)
-    raw = response['message']['content']
-    # Score the same filtered text the learner actually sees, not the raw
-    # model output — otherwise this eval can pass while the shipped output
-    # (post-dedupe/no-op-collapse, then the particle net) fails, or vice versa.
-    # This must stay the same call `call_coach` makes, or the eval stops
-    # measuring the product.
-    # promote_fit mirrors call_coach: on exactly when a situation was given, so
-    # the eval keeps scoring the same text the learner sees.
-    output = coach_feedback(raw, case['input'], language, promote_fit=bool(situation))
+    # The learner's own path, so every pass, net and filter is in the score.
+    # Until 2026-12-27 this rebuilt one call by hand, which stopped being the
+    # shipped path when the passes were split.
+    output = call_coach(case['input'], language, situation or None)
     # must_contain/must_not_contain are about the correction itself, not the
     # bonus "Level up" suggestion — split it off so an unrelated (legitimate)
     # alternative phrasing there can't flip a correctness check.
@@ -80,7 +67,7 @@ def main():
     with open(FIXTURE_PATH, 'r') as f:
         cases = json.load(f)
         
-    print(f"Running eval on {len(cases)} cases, 5 iterations each (temp={COACH_OPTS.get('temperature', 0.2)})...")
+    print(f"Running eval on {len(cases)} cases, 5 iterations each...")
     
     total_runs = len(cases) * 5
     passed_runs = 0

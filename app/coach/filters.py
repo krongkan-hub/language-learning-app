@@ -236,6 +236,18 @@ def _quote_is_the_learners(quoted: str, user_input: str) -> bool:
             or any(run in user_input for run in ja))
 
 
+_JA_FINAL_PARTICLES = re.compile('[よねかな]+$')
+
+
+def _only_final_particle_differs(said_norm: str, better_norm: str) -> bool:
+    """COACH_SYS forbids it and the model still does it: 勉強しました was
+    "corrected" to 勉強しましたか and drilled, while the real error in the
+    sentence (図書館に勉強) went unsaid because a net stands down for a model
+    bullet. Dropped here, before the nets run."""
+    return bool(_JA_SCRIPT.search(said_norm)) and (
+        _JA_FINAL_PARTICLES.sub('', said_norm) == _JA_FINAL_PARTICLES.sub('', better_norm))
+
+
 def filter_coach_output(raw: str, promote_fit: bool = False,
                         user_input: str = '') -> str:
     """Split, normalise, parse, drop no-ops, dedupe, stitch. No I/O."""
@@ -270,6 +282,8 @@ def filter_coach_output(raw: str, promote_fit: bool = False,
             if said_norm == better_norm:
                 continue
             if any((c == said_norm for c in corrections)):
+                continue
+            if _only_final_particle_differs(said_norm, better_norm):
                 continue
             # A correction that introduces a content word the learner never
             # wrote is a rewrite, not a correction — and because promote_fit

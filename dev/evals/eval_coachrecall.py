@@ -33,8 +33,7 @@ _here = os.path.abspath(__file__)
 while not os.path.exists(os.path.join(_here, 'pyproject.toml')):
     _here = os.path.dirname(_here)          # find the project root by
 sys.path.insert(0, _here)                   # marker, not by counting depth
-from app.llm import _llm_chat
-from app.coach import coach_feedback, coach_system, COACH_OPTS, is_clean_verdict
+from app.coach import call_coach, is_clean_verdict
 
 CASES = [
     ("agreement",  "She don't like the coffee here.",            ["doesn't", "does not"]),
@@ -78,10 +77,7 @@ for cls, text, wants in CASES:
     hit = clean = 0
     misses = []
     for _ in range(ITERS):
-        raw = _llm_chat(messages=[{"role": "system", "content": coach_system("English", "")},
-                                  {"role": "user", "content": text}],
-                        options=COACH_OPTS)['message']['content']
-        out = coach_feedback(raw, text, "English", promote_fit=False)
+        out = call_coach(text, "English")
         fb = re.split(r'⬆️\s*Level up:', out)[0]
         if any(w.lower() in fb.lower() for w in wants):
             hit += 1
@@ -104,10 +100,7 @@ for text in CLEAN:
     kept = 0
     flagged = []
     for _ in range(ITERS):
-        raw = _llm_chat(messages=[{"role": "system", "content": coach_system("English", "")},
-                                  {"role": "user", "content": text}],
-                        options=COACH_OPTS)['message']['content']
-        out = coach_feedback(raw, text, "English", promote_fit=False)
+        out = call_coach(text, "English")
         fb = re.split(r'⬆️\s*Level up:', out)[0]
         if is_clean_verdict(fb, "English"):
             kept += 1

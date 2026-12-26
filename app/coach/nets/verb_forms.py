@@ -11,7 +11,7 @@ import re
 
 from ..tables.japanese import _GODAN_VERBS, _I_ADJECTIVES, _ICHIDAN_VERBS
 from ..verdict import is_clean_verdict
-from .ja_verbs import (STEM_TO_DICT, VERB_CLASS, ba_form, dict_form_pattern,
+from .ja_verbs import (_I_ROW, STEM_TO_DICT, VERB_CLASS, ba_form, dict_form_pattern,
                        masu_stem, nai_form, standalone, ta_form, te_form)
 
 _DICT = dict_form_pattern()
@@ -34,6 +34,38 @@ _GLUED = (
     (re.compile(_DICT + '(?:後|あと)(?=で|に)'), lambda v: ta_form(v) + '後',
      '「後で」の前の動詞は「た」の形にします'),
 )
+
+# いくら払うますか, 飲むなければ (issue #88): a dictionary form with ます or ない
+# straight after it. The model rewrote the first to 払うべきですか, a new meaning.
+_MASU_TAILS = 'ませんでした|ません|ました|ましょう|ます'
+_NAI_TAILS = 'なければ|なかった|ないです|ないで|ない'
+_DICT_TAIL = re.compile(_DICT + '(?:(?P<masu>' + _MASU_TAILS + ')|(?P<nai>' + _NAI_TAILS + '))'
+                        '(?P<q>か)?')
+# The same shape on a verb the tables do not list. Any kanji + one of these
+# endings is a dictionary form; る is not here because its class is unknown,
+# and く + ない is the correct 高くない.
+_ANY_GODAN_MASU = re.compile(
+    '(?P<kanji>[\u4e00-\u9fff])(?P<u>[うくぐすつぬぶむ])(?P<masu>' + _MASU_TAILS + ')(?P<q>か)?')
+
+
+def _dict_tail_error(text: str):
+    for match in _DICT_TAIL.finditer(text):
+        verb, q = match.group('verb'), match.group('q') or ''
+        if not standalone(text, match.start(), verb):
+            continue
+        if match.group('masu'):
+            return (match.group(0), masu_stem(verb) + match.group('masu') + q,
+                    f'「{verb}」に「ます」をつけるときは「{masu_stem(verb)}」の形にします')
+        nai = nai_form(verb)
+        return (match.group(0), nai[:-2] + match.group('nai') + q,
+                f'「{verb}」の否定の形は「{nai}」です')
+    match = _ANY_GODAN_MASU.search(text)
+    if match:
+        kanji, stem = match.group('kanji'), _I_ROW[match.group('u')]
+        return (match.group(0), kanji + stem + match.group('masu') + (match.group('q') or ''),
+                f'「ます」の前は「{kanji}{stem}」の形にします')
+    return None
+
 
 _KANJI_STEMS = sorted((s for s in STEM_TO_DICT if re.search('[\u4e00-\u9fff]', s)),
                       key=len, reverse=True)
@@ -174,6 +206,10 @@ def verb_form_error(text: str):
             if not standalone(text, match.start(), verb):
                 continue
             return match.group(0), fix(verb), reason
+
+    error = _dict_tail_error(text)
+    if error:
+        return error
 
     match = _STEM_HOSHII.search(text)
     if match:

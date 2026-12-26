@@ -15,7 +15,7 @@ _TE_ONBIN_ERROR = re.compile('(' + '|'.join(_TE_ONBIN) + ')て')
 _I_ADJ_PAST_ERROR = re.compile('(?P<stem>[^\\s、。「」『』！？!?]{0,10}?)(?<!み)(?P<adj>たい|ない)でした')
 
 
-_I_ADJ_LIST_ERROR = re.compile('(?P<adj>' + '|'.join(_I_ADJECTIVES) + ')でした')
+_I_ADJ_LIST_ERROR = re.compile('(?P<adj>' + '|'.join(_I_ADJECTIVES) + ')(?P<end>でした|だった)')
 
 
 _I_ADJ_JANAI_ERROR = re.compile(
@@ -65,7 +65,21 @@ def _i_adj_no_error(text: str):
 _DESU_VERB_ERROR = re.compile(
     '(?:(?P<noun>[\u4e00-\u9fff]{2})する'
     '|(?P<verb>' + '|'.join(sorted(_DESU_VERBS, key=len, reverse=True)) + '))です')
+# 申し込むですか: any kanji + む or ぶ is a dictionary form, listed or not.
+_ANY_VERB_DESU = re.compile(
+    '(?P<head>(?:[\u4e00-\u9fff][ぁ-ん]?)?[\u4e00-\u9fff])(?P<u>[むぶ])です(?P<q>か)?')
 _KANA_ONLY = re.compile('^[\u3041-\u3096]+$')
+
+
+# 頭が痛いだから (issue #88 follow-up, eval_coachturns.py): an い-adjective takes
+# no だ before a conjunction. 痛いだけ is fine and is not matched.
+_I_ADJ_DA_ERROR = re.compile(
+    '(?P<adj>' + '|'.join(_I_ADJECTIVES) + ')だ(?P<conj>から|けど(?!け)|けれど|し(?=[、。]))')
+
+# 料金が高いになります: before なる an い-adjective takes く, not に.
+_I_ADJ_NI_NARU = re.compile(
+    '(?P<adj>' + '|'.join(_I_ADJECTIVES) + ')に(?P<naru>な(?:る|り|っ|ら|れ))'
+    '(?P<rest>[ぁ-ん]*)')
 
 
 def _desu_error(text: str):
@@ -79,6 +93,10 @@ def _desu_error(text: str):
         if _KANA_ONLY.match(verb) and before and before not in 'がはもをにでとへ、。 　':
             continue
         return verb + 'です', _DESU_VERBS[verb] + 'ます'
+    match = _ANY_VERB_DESU.search(text)
+    if match:
+        head, u, q = match.groups()
+        return match.group(0), head + {'む': 'み', 'ぶ': 'び'}[u] + 'ます' + (q or '')
     return None
 
 
@@ -106,10 +124,10 @@ def apply_conjugation_net(feedback: str, user_input: str, language: str) -> str:
 
     match = _I_ADJ_LIST_ERROR.search(user_input)
     if match:
-        adj = match.group('adj')
-        past = adj[:-1] + 'かったです'
-        return (f'💡 Feedback:\n- ❌ "{adj}でした" → ✅ "{past}" '
-                f'(い形容詞の過去形は「かったです」になります)')
+        adj, end = match.group('adj'), match.group('end')
+        tail = 'かったです' if end == 'でした' else 'かった'
+        return (f'💡 Feedback:\n- ❌ "{adj}{end}" → ✅ "{adj[:-1]}{tail}" '
+                f'(い形容詞の過去形は「{tail}」になります)')
 
     match = _I_ADJ_JANAI_ERROR.search(user_input)
     if match:
@@ -123,6 +141,18 @@ def apply_conjugation_net(feedback: str, user_input: str, language: str) -> str:
         adj, verb = match.group('adj'), match.group('verb')
         return (f'💡 Feedback:\n- ❌ "{adj}{verb}" → ✅ "{adj[:-1]}く{verb}" '
                 f'(い形容詞が動詞を修飾するときは「く」の形になります)')
+
+    match = _I_ADJ_DA_ERROR.search(user_input)
+    if match:
+        adj, conj = match.group('adj'), match.group('conj')
+        return (f'💡 Feedback:\n- ❌ "{adj}だ{conj}" → ✅ "{adj}{conj}" '
+                f'(い形容詞の後に「だ」は付きません)')
+
+    match = _I_ADJ_NI_NARU.search(user_input)
+    if match:
+        adj, tail = match.group('adj'), match.group('naru') + match.group('rest')
+        return (f'💡 Feedback:\n- ❌ "{adj}に{tail}" → ✅ "{adj[:-1]}く{tail}" '
+                f'(い形容詞は「なる」の前で「く」の形になります)')
 
     match = _i_adj_no_error(user_input)
     if match:
