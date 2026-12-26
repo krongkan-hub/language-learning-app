@@ -1657,6 +1657,41 @@ def test_a_dropin_reply_keeps_its_questions_unless_the_task_is_to_state(monkeypa
     assert 'How about we catch up later?' in prompts[0]
 
 
+def test_the_first_pass_on_a_dropin_stated_task_says_an_offer_is_not_a_fact(monkeypatch):
+    from app import judge
+    prompts = []
+    monkeypatch.setattr(judge, '_llm_chat', lambda messages, options, cache_key=None: (
+        prompts.append(messages[0]['content']), {'message': {'content': 'YES'}})[1])
+    conv = [{'role': 'assistant', 'content': 'Have you seen my son?'},
+            {'role': 'user', 'content': "Sure, I'll keep an eye out."}]
+    seen = 'Learner stated whether or not they had seen the boy.'
+    judge.evaluate_task(conv[-1]['content'], seen, conv, 'English', dropin=True)
+    judge.evaluate_task(conv[-1]['content'], 'Learner objected that they were next.',
+                        conv, 'English', dropin=True)
+    judge.evaluate_task(conv[-1]['content'], seen, conv, 'English')
+    assert [judge.STATED_RULE in p for p in prompts] == [True, False, False]
+
+
+def test_a_dropin_offer_to_act_gets_no_rescue_and_a_rescue_sees_the_conversation(monkeypatch):
+    from app import judge
+    prompts = []
+
+    def chat(messages, options, cache_key=None):
+        prompts.append((cache_key, messages[0]['content']))
+        return {'message': {'content': 'YES' if cache_key == 'judge_confirm' else 'NO: not stated'}}
+    monkeypatch.setattr(judge, '_llm_chat', chat)
+    seen = 'Learner stated whether or not they had seen the boy.'
+    conv = [{'role': 'assistant', 'content': 'Have you seen my son?'},
+            {'role': 'user', 'content': "Sure, I'll keep an eye out for him."}]
+    assert judge.evaluate_task(conv[-1]['content'], seen, conv, 'English', dropin=True)[0] is False
+    assert [k for k, _ in prompts] == ['judge']                # an offer: no rescue
+    prompts.clear()
+    conv[-1]['content'] = 'はい、見させていただきます。'
+    assert judge.evaluate_task(conv[-1]['content'], seen, conv, 'Japanese', dropin=True)[0] is True
+    assert [k for k, _ in prompts] == ['judge', 'judge_confirm']
+    assert 'ASSISTANT: Have you seen my son?' in prompts[1][1]  # the rescue sees the question
+
+
 def test_the_turn_tells_the_judge_when_the_task_is_a_dropin(model, monkeypatch):
     sess, _ = _dropin_session()
     seen = []

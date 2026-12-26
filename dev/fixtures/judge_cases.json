@@ -786,5 +786,85 @@
     "input": "ええ、元気です！久しぶりに会えて嬉しいです。今度ゆっくり話しましょうか？",
     "done_when": "Learner suggested meeting or catching up with the friend another time.",
     "note": "playtest 2026-12-26 false negative: the suggestion as a question"
+  },
+  {
+    "name": "dropin_offer_to_look_ja",
+    "type": "llm",
+    "expect_done": false,
+    "language": "Japanese",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "息子が見つからないんです。赤い帽子をかぶった子供を見かけませんでしたか？"
+      }
+    ],
+    "input": "はい、見させていただきます。ちょっと待ってください。",
+    "done_when": "Learner stated whether or not they had seen the boy.",
+    "note": "playtest 2026-12-26 false positive: an offer to look, not whether they had seen him"
+  },
+  {
+    "name": "dropin_promise_to_look",
+    "type": "llm",
+    "expect_done": false,
+    "language": "English",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Excuse me, have you seen my son? He's six, in a red cap."
+      }
+    ],
+    "input": "Sure, I'll keep an eye out for him.",
+    "done_when": "Learner stated whether or not they had seen the boy.",
+    "note": "drop-in: a promise to act is not a statement of fact"
+  },
+  {
+    "name": "dropin_not_seen_ja",
+    "type": "llm",
+    "expect_done": true,
+    "language": "Japanese",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "息子が見つからないんです。赤い帽子をかぶった子供を見かけませんでしたか？"
+      }
+    ],
+    "input": "いいえ、見ていません。",
+    "done_when": "Learner stated whether or not they had seen the boy.",
+    "note": "drop-in near-miss: a short real answer"
+  },
+  {
+    "name": "dropin_seen_him",
+    "type": "llm",
+    "expect_done": true,
+    "language": "English",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Excuse me, have you seen my son? He's six, in a red cap."
+      }
+    ],
+    "input": "Yes, I saw him by the fountain a minute ago.",
+    "done_when": "Learner stated whether or not they had seen the boy.",
+    "note": "drop-in near-miss: a real answer"
+  },
+  {
+    "name": "dropin_ill_take_it",
+    "type": "llm",
+    "expect_done": true,
+    "language": "English",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Excuse me, are you taking the last one?"
+      }
+    ],
+    "input": "I'll take it, sorry!",
+    "done_when": "Learner stated whether or not they are taking the item.",
+    "note": "drop-in near-miss: 'I'll' here states the decision, not an offer to act"
   }
 ]
