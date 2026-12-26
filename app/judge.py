@@ -239,6 +239,22 @@ _BARE_ANSWER = re.compile(
     r'[\s.!。！]*$', re.IGNORECASE)
 
 
+# An English sentence that only offers or promises to act ("Sure, I'll keep an
+# eye out for him."): saying what one will do is not stating a fact. The
+# rescue pass, which cannot weigh that, passed it 3/3 under every wording that
+# kept a real answer passing; Japanese offers it refuses once it sees the
+# conversation.
+_OFFER = re.compile(
+    r"^(?:(?:sure|ok|okay|of course|yes|yeah|alright|no problem)[\s,!.]+)?"
+    r"(?:i'll|i will|i'm going to|let me|i can|i'd be happy to)\b", re.IGNORECASE)
+
+
+def _only_offers(text: str) -> bool:
+    sentences = [s.strip() for s in split_sentences(text)]
+    return (any(_OFFER.match(s) for s in sentences)
+            and all(_OFFER.match(s) or _BARE_ANSWER.match(s) for s in sentences))
+
+
 def _has_bare_answer(text: str) -> bool:
     return any(_BARE_ANSWER.match(s.strip()) for s in split_sentences(text))
 
@@ -461,8 +477,18 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
     # A rescue reads the whole reply; a check on a YES reads what it states
     # ("…購入したいと思っています。保証期間は…？" whole failed it 5/5).
     confirm_on = learner_msg if done else (said or learner_msg)
+    confirm_context = ''
+    if stated and not done:
+        if _only_offers(confirm_on):
+            return (False, _shown_reason(reason, language))
+        # With the conversation: alone, 「はい、見させていただきます。」 ("yes,
+        # I'll look") read as the answer to "have you seen him?" 3/3.
+        confirm_context = '\n'.join(
+            f"{m['role'].upper()}: {_one_line(said if m is context[-1] else m['content'])}"
+            for m in context)
     confirm_done, _ = _judge_verdict(
-        _judge_prompt('', confirm_on, done_when, language, DROPIN_RULE if dropin else ''),
+        _judge_prompt(confirm_context, confirm_on, done_when, language,
+                      DROPIN_RULE if dropin else ''),
         'judge_confirm')
     if confirm_done:
         return (True, None)
