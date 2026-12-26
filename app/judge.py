@@ -205,6 +205,12 @@ DROPIN_RULE = ('- This message is the learner\'s reply to someone who has just i
                'along with what they want, does NOT meet the goal unless the goal is to '
                'agree. Once the learner has stated what the goal asks for, a question or '
                'request after it does not undo it.\n')
+# The first pass on a drop-in "Learner stated …" task. 「はい、見させていただき
+# ます。」 ("yes, I'll look") passed "stated whether they had seen the boy" in
+# play: an offer to act read as the answer.
+STATED_RULE = ('- This goal asks the learner to STATE a fact. An offer, promise or plan to '
+               'do something (to look, check, help, keep an eye out) does not state it; '
+               'the learner must say what the fact is.\n')
 # A drop-in task to state something cannot be met by a message made only of
 # questions. Saying so in the done_when ("asking the question back does not
 # count") did not stop the judge passing one, and made it read the phrase as a
@@ -247,7 +253,7 @@ def _statements(text: str) -> str:
 
 
 def _judge_prompt(context_str: str, learner_msg: str, done_when: str, language: str,
-                  dropin: bool = False) -> str:
+                  rule: str = '') -> str:
     """The judge prompt. With context_str empty, the learner's sentence stands alone."""
     context_block = f'''Conversation so far (background context only):
 {context_str}
@@ -259,7 +265,7 @@ The LEARNER's most recent message was:
 "{_one_line(learner_msg)}"
 
 Decide whether the LEARNER's OWN words satisfy this goal. Rules:
-{DROPIN_RULE if dropin else ''}- Judge ONLY what the learner said. The goal describes the learner's contribution, never the NPC's.
+{rule}- Judge ONLY what the learner said. The goal describes the learner's contribution, never the NPC's.
 - Judge by MEANING, not keywords. A message that merely mentions a related topic, or happens to share a word with the goal, does NOT count — the learner must actually DO what the goal describes. (E.g. idly comparing two products does not satisfy 'point out a discrepancy on the label and ask for clarification'.)
 - The learner need not use the goal's exact words; a clear paraphrase or equivalent expression counts (e.g. 'somewhere quiet' satisfies 'asked for a quiet room', and asking 'how much should I take each time' satisfies a goal about dosage even without the word 'dose').
 - Do NOT require unstated specifics. If the goal does not mention an amount, a price, a date, a quantity or any similar detail, the learner need not supply one; a clause is met once the learner has expressed what that clause actually says. This does not relax multi-clause AND goals — every clause an AND goal states must still be met.
@@ -433,11 +439,12 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
     context_str = '\n'.join((f"{m['role'].upper()}: {_one_line(m['content'])}" for m in context))
     learner_msg = next((m['content'] for m in reversed(context) if m['role'] == 'user'), '')
 
+    stated = dropin and done_when.startswith(_STATES)
     done, reason = _judge_verdict(
-        _judge_prompt(context_str, learner_msg, done_when, language), 'judge')
+        _judge_prompt(context_str, learner_msg, done_when, language,
+                      STATED_RULE if stated else ''), 'judge')
     if done and ' AND ' in done_when:
         done, reason = _every_clause(context_str, learner_msg, done_when, language)
-    stated = dropin and done_when.startswith(_STATES)
     check_yes = stated and _has_bare_answer(learner_msg)
     if ((done and not check_yes) or len(context) <= 1 or _is_multi_clause(done_when)
             or (dropin and not stated)):
@@ -455,7 +462,8 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
     # ("…購入したいと思っています。保証期間は…？" whole failed it 5/5).
     confirm_on = learner_msg if done else (said or learner_msg)
     confirm_done, _ = _judge_verdict(
-        _judge_prompt('', confirm_on, done_when, language, dropin), 'judge_confirm')
+        _judge_prompt('', confirm_on, done_when, language, DROPIN_RULE if dropin else ''),
+        'judge_confirm')
     if confirm_done:
         return (True, None)
     if done:                     # a bare yes or no, checked: the second opinion decides

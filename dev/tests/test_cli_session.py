@@ -1657,6 +1657,21 @@ def test_a_dropin_reply_keeps_its_questions_unless_the_task_is_to_state(monkeypa
     assert 'How about we catch up later?' in prompts[0]
 
 
+def test_the_first_pass_on_a_dropin_stated_task_says_an_offer_is_not_a_fact(monkeypatch):
+    from app import judge
+    prompts = []
+    monkeypatch.setattr(judge, '_llm_chat', lambda messages, options, cache_key=None: (
+        prompts.append(messages[0]['content']), {'message': {'content': 'YES'}})[1])
+    conv = [{'role': 'assistant', 'content': 'Have you seen my son?'},
+            {'role': 'user', 'content': "Sure, I'll keep an eye out."}]
+    seen = 'Learner stated whether or not they had seen the boy.'
+    judge.evaluate_task(conv[-1]['content'], seen, conv, 'English', dropin=True)
+    judge.evaluate_task(conv[-1]['content'], 'Learner objected that they were next.',
+                        conv, 'English', dropin=True)
+    judge.evaluate_task(conv[-1]['content'], seen, conv, 'English')
+    assert [judge.STATED_RULE in p for p in prompts] == [True, False, False]
+
+
 def test_the_turn_tells_the_judge_when_the_task_is_a_dropin(model, monkeypatch):
     sess, _ = _dropin_session()
     seen = []
