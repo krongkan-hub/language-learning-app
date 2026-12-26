@@ -188,7 +188,8 @@ def _one_line(text: str) -> str:
 # for my turn." passed "told the man that they were next" in play — the second
 # by the context-free second opinion. So evaluate_task(dropin=True):
 #   - a "Learner stated …" task is refused a reply made only of questions;
-#   - the reply is judged on its statements (_statements);
+#   - on a "Learner stated …" task the reply is judged on its statements
+#     (_statements);
 #   - only a "Learner stated …" task gets the second opinion, on the whole
 #     reply, with DROPIN_RULE — which rescued 「赤い帽子の子供は見かけません
 #     でしたが、…」 (0/3 without it) — and there it decides YES as well as NO:
@@ -475,7 +476,11 @@ def evaluate_task(user_input: str, done_when: str, conversation: list, language:
     if dropin:
         if done_when.startswith(_STATES) and _only_questions(user_input):
             return (False, None)
-        said, stated = user_input, _statements(user_input)
+        # Only a task to state something: elsewhere the question may be the
+        # point ("How about we set a time to talk more later?" was stripped
+        # away from "suggest catching up another time" in play).
+        said = user_input
+        stated = _statements(user_input) if done_when.startswith(_STATES) else user_input
         if stated != user_input:
             last = max(i for i, m in enumerate(conversation) if m['role'] == 'user')
             conversation = (conversation[:last] + [{**conversation[last], 'content': stated}]

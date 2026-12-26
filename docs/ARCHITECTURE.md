@@ -306,7 +306,7 @@ answers the message it was interrupted on, with one system line
 `→ label`, and the coach's situation names whom the message was addressed to.
 The judge grades its task more strictly (`evaluate_task(dropin=True)`): on
 a task to state something (`done_when` "Learner stated …") a reply of
-questions only is a NO with no model call; the first pass reads the reply
+questions only is a NO with no model call, and the first pass reads the reply
 without its questions; and only a "stated" task gets the context-free second
 opinion, on the whole reply with `DROPIN_RULE` (a question after a real answer
 does not undo it); and when the reply holds a bare yes or no, it also checks
@@ -485,7 +485,7 @@ a list for the event sink and the model patched on `app.cli.turns`; and `main()`
 end to end, with stdin as the learner and stdout as what they saw.
 
 Behavioural regression cases for the LLM roles live in `dev/fixtures/`
-(`coach_cases.json` 72 cases, `judge_cases.json` 53, `actor_cases.json` 20;
+(`coach_cases.json` 72 cases, `judge_cases.json` 55, `actor_cases.json` 20;
 `eval_moods.py` generates its own 96 samples, `eval_coachreason.py` its own 8). These run against the live model
 via `check_evals.sh`, not in `check_all.sh`. `dev/evals/eval_rawactor.py` sits
 beside them and is deliberately **ungated**: it scores the actor's first

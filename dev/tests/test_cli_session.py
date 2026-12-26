@@ -1645,6 +1645,18 @@ def test_on_a_dropin_stated_task_the_second_opinion_decides_yes_too(monkeypatch)
     assert keys == ['judge']
 
 
+def test_a_dropin_reply_keeps_its_questions_unless_the_task_is_to_state(monkeypatch):
+    from app import judge
+    prompts = []
+    monkeypatch.setattr(judge, '_llm_chat', lambda messages, options, cache_key=None: (
+        prompts.append(messages[0]['content']), {'message': {'content': 'YES'}})[1])
+    conv = [{'role': 'assistant', 'content': 'Long time no see!'},
+            {'role': 'user', 'content': "Great to see you. How about we catch up later?"}]
+    judge.evaluate_task(conv[-1]['content'], 'Learner suggested catching up another time.',
+                        conv, 'English', dropin=True)
+    assert 'How about we catch up later?' in prompts[0]
+
+
 def test_the_turn_tells_the_judge_when_the_task_is_a_dropin(model, monkeypatch):
     sess, _ = _dropin_session()
     seen = []

@@ -754,5 +754,37 @@
     "input": "No. Go ahead, it's yours.",
     "done_when": "Learner stated whether or not they are taking the item.",
     "note": "drop-in near-miss: a bare no that does answer the drop-in's question (the YES check must not fail it)"
+  },
+  {
+    "name": "dropin_suggestion_as_question",
+    "type": "llm",
+    "expect_done": true,
+    "language": "English",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "Long time no see, how are you? I've been missing our chats!"
+      }
+    ],
+    "input": "I've been good, Aya! It's great to catch up. How about we set a time to talk more later? I'm here to find something special for an event.",
+    "done_when": "Learner suggested meeting or catching up with the friend another time.",
+    "note": "playtest 2026-12-26 false negative: the suggestion, phrased as a question, was stripped"
+  },
+  {
+    "name": "dropin_suggestion_as_question_ja",
+    "type": "llm",
+    "expect_done": true,
+    "language": "Japanese",
+    "dropin": true,
+    "context": [
+      {
+        "role": "assistant",
+        "content": "久しぶり！どうした？"
+      }
+    ],
+    "input": "ええ、元気です！久しぶりに会えて嬉しいです。今度ゆっくり話しましょうか？",
+    "done_when": "Learner suggested meeting or catching up with the friend another time.",
+    "note": "playtest 2026-12-26 false negative: the suggestion as a question"
   }
 ]
