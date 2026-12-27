@@ -47,7 +47,7 @@ declare -a SUITES
 if [ "$#" -gt 0 ]; then
     SUITES=("$@")
 else
-    SUITES=(coach judge actor moods rawactor coachreason coachrecall explain jarecall jalength jalearner dropin)
+    SUITES=(coach judge judgeturns actor moods rawactor coachreason coachrecall explain jarecall jalength jalearner dropin)
 fi
 
 failed=0
@@ -182,7 +182,7 @@ for suite in "${SUITES[@]}"; do
     echo "✅ $suite score ${score}% (baseline ${min_score}%)"
 
     # The judge's error *shape* matters as much as its score, so gate on it too.
-    if [ "$suite" = "judge" ]; then
+    if [ "$suite" = "judge" ] || [ "$suite" = "judgeturns" ]; then
         suite_ok=1
         for kind in "false negatives:max_false_negatives" "false positives:max_false_positives"; do
             label="${kind%%:*}"
@@ -191,15 +191,15 @@ for suite in "${SUITES[@]}"; do
                      | tail -1 | grep -oE '[0-9]+$' || true)
             allowed=$(baseline_field "$suite" "$field") || allowed=""
             if [ -z "$actual" ] || [ -z "$allowed" ]; then
-                echo "❌ judge: could not read '$label' from output or baselines" >&2
+                echo "❌ $suite: could not read '$label' from output or baselines" >&2
                 suite_ok=0
                 continue
             fi
             if [ "$actual" -gt "$allowed" ]; then
-                echo "❌ judge REGRESSED: $label $actual > baseline $allowed" >&2
+                echo "❌ $suite REGRESSED: $label $actual > baseline $allowed" >&2
                 suite_ok=0
             else
-                echo "✅ judge $label $actual (baseline $allowed)"
+                echo "✅ $suite $label $actual (baseline $allowed)"
             fi
         done
         [ "$suite_ok" -eq 1 ] || failed=1
