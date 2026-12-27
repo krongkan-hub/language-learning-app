@@ -173,7 +173,11 @@
           "hint": "届いた場合、どんな身分証が必要か聞きましょう。"
         }
       },
-      "thread": "claim"
+      "thread": "claim",
+      "premise": {
+        "English": "I can't hand anything over without checking who you are first.",
+        "Japanese": "まずご本人の確認ができないと、何もお渡しできません。"
+      }
     },
     {
       "goal": "Ask if photo of lost item can be attached to report",

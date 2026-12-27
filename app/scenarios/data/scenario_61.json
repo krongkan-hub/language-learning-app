@@ -173,7 +173,11 @@
           "hint": "調理台を整理するのを手伝ってほしいと講師に頼みましょう。"
         }
       },
-      "thread": "inclass"
+      "thread": "inclass",
+      "premise": {
+        "English": "The class is almost full today, so you'll be sharing your station.",
+        "Japanese": "今日のクラスはほぼ満員なので、調理台はほかの方と一緒に使っていただきます。"
+      }
     },
     {
       "goal": "Ask if leftover food can be packed in takeaway containers to take home",
@@ -967,7 +971,11 @@
           "hint": "もう少しゆっくり進めてもらえないか講師に聞きましょう。"
         }
       },
-      "thread": "inclass"
+      "thread": "inclass",
+      "premise": {
+        "English": "We're moving quickly today: sauce, pasta and dessert, all in the next twenty minutes.",
+        "Japanese": "今日は速く進めます。ソース、パスタ、デザートを、これから20分で全部作ります。"
+      }
     },
     {
       "goal": "Negotiate student discount rate for enrolling in two consecutive modules",

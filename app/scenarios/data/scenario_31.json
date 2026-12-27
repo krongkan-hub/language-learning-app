@@ -174,7 +174,11 @@
           "hint": "担当者に求められたら、パスポートを提示しましょう。"
         }
       },
-      "thread": "contract"
+      "thread": "contract",
+      "premise": {
+        "English": "The credit check needs one more ID, your passport is not enough.",
+        "Japanese": "信用審査には、もう一つ身分証明書が必要です。パスポートだけでは足りません。"
+      }
     },
     {
       "goal": "Ask if mobile hotspot tethering is permitted on unlimited plan",

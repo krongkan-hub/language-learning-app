@@ -742,7 +742,11 @@
           "hint": "持ち帰りの袋にアーモンドクロワッサンを一つ追加すると伝えましょう。"
         }
       },
-      "thread": "ordering"
+      "thread": "ordering",
+      "premise": {
+        "English": "Our almond croissants just came out of the oven. You should try one while it's warm.",
+        "Japanese": "アーモンドクロワッサンが今焼き上がりました。温かいうちにぜひどうぞ。"
+      }
     },
     {
       "goal": "Clarify itemized pastry order total after baker miscounts items",
@@ -758,7 +762,11 @@
           "hint": "注文した品物を一つずつ丁寧に挙げて、最終的な値段を確かめましょう。"
         }
       },
-      "thread": "checkout"
+      "thread": "checkout",
+      "premise": {
+        "English": "So that's five croissants and two tarts: 26 dollars.",
+        "Japanese": "クロワッサンが5つとタルトが2つで、2,600円です。"
+      }
     },
     {
       "goal": "Address baker warning that cream puff filling contains fresh dairy",
@@ -774,7 +782,11 @@
           "hint": "持ち帰る間、冷蔵で保存する必要があるか確認しましょう。"
         }
       },
-      "thread": "dietary"
+      "thread": "dietary",
+      "premise": {
+        "English": "Just so you know, the cream puffs have fresh dairy in the filling.",
+        "Japanese": "お伝えしておきますが、シュークリームのクリームには生の乳製品が入っています。"
+      }
     },
     {
       "goal": "Politely decline baker suggestion to upgrade to a dozen muffin box",
@@ -790,7 +802,11 @@
           "hint": "今はマフィン四個で十分だと伝えましょう。"
         }
       },
-      "thread": "ordering"
+      "thread": "ordering",
+      "premise": {
+        "English": "For 4 dollars more, you can have the box of twelve muffins instead.",
+        "Japanese": "あと400円で、マフィン12個入りの箱にできますよ。"
+      }
     },
     {
       "goal": "Respond to baker inquiry regarding custom inscription text for cake",
@@ -806,7 +822,11 @@
           "hint": "誕生日のお祝いのメッセージを正確に伝えましょう。"
         }
       },
-      "thread": "custom"
+      "thread": "custom",
+      "premise": {
+        "English": "What should I write on the cake?",
+        "Japanese": "ケーキには何と書きましょうか。"
+      }
     },
     {
       "goal": "Address situation where requested berry tart is out of stock",
@@ -822,7 +842,11 @@
           "hint": "代わりにレモンメレンゲパイを一切れ選びましょう。"
         }
       },
-      "thread": "ordering"
+      "thread": "ordering",
+      "premise": {
+        "English": "I'm sorry, the berry tarts are all sold out today.",
+        "Japanese": "申し訳ありません、ベリータルトは今日はもう売り切れです。"
+      }
     },
     {
       "goal": "Clarify bread slice thickness preference when baker offers options",
@@ -838,7 +862,11 @@
           "hint": "サンドイッチ用の中くらいの厚さでお願いしましょう。"
         }
       },
-      "thread": "ordering"
+      "thread": "ordering",
+      "premise": {
+        "English": "I can slice the bread for you: thin, medium or thick.",
+        "Japanese": "パンをお切りします。薄切り、普通、厚切りがあります。"
+      }
     },
     {
       "goal": "Respond when baker points out freshly baked baguettes coming off rack",
@@ -854,7 +882,11 @@
           "hint": "温かいバゲットを二本、すぐに買うと伝えましょう。"
         }
       },
-      "thread": "ordering"
+      "thread": "ordering",
+      "premise": {
+        "English": "Look, the baguettes are just coming off the rack now.",
+        "Japanese": "ほら、今ちょうどバゲットが焼き上がって出てきました。"
+      }
     },
     {
       "goal": "Address baker request to handle bakery box by bottom handles",
@@ -870,7 +902,11 @@
           "hint": "商品を受け取るとき、箱の底をしっかり支えましょう。"
         }
       },
-      "thread": "checkout"
+      "thread": "checkout",
+      "premise": {
+        "English": "Please hold this box from the bottom, the handles are weak.",
+        "Japanese": "この箱は取っ手が弱いので、下から持ってください。"
+      }
     },
     {
       "goal": "Clarify allergen details after baker checks ingredient binder",
@@ -886,7 +922,11 @@
           "hint": "選んだスポンジケーキにアーモンドプードルが入っていないか確認しましょう。"
         }
       },
-      "thread": "dietary"
+      "thread": "dietary",
+      "premise": {
+        "English": "I've checked the ingredient book: this one contains nuts and eggs.",
+        "Japanese": "材料の記録を確認しました。こちらにはナッツと卵が入っています。"
+      }
     },
     {
       "goal": "Respond to baker question about preferred coffee syrup flavor",
@@ -902,7 +942,11 @@
           "hint": "ラテにはバニラビーンズのシロップを選びましょう。"
         }
       },
-      "thread": "ordering"
+      "thread": "ordering",
+      "premise": {
+        "English": "Which syrup do you want in the coffee: vanilla, hazelnut or caramel?",
+        "Japanese": "コーヒーのシロップは、バニラ、ヘーゼルナッツ、キャラメルのどれにしますか。"
+      }
     },
     {
       "goal": "Address baker suggestion to pair savory pretzel with spicy mustard",
@@ -918,7 +962,11 @@
           "hint": "プレッツェルと一緒に小さなマスタードのカップを追加しましょう。"
         }
       },
-      "thread": "ordering"
+      "thread": "ordering",
+      "premise": {
+        "English": "That pretzel is great with our spicy mustard.",
+        "Japanese": "そのプレッツェルは、うちの辛いマスタードととても合いますよ。"
+      }
     },
     {
       "goal": "Clarify payment receipt copy request when paying with contactless card",

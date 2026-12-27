@@ -118,7 +118,11 @@
           "hint": "登録されている連絡先を聞かれました。新しい電話番号と緊急連絡先を伝えましょう。"
         }
       },
-      "thread": "checkin"
+      "thread": "checkin",
+      "premise": {
+        "English": "Your booking has no emergency contact on file. Who should we call, and on what number?",
+        "Japanese": "ご予約に緊急連絡先が登録されていません。どなたに、どの番号でご連絡すればよろしいですか。"
+      }
     },
     {
       "goal": "Inquire about seat selection options in your fare class",
@@ -214,7 +218,11 @@
           "hint": "かばんが制限より1キロ重いです。特別に追加料金をなしにしてもらえないか、丁寧にお願いしましょう。"
         }
       },
-      "thread": "bags"
+      "thread": "bags",
+      "premise": {
+        "English": "Your bag is one kilogram over the limit, so there is a 40 dollar extra charge.",
+        "Japanese": "お荷物が1キロ超過していますので、追加で4千円かかります。"
+      }
     },
     {
       "goal": "Offer to remove heavy items to avoid baggage fees",
@@ -230,7 +238,11 @@
           "hint": "スーツケースが重量オーバーだと言われました。服を何枚か機内持ち込みのかばんに移すと伝えましょう。"
         }
       },
-      "thread": "bags"
+      "thread": "bags",
+      "premise": {
+        "English": "Your suitcase is four kilograms over the weight limit.",
+        "Japanese": "スーツケースが重量制限を4キロ超えています。"
+      }
     },
     {
       "goal": "Ask for a fragile sticker on your luggage",
@@ -326,7 +338,11 @@
           "hint": "係員が席の変更を提案しています。窓側の席でいいと伝えましょう。"
         }
       },
-      "thread": "seats"
+      "thread": "seats",
+      "premise": {
+        "English": "A window seat has just opened up in row 14. I can move you there if you want it.",
+        "Japanese": "14列目の窓側の席がちょうど空きました。ご希望でしたら、そちらに変更できます。"
+      }
     },
     {
       "goal": "Ask about the layover duration for your connection",
@@ -358,7 +374,11 @@
           "hint": "便の時刻が急に変わりました。予定が合わないことを説明して、もっと早い便をお願いしましょう。"
         }
       },
-      "thread": "disruption"
+      "thread": "disruption",
+      "premise": {
+        "English": "The airline has moved your flight three hours later than the time you booked.",
+        "Japanese": "航空会社の都合で、ご予約の便の出発が3時間遅い時間に変わりました。"
+      }
     },
     {
       "goal": "Inquire about priority boarding procedures",
@@ -502,7 +522,11 @@
           "hint": "通ったときに金属探知機が鳴りました。体内に医療用の金属が入っていることを検査員に伝えましょう。"
         }
       },
-      "thread": "security"
+      "thread": "security",
+      "premise": {
+        "English": "The metal detector beeped as you walked through. What could have set it off?",
+        "Japanese": "お通りになったときに金属探知機が鳴りました。何か心当たりはありますか、それとも何か身につけていらっしゃいますか。"
+      }
     },
     {
       "goal": "Request a private room for a manual security pat-down",
@@ -534,7 +558,11 @@
           "hint": "検査員にかばんを検査のために別にされました。中の物は金属製のお土産のスノードームだと説明しましょう。"
         }
       },
-      "thread": "security"
+      "thread": "security",
+      "premise": {
+        "English": "We had to pull your bag aside. What is the round metal object we can see on the scanner?",
+        "Japanese": "お荷物を検査のため別にしました。画像に写っている丸い金属の物は何ですか。"
+      }
     },
     {
       "goal": "Propose alternative arrangements for a prohibited liquid container",
@@ -550,7 +578,11 @@
           "hint": "高価な液体が容量制限を超えています。家に郵送するか、チェックインカウンターに戻って預けられるか聞いてみましょう。"
         }
       },
-      "thread": "security"
+      "thread": "security",
+      "premise": {
+        "English": "This bottle is 200 milliliters, over the 100 milliliter limit, so it can't go through security.",
+        "Japanese": "このボトルは200ミリリットルで、制限の100ミリリットルを超えていますので、保安検査を通せません。"
+      }
     },
     {
       "goal": "Ask about special meal requests for your flight",
@@ -582,7 +614,11 @@
           "hint": "便が4時間遅れています。乗り継ぎ時間が短いことへの不安を伝えて、対応を強く求めましょう。"
         }
       },
-      "thread": "disruption"
+      "thread": "disruption",
+      "premise": {
+        "English": "Your flight is now delayed by four hours, so it lands after your connecting flight leaves.",
+        "Japanese": "お客様の便は4時間遅れることになり、到着が乗り継ぎ便の出発の後になります。"
+      }
     },
     {
       "goal": "Request specialized assistance for a passenger with mobility limitations",
@@ -630,7 +666,11 @@
           "hint": "オーバーブッキングのため、ビジネスクラスからエコノミークラスに移されました。正式な払い戻しを求めましょう。"
         }
       },
-      "thread": "disruption"
+      "thread": "disruption",
+      "premise": {
+        "English": "Business class is overbooked, so you have been moved to an economy seat.",
+        "Japanese": "ビジネスクラスが満席を超えてしまい、お客様のお席はエコノミークラスに変更になりました。"
+      }
     },
     {
       "goal": "Inquire about standby list procedures for an earlier flight",
@@ -678,7 +718,11 @@
           "hint": "指定された席はリクライニングしないと言われました。長時間のフライトであることを説明して、別の席をお願いしましょう。"
         }
       },
-      "thread": "seats"
+      "thread": "seats",
+      "premise": {
+        "English": "Your seat is 32B. I should mention that the backrest in that seat is broken and does not recline.",
+        "Japanese": "お席は32Bです。実は、この席は背もたれが壊れていて、倒せません。"
+      }
     },
     {
       "goal": "Inquire about duty-free purchase pickup locations",
@@ -710,7 +754,11 @@
           "hint": "出発が5時間遅れることになりました。長く待つ間の食事と飲み物の引換券をお願いしましょう。"
         }
       },
-      "thread": "disruption"
+      "thread": "disruption",
+      "premise": {
+        "English": "Your flight has been postponed by five hours.",
+        "Japanese": "お客様の便は、出発が5時間遅れることになりました。"
+      }
     },
     {
       "goal": "Ask for assistance locating a lost boarding pass",
@@ -758,7 +806,11 @@
           "hint": "夜の便が欠航になり、明日の便に変わりました。ホテルの宿泊券と、ホテルまでの交通手段をお願いしましょう。"
         }
       },
-      "thread": "disruption"
+      "thread": "disruption",
+      "premise": {
+        "English": "Your flight tonight is cancelled. The next one leaves tomorrow morning.",
+        "Japanese": "今夜の便は欠航になりました。次の便は明日の朝です。"
+      }
     },
     {
       "goal": "Ask if duty-free liquids are allowed through transit security",
@@ -933,7 +985,11 @@
           "hint": "係員が荷物の超過料金を計算しました。カードを渡して支払いを済ませましょう。"
         }
       },
-      "thread": "bags"
+      "thread": "bags",
+      "premise": {
+        "English": "With the extra weight, the baggage fee comes to 60 dollars.",
+        "Japanese": "重量超過のため、手荷物料金は6千円になります。"
+      }
     },
     {
       "goal": "Ask for a payment receipt for baggage fees",
@@ -1013,7 +1069,11 @@
           "hint": "エコノミーが満席を超えているため、無料でアップグレードできると係員に言われました。その提案を受けましょう。"
         }
       },
-      "thread": "extras"
+      "thread": "extras",
+      "premise": {
+        "English": "Economy is overbooked, so I can offer you a free upgrade to premium economy.",
+        "Japanese": "エコノミークラスが満席を超えているため、無料でプレミアムエコノミーにアップグレードできます。"
+      }
     },
     {
       "goal": "Confirm baggage re-check instructions when the agent mentions an international layover",
@@ -1029,7 +1089,11 @@
           "hint": "乗り継ぎのときに荷物を受け取って預け直す必要があると説明されました。荷物の移し方の手順を確認しましょう。"
         }
       },
-      "thread": "bags"
+      "thread": "bags",
+      "premise": {
+        "English": "You have an international layover, so you must collect your bags there and check them in again.",
+        "Japanese": "国際線の乗り継ぎがありますので、乗り継ぎ地で一度お荷物を受け取り、もう一度預けていただきます。"
+      }
     },
     {
       "goal": "Confirm the lounge directions and entry pass details",
@@ -1077,7 +1141,11 @@
           "hint": "もうすぐ搭乗が始まると係員に言われました。保安検査を早く通れる優先レーンの券をお願いしましょう。"
         }
       },
-      "thread": "security"
+      "thread": "security",
+      "premise": {
+        "English": "Your flight starts boarding in fifteen minutes, and the security line is long right now.",
+        "Japanese": "お客様の便はあと15分で搭乗が始まりますが、今、保安検査はとても混んでいます。"
+      }
     },
     {
       "goal": "Ask where to return a borrowed luggage cart",
@@ -1141,7 +1209,11 @@
           "hint": "機内の収納棚がいっぱいだと係員に言われました。機内持ち込みのかばんを搭乗口で預けることに同意しましょう。"
         }
       },
-      "thread": "bags"
+      "thread": "bags",
+      "premise": {
+        "English": "The overhead bins on this plane are already full, so larger carry-on bags have to be checked at the gate.",
+        "Japanese": "この便は頭上の荷物棚がもういっぱいで、大きめの手荷物は搭乗口でお預かりしています。"
+      }
     }
   ],
   "name_translations": {

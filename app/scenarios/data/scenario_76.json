@@ -39,7 +39,11 @@
           "hint": "提示された値上げは不当だと伝えましょう。"
         }
       },
-      "thread": "rent"
+      "thread": "rent",
+      "premise": {
+        "English": "Starting next month, your rent goes up by ten percent.",
+        "Japanese": "来月から、家賃が10パーセント上がります。"
+      }
     },
     {
       "goal": "Condition rent increase acceptance on immediate maintenance fixes",
@@ -503,7 +507,11 @@
           "hint": "配管の老朽化が原因だとする配管業者の報告書を見せましょう。"
         }
       },
-      "thread": "repairs"
+      "thread": "repairs",
+      "premise": {
+        "English": "The plumber says you caused that blockage, so the bill is yours.",
+        "Japanese": "業者によると、排水管の詰まりはそちらが原因なので、費用を払ってもらいます。"
+      }
     },
     {
       "goal": "Condition lease renewal signing on replacement of broken refrigerator",
@@ -599,7 +607,11 @@
           "hint": "損傷ではなく、普通に使っていて古くなっただけだと主張しましょう。"
         }
       },
-      "thread": "lease"
+      "thread": "lease",
+      "premise": {
+        "English": "The carpet in here is ruined, and I'll take it out of your deposit.",
+        "Japanese": "この部屋のカーペットはひどい状態なので、敷金から引きます。"
+      }
     },
     {
       "goal": "Inquire if landlord carries property liability insurance for water damage",
@@ -711,7 +723,11 @@
           "hint": "借主の記録を使って、騒音の指摘に反論しましょう。"
         }
       },
-      "thread": "lease"
+      "thread": "lease",
+      "premise": {
+        "English": "I've had noise complaints about you, so I may not renew your lease.",
+        "Japanese": "そちらの騒音について苦情が来ているので、契約を更新しないかもしれません。"
+      }
     },
     {
       "goal": "Clarify security deposit interest payment requirements under local law",
@@ -775,7 +791,11 @@
           "hint": "不当な延滞料を免除してもらうようお願いしましょう。"
         }
       },
-      "thread": "rent"
+      "thread": "rent",
+      "premise": {
+        "English": "Your rent came in three days late, so there is a 50 dollar late fee.",
+        "Japanese": "家賃が3日遅れたので、延滞料が5千円かかります。"
+      }
     },
     {
       "goal": "Ask if landlord provides window air conditioner unit maintenance",
@@ -839,7 +859,11 @@
           "hint": "予告なしに追加された料金に異議を伝えましょう。"
         }
       },
-      "thread": "rent"
+      "thread": "rent",
+      "premise": {
+        "English": "From this month there is a 35 dollar trash collection fee on your invoice.",
+        "Japanese": "今月から、請求書にごみ収集料が3,500円加わります。"
+      }
     },
     {
       "goal": "Request copy of building fire safety and evacuation plan",

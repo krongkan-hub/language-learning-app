@@ -173,7 +173,11 @@
           "hint": "小包が通常の重量制限を少し超えていると言われたときに対応しましょう。"
         }
       },
-      "thread": "packing"
+      "thread": "packing",
+      "premise": {
+        "English": "This package is over the weight allowance for this rate.",
+        "Japanese": "この小包は、この料金の重量制限を超えています。"
+      }
     },
     {
       "goal": "Ask for estimated delivery date to destination city",
@@ -742,7 +746,11 @@
           "hint": "必要ない物を取り出して、荷物を軽くしましょう。"
         }
       },
-      "thread": "packing"
+      "thread": "packing",
+      "premise": {
+        "English": "This parcel is 22 kilograms, and the maximum is 20.",
+        "Japanese": "こちらの小包は22キロです。上限は20キロです。"
+      }
     },
     {
       "goal": "Clarify destination postal zip code after clerk re-checks address label",
@@ -758,7 +766,11 @@
           "hint": "郵便番号の数字を読み直して、正しいか確認しましょう。"
         }
       },
-      "thread": "international"
+      "thread": "international",
+      "premise": {
+        "English": "I'm checking the label again, and this zip code doesn't look right.",
+        "Japanese": "宛名をもう一度確認していますが、この郵便番号は正しくないようです。"
+      }
     },
     {
       "goal": "Address clerk warning that liquids cannot be shipped via air mail",
@@ -774,7 +786,11 @@
           "hint": "配送方法を陸上・船便に切り替えましょう。"
         }
       },
-      "thread": "international"
+      "thread": "international",
+      "premise": {
+        "English": "If there are any liquids in here, they can't go by air mail.",
+        "Japanese": "中に液体が入っていると、航空便では送れません。"
+      }
     },
     {
       "goal": "Politely decline clerk offer to purchase signature confirmation add-on",
@@ -790,7 +806,11 @@
           "hint": "通常の配達追跡で十分だと伝えましょう。"
         }
       },
-      "thread": "shipping"
+      "thread": "shipping",
+      "premise": {
+        "English": "You can add signature confirmation for 3 dollars.",
+        "Japanese": "300円で、受け取りのサインの確認を付けられます。"
+      }
     },
     {
       "goal": "Respond to clerk question regarding detailed contents description for customs",
@@ -806,7 +826,11 @@
           "hint": "中身は綿のシャツとペーパーバックの本だと伝えましょう。"
         }
       },
-      "thread": "international"
+      "thread": "international",
+      "premise": {
+        "English": "For the customs form, what exactly is in the box?",
+        "Japanese": "税関の書類に書くので、中身を詳しく教えてください。何が入っていますか。"
+      }
     },
     {
       "goal": "Address situation where address label is missing return sender info",
@@ -822,7 +846,11 @@
           "hint": "箱の左上に差出人の住所をはっきり書きましょう。"
         }
       },
-      "thread": "packing"
+      "thread": "packing",
+      "premise": {
+        "English": "There's no return address on this label.",
+        "Japanese": "この宛名ラベルには、差出人の住所がありません。"
+      }
     },
     {
       "goal": "Clarify shipping speed preference when clerk offers express options",
@@ -838,7 +866,11 @@
           "hint": "三日で届く優先配達のサービスを選びましょう。"
         }
       },
-      "thread": "shipping"
+      "thread": "shipping",
+      "premise": {
+        "English": "Standard takes seven days, and express takes two.",
+        "Japanese": "普通便は7日、速達は2日で届きます。"
+      }
     },
     {
       "goal": "Respond when clerk points out box flap is not taped securely",
@@ -854,7 +886,11 @@
           "hint": "主な継ぎ目に梱包テープをもう一本貼りましょう。"
         }
       },
-      "thread": "packing"
+      "thread": "packing",
+      "premise": {
+        "English": "One flap of this box isn't taped down properly.",
+        "Japanese": "箱のふたが1か所、きちんとテープで留まっていません。"
+      }
     },
     {
       "goal": "Address clerk request to verify government photo ID for international mail",
@@ -870,7 +906,11 @@
           "hint": "有効なパスポートか運転免許証を見せましょう。"
         }
       },
-      "thread": "international"
+      "thread": "international",
+      "premise": {
+        "English": "This is going abroad, so I need to see a photo ID.",
+        "Japanese": "海外宛てなので、写真付きの身分証明書を拝見します。"
+      }
     },
     {
       "goal": "Clarify insurance coverage amount when clerk asks for item valuation",
@@ -886,7 +926,11 @@
           "hint": "中身を買い直すときの合計金額は百ドルだと伝えましょう。"
         }
       },
-      "thread": "shipping"
+      "thread": "shipping",
+      "premise": {
+        "English": "For the insurance, how much is the item worth?",
+        "Japanese": "保険のために伺いますが、中身の価値はおいくらですか。"
+      }
     },
     {
       "goal": "Respond to clerk question about preferred notification method for delivery tracking",
@@ -902,7 +946,11 @@
           "hint": "ショートメッセージで配達の知らせを受け取る方法を選びましょう。"
         }
       },
-      "thread": "shipping"
+      "thread": "shipping",
+      "premise": {
+        "English": "How should we send you the tracking updates, by text or by email?",
+        "Japanese": "配達状況のお知らせは、メールとSMSのどちらにしますか。"
+      }
     },
     {
       "goal": "Address clerk suggestion to use flat-rate priority box to save cost",
@@ -918,7 +966,11 @@
           "hint": "渡された定額の優先配達用の箱に品物を詰め直しましょう。"
         }
       },
-      "thread": "packing"
+      "thread": "packing",
+      "premise": {
+        "English": "A flat-rate box would be cheaper for this one.",
+        "Japanese": "こちらなら、定額の箱のほうが安くなります。"
+      }
     },
     {
       "goal": "Clarify payment receipt barcode printing when clerk hands over receipt",

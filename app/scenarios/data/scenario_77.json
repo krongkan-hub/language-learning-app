@@ -55,7 +55,11 @@
           "hint": "関税の計算額が高すぎることに異議を伝えましょう。"
         }
       },
-      "thread": "classify"
+      "thread": "classify",
+      "premise": {
+        "English": "We have valued this shipment at 12,000 dollars, not the 8,000 on your invoice.",
+        "Japanese": "この貨物の評価額は、請求書の80万円ではなく、120万円と判断しました。"
+      }
     },
     {
       "goal": "Use the word 'levy'",
@@ -503,7 +507,11 @@
           "hint": "技術的な仕様は関税率の低い分類番号に当てはまると主張しましょう。"
         }
       },
-      "thread": "classify"
+      "thread": "classify",
+      "premise": {
+        "English": "We have moved your electronic parts into a higher tariff class.",
+        "Japanese": "お客様の電子部品は、関税の高い区分に変更しました。"
+      }
     },
     {
       "goal": "Present free trade agreement certificate of origin to claim zero tariff rate",
@@ -567,7 +575,11 @@
           "hint": "監査済みの銀行振込の記録を見せて、購入価格を証明しましょう。"
         }
       },
-      "thread": "classify"
+      "thread": "classify",
+      "premise": {
+        "English": "Your invoice looks too low to us, so there is a penalty of 900 dollars.",
+        "Japanese": "請求書の金額が低すぎるようなので、9万円の罰金が科されます。"
+      }
     },
     {
       "goal": "Inquire if agricultural sanitary inspection is required for organic raw materials",
@@ -727,7 +739,11 @@
           "hint": "輸送費が重複して計上された誤りを指摘しましょう。"
         }
       },
-      "thread": "classify"
+      "thread": "classify",
+      "premise": {
+        "English": "The total includes 1,400 dollars of freight, plus another 1,400 under shipping.",
+        "Japanese": "合計には運賃14万円と、配送料としてさらに14万円が入っています。"
+      }
     },
     {
       "goal": "State that imported software components are delivered digitally not physically",

@@ -33,7 +33,7 @@ from .translate import (TRANSLATE_RETRY_LIMIT, find_foreign_wording,
 from .prompts import (ACTOR_SYS, GREETING_SYS, NPC_MOODS,
                       FALLBACK_ACTOR_LINE, FALLBACK_ACTOR_LINE_JA,
                       SALVAGE_QUESTIONS, SALVAGE_QUESTIONS_JA)
-from .actor import (ACTOR_OPTS, build_task_setup_block, call_actor,
+from .actor import (ACTOR_OPTS, call_actor,
                     repair_actor_output, salvage_actor_output, stream_actor)
 
 # Everything the single-file version exposed. Declared so the linter
@@ -50,7 +50,7 @@ __all__ = [
     _SIMPLIFIED_RANGES, _TRADITIONAL_CHARS, _ensure_model,
     _llm_chat, _llm_chat_many, _longest_common_prefix, _looks_untranslated,
     _prepare_prompt_cache_for_call, _prompt_caches, _save_prompt_cache_on_success,
-    build_task_setup_block, call_actor, describe_llm_error,
+    call_actor, describe_llm_error,
     find_english_clause, find_english_word, find_foreign_wording,
     find_wrong_script, prefill, stop_prefill,
     is_closed_question, is_question, match_vocab_block,

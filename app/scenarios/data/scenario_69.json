@@ -681,7 +681,11 @@
           "hint": "普通のドリップコーヒーで十分だとマネージャーに伝えましょう。"
         }
       },
-      "thread": "community"
+      "thread": "community",
+      "premise": {
+        "English": "You can add our premium barista coffee plan for 40 dollars a month.",
+        "Japanese": "月4千円で、バリスタのコーヒープランも付けられます。"
+      }
     },
     {
       "goal": "Ask if external monitors can connect via HDMI cables",

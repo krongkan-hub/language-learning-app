@@ -71,7 +71,11 @@
           "hint": "新機能の提供とコードのリファクタリングをどう両立させるか話しましょう。"
         }
       },
-      "thread": "process"
+      "thread": "process",
+      "premise": {
+        "English": "How do you deal with technical debt in an old codebase?",
+        "Japanese": "古いコードの技術的負債には、どのように対処していますか。"
+      }
     },
     {
       "goal": "Describe your experience with agile software development methodology",
@@ -142,7 +146,11 @@
           "hint": "対応範囲の変更についての面接官の質問に答えましょう。"
         }
       },
-      "thread": "process"
+      "thread": "process",
+      "premise": {
+        "English": "How do you react when the requirements change in the middle of a sprint?",
+        "Japanese": "スプリントの途中で要件が変わったら、どう対応しますか。"
+      }
     },
     {
       "goal": "Ask about company code review and CI/CD deployment pipelines",
@@ -174,7 +182,11 @@
           "hint": "何がうまくいかなかったのか、そこから何を学んだのかを丁寧に説明しましょう。"
         }
       },
-      "thread": "background"
+      "thread": "background",
+      "premise": {
+        "English": "Tell me about a project of yours that failed at release. What went wrong?",
+        "Japanese": "リリースに失敗したプロジェクトについて話してください。何がうまくいかなかったのですか。"
+      }
     },
     {
       "goal": "Ask about engineering team structure and remote work flexibility",
@@ -742,7 +754,11 @@
           "hint": "障害対応の手順を一つずつ説明しましょう。"
         }
       },
-      "thread": "operations"
+      "thread": "operations",
+      "premise": {
+        "English": "It's 3 AM and production is down. What do you do first?",
+        "Japanese": "午前3時に本番環境が止まりました。最初に何をしますか。"
+      }
     },
     {
       "goal": "Clarify an assumption about database scalability made during system design",
@@ -758,7 +774,11 @@
           "hint": "データベースの書き込みがボトルネックになるという面接官の指摘に答えましょう。"
         }
       },
-      "thread": "system_design"
+      "thread": "system_design",
+      "premise": {
+        "English": "Your design seems to assume one database can handle all the traffic. Is that right, or did I misread it?",
+        "Japanese": "この設計は、一つのデータベースですべてのアクセスを処理できる前提に見えます。どういう考えですか。"
+      }
     },
     {
       "goal": "Defend your choice of programming paradigm for a high-throughput service",
@@ -774,7 +794,11 @@
           "hint": "関数型とオブジェクト指向のどちらがこの問題に合うのか、理由を説明しましょう。"
         }
       },
-      "thread": "system_design"
+      "thread": "system_design",
+      "premise": {
+        "English": "You chose a functional style for this high-traffic service. Why not object-oriented?",
+        "Japanese": "高負荷のサービスに関数型を選びましたね。なぜオブジェクト指向ではないのですか。"
+      }
     },
     {
       "goal": "Address interviewer feedback regarding potential race conditions in proposed algorithm",
@@ -790,7 +814,11 @@
           "hint": "スレッドセーフになるようにアルゴリズムの設計を修正しましょう。"
         }
       },
-      "thread": "system_design"
+      "thread": "system_design",
+      "premise": {
+        "English": "I think your algorithm has a race condition when two requests arrive together.",
+        "Japanese": "リクエストが同時に二つ来ると、このアルゴリズムは競合状態になると思います。"
+      }
     },
     {
       "goal": "Explain how you would handle an uncooperative teammate on a critical project",
@@ -806,7 +834,11 @@
           "hint": "建設的なコミュニケーションと対立を解決する手順を説明しましょう。"
         }
       },
-      "thread": "process"
+      "thread": "process",
+      "premise": {
+        "English": "What would you do with a teammate who refuses to cooperate on a critical project?",
+        "Japanese": "重要なプロジェクトで協力してくれないチームメイトがいたら、どうしますか。"
+      }
     },
     {
       "goal": "Respond to a scenario where product requirements change two days before release",
@@ -822,7 +854,11 @@
           "hint": "トレードオフ、範囲の縮小、関係者との認識合わせについて説明しましょう。"
         }
       },
-      "thread": "process"
+      "thread": "process",
+      "premise": {
+        "English": "Imagine the product team changes the requirements two days before release. What do you do?",
+        "Japanese": "リリースの2日前に、プロダクトチームが要件を変えたとします。どうしますか。"
+      }
     },
     {
       "goal": "Justify your preference for cloud vendor services versus self-hosted infrastructure",
@@ -854,7 +890,11 @@
           "hint": "チーム全体の成果と自分個人の貢献を分けて説明しましょう。"
         }
       },
-      "thread": "background"
+      "thread": "background",
+      "premise": {
+        "English": "Your resume says \"led the payments project\" with a team of eight. What exactly was your part?",
+        "Japanese": "履歴書に、8人のチームで「決済プロジェクトを主導」とあります。具体的な担当は何でしたか。"
+      }
     },
     {
       "goal": "Respond to interviewer inquiry about handling tight project deadlines",
@@ -870,7 +910,11 @@
           "hint": "中心となる機能を優先し、範囲が広がりすぎないように管理する方法を話しましょう。"
         }
       },
-      "thread": "process"
+      "thread": "process",
+      "premise": {
+        "English": "How do you handle very tight deadlines?",
+        "Japanese": "とても厳しい締め切りには、どう対応しますか。"
+      }
     },
     {
       "goal": "Address concerns about transitioning to a new primary programming language",
@@ -886,7 +930,11 @@
           "hint": "新しい技術を短期間で身につけてきた実績のあるやり方を説明しましょう。"
         }
       },
-      "thread": "background"
+      "thread": "background",
+      "premise": {
+        "English": "You have mostly written Python, and we use Go here. That worries me a little.",
+        "Japanese": "これまでは主にPythonですね。ここではGoを使うので、少し心配です。"
+      }
     },
     {
       "goal": "Explain how you would refactor a function with high cyclomatic complexity",
@@ -918,7 +966,11 @@
           "hint": "本番コードの前に失敗するテストを書いた実際の例を話しましょう。"
         }
       },
-      "thread": "process"
+      "thread": "process",
+      "premise": {
+        "English": "How much experience do you have with test-driven development?",
+        "Japanese": "テスト駆動開発の経験は、どのくらいありますか。"
+      }
     },
     {
       "goal": "Address interviewer feedback on your proposed API payload structure",
@@ -934,7 +986,11 @@
           "hint": "ペイロードの形式をレストフルの慣例に沿うように直しましょう。"
         }
       },
-      "thread": "system_design"
+      "thread": "system_design",
+      "premise": {
+        "English": "This API payload you drew looks too nested to me. I'd expect something flatter.",
+        "Japanese": "このAPIのペイロードは、階層が深すぎるように見えます。もっと平らな形がいいと思います。"
+      }
     },
     {
       "goal": "Describe your workflow for local development environment setup",

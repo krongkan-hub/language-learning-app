@@ -741,7 +741,11 @@
           "hint": "スタッフにシートポストのクランプを調整してもらいましょう。"
         }
       },
-      "thread": "fit"
+      "thread": "fit",
+      "premise": {
+        "English": "That saddle looks low for you. I'd raise it so your leg can stretch.",
+        "Japanese": "サドルが低いようです。足が伸びるように、上げたほうがいいですよ。"
+      }
     },
     {
       "goal": "Clarify rental duration choice after staff explains hourly versus daily rates",
@@ -757,7 +761,11 @@
           "hint": "お得な1日レンタルを選びましょう。"
         }
       },
-      "thread": "choose"
+      "thread": "choose",
+      "premise": {
+        "English": "It's 6 dollars an hour, or 25 for the whole day.",
+        "Japanese": "1時間600円か、1日で2,500円です。"
+      }
     },
     {
       "goal": "Address staff warning that rear brake lever requires firm squeeze",
@@ -773,7 +781,11 @@
           "hint": "店の敷地を出る前に、ブレーキレバーの固さを試しましょう。"
         }
       },
-      "thread": "fit"
+      "thread": "fit",
+      "premise": {
+        "English": "A warning about this bike: you have to squeeze the rear brake hard.",
+        "Japanese": "この自転車は、後ろのブレーキを強く握らないと効きません。"
+      }
     },
     {
       "goal": "Politely decline staff offer to rent heavy mountain bike for paved beach path",
@@ -789,7 +801,11 @@
           "hint": "乗り心地のいいクルーザーがいいと、もう一度伝えましょう。"
         }
       },
-      "thread": "choose"
+      "thread": "choose",
+      "premise": {
+        "English": "I'd take the heavy mountain bike if I were you, it's only 5 dollars more.",
+        "Japanese": "重いマウンテンバイクのほうがおすすめですよ。500円高いだけです。"
+      }
     },
     {
       "goal": "Respond to staff inquiry regarding helmet size fit comfort",
@@ -805,7 +821,11 @@
           "hint": "大きいサイズを試したあと、ひとつ小さい中サイズのヘルメットをお願いしましょう。"
         }
       },
-      "thread": "gear"
+      "thread": "gear",
+      "premise": {
+        "English": "Try this helmet on. How does it feel?",
+        "Japanese": "このヘルメットをかぶってみてください。きつさはどうですか。"
+      }
     },
     {
       "goal": "Address situation where preferred e-bike model battery is uncharged",
@@ -821,7 +841,11 @@
           "hint": "満充電の別の電動アシスト自転車を選びましょう。"
         }
       },
-      "thread": "choose"
+      "thread": "choose",
+      "premise": {
+        "English": "The e-bike you wanted hasn't been charged, so the battery is empty.",
+        "Japanese": "ご希望の電動自転車は、充電していなかったので、バッテリーが空です。"
+      }
     },
     {
       "goal": "Clarify route preference when staff asks if riding on gravel or asphalt",
@@ -837,7 +861,11 @@
           "hint": "舗装された海沿いのサイクリングロードしか走らないと伝えましょう。"
         }
       },
-      "thread": "ride"
+      "thread": "ride",
+      "premise": {
+        "English": "Will you be riding on gravel, or on asphalt?",
+        "Japanese": "走るのは砂利道ですか、それとも舗装された道ですか。"
+      }
     },
     {
       "goal": "Respond when staff demonstrates U-lock key locking mechanism",
@@ -853,7 +881,11 @@
           "hint": "フレームと後輪をポールにつなげてロックする練習をしましょう。"
         }
       },
-      "thread": "gear"
+      "thread": "gear",
+      "premise": {
+        "English": "Here's how the U-lock works: turn the key, then pull the bar out.",
+        "Japanese": "U字ロックの使い方です。鍵を回して、棒を引き抜きます。"
+      }
     },
     {
       "goal": "Address staff request to inspect pre-existing paint scratches on frame",
@@ -869,7 +901,11 @@
           "hint": "契約書に記載されたフレームのすり傷を確認しましょう。"
         }
       },
-      "thread": "returns"
+      "thread": "returns",
+      "premise": {
+        "English": "Before you go, let's look at the scratches already on the frame.",
+        "Japanese": "出発の前に、フレームにもとからある傷を一緒に確認しましょう。"
+      }
     },
     {
       "goal": "Clarify security deposit authorization amount on credit card reader",
@@ -885,7 +921,11 @@
           "hint": "カード端末で100ドルの仮押さえを承認しましょう。"
         }
       },
-      "thread": "returns"
+      "thread": "returns",
+      "premise": {
+        "English": "I'll put a 100 dollar deposit on your card.",
+        "Japanese": "保証金として、カードに1万円の枠を取らせていただきます。"
+      }
     },
     {
       "goal": "Respond to staff question about returning bike after shop closing hours",
@@ -901,7 +941,11 @@
           "hint": "営業時間外用のロックの番号と返却ボックスの暗証番号を教えてもらいましょう。"
         }
       },
-      "thread": "returns"
+      "thread": "returns",
+      "premise": {
+        "English": "We close at six. When are you planning to bring it back?",
+        "Japanese": "うちは6時に閉まります。何時ごろ返す予定ですか。"
+      }
     },
     {
       "goal": "Address staff advice to avoid riding on soft ocean beach sand",
@@ -917,7 +961,11 @@
           "hint": "舗装された遊歩道を走ると約束しましょう。"
         }
       },
-      "thread": "ride"
+      "thread": "ride",
+      "premise": {
+        "English": "One tip: don't ride on the soft sand by the ocean.",
+        "Japanese": "一つアドバイスです。海辺の柔らかい砂の上は走らないほうがいいですよ。"
+      }
     },
     {
       "goal": "Clarify payment receipt paper copy request at rental counter",

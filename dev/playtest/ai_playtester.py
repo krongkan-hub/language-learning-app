@@ -7,6 +7,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.judge import evaluate_task
 from app.llm import call_actor, _llm_chat
+from app.llm.actor import with_premise
 from app.vocab_card import extract_and_format_vocab
 from app.session import (
     GREETING_MAX_SENTENCES,
@@ -14,7 +15,9 @@ from app.session import (
     build_greeting_system_prompt,
     build_actor_system_prompt,
     produce_greeting_turn,
+    pending_premise,
     produce_actor_turn,
+    scene_note,
 )
 
 LEARNER_SYS = """\
@@ -83,7 +86,10 @@ def playtest_task(scenario, task, max_attempts=3, language='English'):
         if attempt < max_attempts - 1:
             actor_sys = build_actor_system_prompt(scenario, task, language=language, mood=mood)
             try:
-                raw_npc_msg = produce_actor_turn(conversation, actor_sys, speaker=scenario.speaker, max_sentences=ACTOR_MAX_SENTENCES, actor_fn=call_actor)
+                premise = pending_premise(task, conversation, language)
+                raw_npc_msg = produce_actor_turn(conversation + scene_note(task, conversation, language), actor_sys, speaker=scenario.speaker, max_sentences=ACTOR_MAX_SENTENCES, actor_fn=call_actor)
+                if premise:
+                    raw_npc_msg = with_premise(raw_npc_msg, premise, language)
                 clean_npc_msg, _ = extract_and_format_vocab(raw_npc_msg, language, scenario)
                 conversation.append({'role': 'assistant', 'content': clean_npc_msg})
             except Exception:

@@ -141,7 +141,11 @@
           "hint": "遅延の場合に無料で入れるか、丁寧に聞いてみましょう。"
         }
       },
-      "thread": "flight"
+      "thread": "flight",
+      "premise": {
+        "English": "I've just heard that your flight is delayed. Entry to the lounge is 50 dollars.",
+        "Japanese": "お客様の便が遅れると、今連絡がありました。ラウンジのご利用は5千円です。"
+      }
     },
     {
       "goal": "Ask if flight boarding announcements are broadcast inside quiet lounge",
@@ -173,7 +177,11 @@
           "hint": "会員番号を手で確認してもらうよう頼みましょう。"
         }
       },
-      "thread": "entry"
+      "thread": "entry",
+      "premise": {
+        "English": "Your Priority Pass card isn't scanning at this desk.",
+        "Japanese": "お客様のプライオリティ・パスのカードが、こちらの機械で読み取れません。"
+      }
     },
     {
       "goal": "Ask where private phone booth pods are located for business calls",
@@ -679,7 +687,11 @@
           "hint": "セルフサービスの設備だけ使いたいと受付に伝えましょう。"
         }
       },
-      "thread": "rest"
+      "thread": "rest",
+      "premise": {
+        "English": "We also have a shoulder massage service, 30 dollars for fifteen minutes.",
+        "Japanese": "15分3千円で、肩のマッサージもございます。"
+      }
     },
     {
       "goal": "Ask if receptionist can print boarding pass for connecting flight leg",

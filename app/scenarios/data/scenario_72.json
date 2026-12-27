@@ -697,7 +697,11 @@
           "hint": "提案された旅程では乗り継ぎの時間が短すぎることを指摘しましょう。"
         }
       },
-      "thread": "rebook"
+      "thread": "rebook",
+      "premise": {
+        "English": "I can put you on a connection in Frankfurt with eighteen minutes to change planes.",
+        "Japanese": "フランクフルト経由の便ならご用意できます。乗り継ぎ時間は18分です。"
+      }
     },
     {
       "goal": "Clarify whether weather condition is main cause of cancellation",
@@ -729,7 +733,11 @@
           "hint": "宿泊のサポートを断られたことに、丁寧に反論しましょう。"
         }
       },
-      "thread": "care"
+      "thread": "care",
+      "premise": {
+        "English": "I can't give you a hotel voucher. The delay is only seven hours.",
+        "Japanese": "ホテルのクーポンは出せません。遅れは7時間だけですので。"
+      }
     },
     {
       "goal": "State that original ticket was purchased in business class tier",
@@ -873,7 +881,11 @@
           "hint": "クレジットではなく、お金での返金をお願いしましょう。"
         }
       },
-      "thread": "claims"
+      "thread": "claims",
+      "premise": {
+        "English": "We can give you a 300 dollar travel voucher for this.",
+        "Japanese": "この件では、3万円分の旅行クーポンをお渡しできます。"
+      }
     },
     {
       "goal": "Ask if connecting flight can be held for ten minutes",

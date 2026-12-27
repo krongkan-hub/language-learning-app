@@ -174,7 +174,11 @@
           "hint": "成績証明書の科目の読み替えを見直してもらうよう担当者に頼みましょう。"
         }
       },
-      "thread": "academics"
+      "thread": "academics",
+      "premise": {
+        "English": "Some of the credits from your previous university did not transfer.",
+        "Japanese": "以前の大学の単位のうち、いくつかが認定されませんでした。"
+      }
     },
     {
       "goal": "Ask about student visa sponsorship documents after acceptance",
@@ -414,7 +418,11 @@
           "hint": "公式のスコアレポートが自分のアカウントに表示されていないことを担当者に伝えましょう。"
         }
       },
-      "thread": "application"
+      "thread": "application",
+      "premise": {
+        "English": "I'm looking at your portal, and there are no test scores in it.",
+        "Japanese": "あなたの出願ページを見ていますが、試験のスコアが入っていません。"
+      }
     },
     {
       "goal": "Use the word 'prerequisite'",

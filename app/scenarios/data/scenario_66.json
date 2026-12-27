@@ -679,7 +679,11 @@
           "hint": "自分のペースで泳ぎたいと受付に伝えましょう。"
         }
       },
-      "thread": "classes"
+      "thread": "classes",
+      "premise": {
+        "English": "We also do a personal swim coaching trial, for 25 dollars.",
+        "Japanese": "2,500円で、個人レッスンの体験もあります。"
+      }
     },
     {
       "goal": "Ask if changing room hair dryer units require coin deposit tokens",

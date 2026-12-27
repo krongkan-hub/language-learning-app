@@ -173,7 +173,11 @@
           "hint": "販売員に商品を不正開封防止袋で密封してもらいましょう。"
         }
       },
-      "thread": "rules"
+      "thread": "rules",
+      "premise": {
+        "English": "This bottle is over 100 milliliters, and it isn't in a sealed bag.",
+        "Japanese": "このボトルは100ミリリットルを超えていて、密封された袋に入っていません。"
+      }
     },
     {
       "goal": "Ask if purchase can be held at shop while dining before flight",
@@ -679,7 +683,11 @@
           "hint": "選んだ商品だけを買いたいと販売員に伝えましょう。"
         }
       },
-      "thread": "general"
+      "thread": "general",
+      "premise": {
+        "English": "We also have a matching lipstick and hand cream, both on special today.",
+        "Japanese": "おそろいの口紅とハンドクリームもあって、今日はどちらも特別価格です。"
+      }
     },
     {
       "goal": "Ask if duty-free store provides TSA-approved clear liquid bags",
@@ -823,7 +831,11 @@
           "hint": "隣のターミナルの店の在庫を確認してもらうよう販売員にお願いしましょう。"
         }
       },
-      "thread": "beauty"
+      "thread": "beauty",
+      "premise": {
+        "English": "I'm afraid that skincare set is out of stock in this terminal.",
+        "Japanese": "申し訳ありませんが、そのスキンケア商品は、このターミナルでは在庫切れです。"
+      }
     },
     {
       "goal": "Compare botanical extract ingredients between premium night creams",

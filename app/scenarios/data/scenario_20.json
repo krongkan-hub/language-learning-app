@@ -744,7 +744,11 @@
           "hint": "後ろの人も見えるように前に詰めましょう。"
         }
       },
-      "thread": "tour"
+      "thread": "tour",
+      "premise": {
+        "English": "Please come closer to the display case, everyone, so you can see the details.",
+        "Japanese": "皆さん、細かいところが見えるように、展示ケースの近くへどうぞ。"
+      }
     },
     {
       "goal": "Clarify historical date mentioned by guide during gallery presentation",
@@ -760,7 +764,11 @@
           "hint": "何世紀か、どの時代かをもう一度言ってもらいましょう。"
         }
       },
-      "thread": "history"
+      "thread": "history",
+      "premise": {
+        "English": "This hall was built in 1850, and the painting was made for its opening in 1820.",
+        "Japanese": "このホールは1850年に建てられ、その開館のために、絵は1820年に描かれました。"
+      }
     },
     {
       "goal": "Address guide warning regarding standing too close to unshielded oil painting",
@@ -776,7 +784,11 @@
           "hint": "ベルベットのロープの後ろに下がりましょう。"
         }
       },
-      "thread": "tour"
+      "thread": "tour",
+      "premise": {
+        "English": "Careful, you're standing very close to that oil painting, and it has no glass.",
+        "Japanese": "お気をつけください、その油絵にはガラスがないのに、近づきすぎています。"
+      }
     },
     {
       "goal": "Politely ask guide to repeat explanation of ancient hieroglyphic translation",
@@ -808,7 +820,11 @@
           "hint": "金属の重さやよろいの動きやすさについて聞いてみましょう。"
         }
       },
-      "thread": "history"
+      "thread": "history",
+      "premise": {
+        "English": "That's how a suit of armor was made. What questions do you have about it?",
+        "Japanese": "甲冑はこのように作られました。何か気になることはありますか、それとも次へ進みましょうか。"
+      }
     },
     {
       "goal": "Address situation when tour group gets delayed in security doorway",
@@ -824,7 +840,11 @@
           "hint": "警備員がグループを通してくれるまで落ち着いて待ちましょう。"
         }
       },
-      "thread": "tour"
+      "thread": "tour",
+      "premise": {
+        "English": "The rest of our group is still stuck at security, so we have to wait.",
+        "Japanese": "グループのほかの方がまだ保安検査のところにいるので、待たなければなりません。"
+      }
     },
     {
       "goal": "Clarify guide statement regarding original ownership of royal jewelry",
@@ -840,7 +860,11 @@
           "hint": "展示されている宝石をどの王朝が所有していたか聞いてみましょう。"
         }
       },
-      "thread": "history"
+      "thread": "history",
+      "premise": {
+        "English": "These jewels belonged to the queen, though originally they were not hers at all.",
+        "Japanese": "この宝石は女王のものでしたが、もともとは女王のものではありませんでした。"
+      }
     },
     {
       "goal": "Respond when guide points out subtle brushwork technique on Impressionist canvas",
@@ -856,7 +880,11 @@
           "hint": "キャンバスの質感をよく見て、絵の具の厚さについて感想を言いましょう。"
         }
       },
-      "thread": "art"
+      "thread": "art",
+      "premise": {
+        "English": "Look at the short, quick brushstrokes on this Impressionist canvas.",
+        "Japanese": "この印象派の絵の、短くて速い筆づかいをご覧ください。"
+      }
     },
     {
       "goal": "Address guide inquiry on whether anyone needs a brief rest break",
@@ -872,7 +900,11 @@
           "hint": "5分ほど水分補給の休憩を取りたいと伝えましょう。"
         }
       },
-      "thread": "tour"
+      "thread": "tour",
+      "premise": {
+        "English": "We've been walking for an hour. Who needs a short rest?",
+        "Japanese": "もう1時間歩きました。少し休みますか、それとも先へ進みますか。"
+      }
     },
     {
       "goal": "Clarify guide explanation of pottery firing techniques in ancient Greece",
@@ -888,7 +920,11 @@
           "hint": "テラコッタの窯の燃料は木か炭か聞いてみましょう。"
         }
       },
-      "thread": "history"
+      "thread": "history",
+      "premise": {
+        "English": "In ancient Greece these pots were fired three times in one kiln, which turned them black and red.",
+        "Japanese": "古代ギリシャでは、この壺を一つの窯で3回焼き、黒と赤の色を出しました。"
+      }
     },
     {
       "goal": "Respond when guide asks for opinions on modern abstract installation",
@@ -904,7 +940,11 @@
           "hint": "使われている工業素材について自分なりの解釈を伝えましょう。"
         }
       },
-      "thread": "art"
+      "thread": "art",
+      "premise": {
+        "English": "This is our newest modern piece: a pile of old chairs. What do you make of it?",
+        "Japanese": "こちらは一番新しい現代作品で、古い椅子を積み上げたものです。どう思われますか。"
+      }
     },
     {
       "goal": "Address guide notice that next gallery wing has lower temperature controls",
@@ -920,7 +960,11 @@
           "hint": "温度管理された展示室に入る前に薄い上着を着ましょう。"
         }
       },
-      "thread": "tour"
+      "thread": "tour",
+      "premise": {
+        "English": "The next gallery is kept quite cold, about 16 degrees.",
+        "Japanese": "次の展示室は、16度くらいで、かなり寒くなっています。"
+      }
     },
     {
       "goal": "Clarify guide instructions for returning rented audio guide devices at exit",
@@ -936,7 +980,11 @@
           "hint": "メインロビーの改札ゲートの近くにある返却ボックスの場所を確認しましょう。"
         }
       },
-      "thread": "tour"
+      "thread": "tour",
+      "premise": {
+        "English": "When you finish, the audio guides go back at the exit.",
+        "Japanese": "終わりましたら、音声ガイドは出口で返していただきます。"
+      }
     },
     {
       "goal": "Confirm return time for guided tour after brief restroom break",

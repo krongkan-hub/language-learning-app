@@ -174,7 +174,11 @@
           "hint": "この先で曲がる場所を丁寧に伝えましょう。"
         }
       },
-      "thread": "route"
+      "thread": "route",
+      "premise": {
+        "English": "I'll take the next left here, it's the way I always go.",
+        "Japanese": "次を左に曲がりますね。いつもこの道なんです。"
+      }
     },
     {
       "goal": "Ask where to stow heavy luggage in the vehicle trunk",
@@ -743,7 +747,11 @@
           "hint": "工事を避けて別の大通りを通ろうと提案しましょう。"
         }
       },
-      "thread": "route"
+      "thread": "route",
+      "premise": {
+        "English": "The road ahead is closed by the police, so we can't go straight on.",
+        "Japanese": "この先の道が警察に通行止めにされていて、まっすぐ行けません。"
+      }
     },
     {
       "goal": "Clarify your destination building number after driver misses turn",
@@ -759,7 +767,11 @@
           "hint": "正しい番地と曲がる方向を伝えましょう。"
         }
       },
-      "thread": "dropoff"
+      "thread": "dropoff",
+      "premise": {
+        "English": "Oh no, I think I just missed the turn for your building.",
+        "Japanese": "あ、すみません、お客さんの建物に入る角を通り過ぎてしまったようです。"
+      }
     },
     {
       "goal": "Address driver concern about heavy luggage scratching trunk interior",
@@ -775,7 +787,11 @@
           "hint": "かばんは気をつけてトランクに持ち上げて入れると安心させましょう。"
         }
       },
-      "thread": "belongings"
+      "thread": "belongings",
+      "premise": {
+        "English": "Your suitcases look heavy. I'm worried they'll scratch the inside of my trunk.",
+        "Japanese": "スーツケースが重そうですね。トランクの中に傷がつかないか心配です。"
+      }
     },
     {
       "goal": "Politely decline driver offer to take a longer scenic route",
@@ -791,7 +807,11 @@
           "hint": "一番早い直行のルートがいいと伝えましょう。"
         }
       },
-      "thread": "route"
+      "thread": "route",
+      "premise": {
+        "English": "I could take the coast road instead. It's longer, but the view is lovely.",
+        "Japanese": "代わりに海岸沿いの道でも行けますよ。遠回りですが、景色がきれいです。"
+      }
     },
     {
       "goal": "Respond to driver inquiry regarding preferred music volume level",
@@ -807,7 +827,11 @@
           "hint": "乗車中にちょうどいい音の大きさを伝えましょう。"
         }
       },
-      "thread": "comfort"
+      "thread": "comfort",
+      "premise": {
+        "English": "Is this music too loud for you, or should I turn it up?",
+        "Japanese": "音楽の音量はこのままがいいですか、それとも下げましょうか。"
+      }
     },
     {
       "goal": "Address minor fare discrepancy displayed on ride-sharing app invoice",
@@ -823,7 +847,11 @@
           "hint": "最終的なメーターの金額を確認してほしいと運転手に頼みましょう。"
         }
       },
-      "thread": "fare"
+      "thread": "fare",
+      "premise": {
+        "English": "The app shows 24 dollars for this ride, a bit more than the 21 you were quoted.",
+        "Japanese": "アプリでは今回の料金が2,400円で、最初の見積もりの2,100円より少し高くなっています。"
+      }
     },
     {
       "goal": "Politely ask driver to stop sudden braking on congested highway",
@@ -855,7 +883,11 @@
           "hint": "降りる場所の近くにある分かりやすい建物の名前を言いましょう。"
         }
       },
-      "thread": "dropoff"
+      "thread": "dropoff",
+      "premise": {
+        "English": "We're close now, but I can't see the place. What is it next to?",
+        "Japanese": "もう近くですが、場所が見つかりません。隣に何がありますか。"
+      }
     },
     {
       "goal": "Address passenger motion sickness concern by asking driver to pull over",
@@ -887,7 +919,11 @@
           "hint": "カードの承認ができているか運転手と確認しましょう。"
         }
       },
-      "thread": "fare"
+      "thread": "fare",
+      "premise": {
+        "English": "My app says your payment is still pending.",
+        "Japanese": "アプリを見ると、お支払いがまだ保留中になっています。"
+      }
     },
     {
       "goal": "Respond to driver notice about construction delay toll road detours",
@@ -903,7 +939,11 @@
           "hint": "工事を避けるために有料道路を使うことを了承しましょう。"
         }
       },
-      "thread": "route"
+      "thread": "route",
+      "premise": {
+        "English": "There's construction on the main road. The toll road avoids it, but it costs 5 dollars.",
+        "Japanese": "大通りは工事中です。有料道路なら避けられますが、500円かかります。"
+      }
     },
     {
       "goal": "Address driver request for passenger seatbelt confirmation before starting",
@@ -919,7 +959,11 @@
           "hint": "シートベルトをしっかり締めたことを伝えましょう。"
         }
       },
-      "thread": "comfort"
+      "thread": "comfort",
+      "premise": {
+        "English": "Before we set off, I need everyone's seatbelt on. How is yours?",
+        "Japanese": "出発の前に、全員シートベルトをお願いします。そちらはどうですか。"
+      }
     },
     {
       "goal": "Clarify drop-off gate code required for gated residential entry",
@@ -935,7 +979,11 @@
           "hint": "ゲートを開けるための番号を運転手に伝えましょう。"
         }
       },
-      "thread": "dropoff"
+      "thread": "dropoff",
+      "premise": {
+        "English": "There's a locked gate in front of us, and it asks for a code.",
+        "Japanese": "前のゲートに鍵がかかっていて、暗証番号が必要です。"
+      }
     },
     {
       "goal": "Confirm child seat harness installation security before trip departure",

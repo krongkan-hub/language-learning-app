@@ -174,7 +174,11 @@
           "hint": "希望の上映時間に空席がないと言われたら、どうするか答えましょう。"
         }
       },
-      "thread": "tickets"
+      "thread": "tickets",
+      "premise": {
+        "English": "I'm sorry, the seven o'clock showing is sold out.",
+        "Japanese": "申し訳ありません、7時の回は売り切れです。"
+      }
     },
     {
       "goal": "Ask if wheelchair accessible seating spaces are open",
@@ -743,7 +747,11 @@
           "hint": "少し後ろの列の席を選びましょう。"
         }
       },
-      "thread": "tickets"
+      "thread": "tickets",
+      "premise": {
+        "English": "The middle rows are sold out. There are only seats at the front and the far sides.",
+        "Japanese": "真ん中の列は売り切れです。残っているのは、前のほうと両端の席だけです。"
+      }
     },
     {
       "goal": "Clarify movie title selection after cashier repeats similar film names",
@@ -759,7 +767,11 @@
           "hint": "映画の正式なタイトルと監督の名前を伝えましょう。"
         }
       },
-      "thread": "tickets"
+      "thread": "tickets",
+      "premise": {
+        "English": "Is that \"The Last Garden\" or \"The Lost Garden\"? We're showing both.",
+        "Japanese": "「最後の庭」ですか、それとも「失われた庭」ですか。どちらも上映しています。"
+      }
     },
     {
       "goal": "Address cashier notice that movie feature run time is over two hours",
@@ -775,7 +787,11 @@
           "hint": "買う前に、その上映時間が夜の予定に合うか確認しましょう。"
         }
       },
-      "thread": "tickets"
+      "thread": "tickets",
+      "premise": {
+        "English": "Just so you know, this film is over two and a half hours long.",
+        "Japanese": "お伝えしておきますが、この映画は2時間半以上あります。"
+      }
     },
     {
       "goal": "Politely decline cashier offer to upgrade popcorn size for one dollar",
@@ -791,7 +807,11 @@
           "hint": "中サイズのポップコーンがいいと伝えましょう。"
         }
       },
-      "thread": "snacks"
+      "thread": "snacks",
+      "premise": {
+        "English": "You can get the large popcorn for just one dollar more.",
+        "Japanese": "あと100円で、ポップコーンをLサイズにできます。"
+      }
     },
     {
       "goal": "Respond to cashier question regarding student discount eligibility verification",
@@ -807,7 +827,11 @@
           "hint": "有効な大学の写真付き学生証を見せましょう。"
         }
       },
-      "thread": "deals"
+      "thread": "deals",
+      "premise": {
+        "English": "The student price needs a student card. Which school are you at?",
+        "Japanese": "学生料金には学生証が必要です。どちらの学校ですか。"
+      }
     },
     {
       "goal": "Address situation where ticket printer stalls while printing paper stubs",
@@ -823,7 +847,11 @@
           "hint": "係員が用紙を補充する間、落ち着いて待ちましょう。"
         }
       },
-      "thread": "tickets"
+      "thread": "tickets",
+      "premise": {
+        "English": "Oh no, the ticket printer has stopped in the middle of your tickets.",
+        "Japanese": "あ、チケットの印刷の途中で、プリンターが止まってしまいました。"
+      }
     },
     {
       "goal": "Clarify screening format preference when cashier asks if 3D or 2D is wanted",
@@ -839,7 +867,11 @@
           "hint": "通常の2D上映を選びましょう。"
         }
       },
-      "thread": "format"
+      "thread": "format",
+      "premise": {
+        "English": "We have it in 3D and in 2D. Which one do you want?",
+        "Japanese": "3Dと2Dがあります。どちらにしますか。"
+      }
     },
     {
       "goal": "Respond when cashier points out upcoming showtime starts in five minutes",
@@ -855,7 +887,11 @@
           "hint": "そのまま上映室の入口の読み取り機に向かいましょう。"
         }
       },
-      "thread": "venue"
+      "thread": "venue",
+      "premise": {
+        "English": "Your film starts in five minutes.",
+        "Japanese": "映画はあと5分で始まります。"
+      }
     },
     {
       "goal": "Address cashier request to inspect credit card signature during purchase",
@@ -871,7 +907,11 @@
           "hint": "クレジットカードの裏の署名を見せましょう。"
         }
       },
-      "thread": "general"
+      "thread": "general",
+      "premise": {
+        "English": "I need to check the signature on your credit card.",
+        "Japanese": "クレジットカードの署名を確認させていただきます。"
+      }
     },
     {
       "goal": "Clarify concessions order details when cashier itemizes snack total",
@@ -887,7 +927,11 @@
           "hint": "ポップコーンとドリンクのセット、箱入りのお菓子を確認しましょう。"
         }
       },
-      "thread": "snacks"
+      "thread": "snacks",
+      "premise": {
+        "English": "So that's one large popcorn, two colas and a chocolate bar.",
+        "Japanese": "ポップコーンのLが一つ、コーラが二つ、チョコレートが一つですね。"
+      }
     },
     {
       "goal": "Respond to cashier notice that auditorium doors open ten minutes before showtime",
@@ -903,7 +947,11 @@
           "hint": "入場のアナウンスがあるまでロビーで待ちましょう。"
         }
       },
-      "thread": "venue"
+      "thread": "venue",
+      "premise": {
+        "English": "The doors open ten minutes before the film starts.",
+        "Japanese": "上映の10分前に開場します。"
+      }
     },
     {
       "goal": "Address cashier suggestion to join free cinema rewards program today",
@@ -919,7 +967,11 @@
           "hint": "ポイントのためにメールアドレスで登録することに同意しましょう。"
         }
       },
-      "thread": "deals"
+      "thread": "deals",
+      "premise": {
+        "English": "Our rewards program is free, and you'd get points for today.",
+        "Japanese": "会員プログラムは無料で、今日の分からポイントがつきます。"
+      }
     },
     {
       "goal": "Clarify payment receipt total when cashier completes transaction",

@@ -1,9 +1,12 @@
 import re
 from typing import Optional, Union, Callable
-from app.llm import GREETING_SYS, ACTOR_SYS, build_task_setup_block, call_actor
+from app.llm import GREETING_SYS, ACTOR_SYS, call_actor
 from app.llm.actor import drop_presupposing_greeting
-from app.llm.prompts import DROPIN_NOTE, DROPIN_SYS
+from app.llm.guards import is_question, split_sentences
+from app.llm.prompts import (DROPIN_NOTE, DROPIN_SYS, SCENE_CARD_NOTE, SCENE_FACTS_NOTE,
+                             SCENE_PREMISE_NOTE, SCENE_SAID_NOTE)
 from app.i18n import scenario_role
+from app.scenarios.compose import complication_text
 from app.scenarios.models import Scenario, Task
 
 GREETING_MAX_SENTENCES = 4
@@ -89,12 +92,7 @@ def build_greeting_system_prompt(
     review_words=()
 ) -> str:
     """Build the greeting system prompt for a scenario and task."""
-    if isinstance(task, str):
-        task_setup = task
-    elif hasattr(task, 'goal'):
-        task_setup = build_task_setup_block(task)
-    else:
-        task_setup = str(task)
+    task_setup = task if isinstance(task, str) else ''
 
     review = build_review_block(review_words)
     if review:
@@ -118,13 +116,10 @@ def build_actor_system_prompt(
     complication: Optional[str] = None,
     review_words=()
 ) -> str:
-    """Build the actor system prompt for a scenario and task."""
-    if isinstance(task, str):
-        task_setup = task
-    elif hasattr(task, 'goal'):
-        task_setup = build_task_setup_block(task)
-    else:
-        task_setup = str(task)
+    """Build the actor system prompt for a scenario. `task` matters only as a
+    string, an instruction that stands in for one (the wrap-up): what a task
+    needs of the NPC goes in scene_note."""
+    task_setup = task if isinstance(task, str) else ''
 
     review = build_review_block(review_words)
     if review:
@@ -138,6 +133,75 @@ def build_actor_system_prompt(
         complication=_build_complication_block(complication),
         task_setup=task_setup
     )
+
+
+def pending_premise(task: Task, messages: list, language: str = 'English') -> str:
+    """The line the NPC has yet to say to make `task` possible, or ''. It is
+    said as authored, so the transcript shows whether it has been."""
+    premise = task.premise.get(language, '')
+    if not premise or any(m['role'] == 'assistant' and split_sentences(premise)[0] in m['content']
+                          for m in messages):
+        return ''
+    return premise
+
+
+# A limit the NPC has stated (a time, a day, a price, an "only", a "no") is what
+# a learner's next line can run into, so that sentence is quoted back to the
+# NPC when their line touches it: both name a time or day, or share a word.
+# Quoting more, or on every turn, made the NPC repeat its last reply and
+# apologise for nothing once a session got going (Japanese most of all).
+_WHEN = re.compile(
+    r"\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|tonight|tomorrow|days?|weeks?|o'clock|"
+    r"half past|quarter (?:to|past)|\d+ ?(?:am|pm)|(?:at|by|until) (?:\d|one|two|three|four|five|six|"
+    r"seven|eight|nine|ten|eleven|twelve|noon)|breakfast|lunch|dinner|morning|evening)\b|\d:\d|"
+    r"[\d一二三四五六七八九十]+[時日]|[月火水木金土日]曜|明日|今夜|朝|昼|夕|夜", re.IGNORECASE)
+_LIMIT = re.compile(
+    r"\b(?:only|not|no|never|until|closed|closes|must|have to|cannot|contains?|in it)\b|n't\b|\$\d|\d dollars|"
+    r"だけ|のみ|しか|まで|ません|できない|禁止|休み|避け|入ってい|[\d一二三四五六七八九十百千]+円", re.IGNORECASE)
+_APOLOGY = re.compile(r"申し訳(?:ありません|ございません)(?:が、?)?")
+_CONTENT = re.compile(r"[a-z]{4,}|[ァ-ヴー]{2,}|[一-龯]", re.IGNORECASE)
+_COMMON = set('that this with have will would like your you\'re from they there here what when where which '
+              'then than them these those just please thank thanks could should can\'t very much some want '
+              'today only need take make also about sorry'.split()) | set('今日本何一二三四五六七八九十時分月年人私方当先後前大小円お客様申訳切')
+
+
+def _touches(line: str, learner: str) -> bool:
+    if _WHEN.search(line) and _WHEN.search(learner):
+        return True
+    ours, theirs = ({w.lower() for w in _CONTENT.findall(t)} - _COMMON for t in (line, learner))
+    return any(a in b or b in a for a in ours for b in theirs)
+
+
+def touched_limits(line: str, learner: str) -> str:
+    """The sentences of the NPC's `line` that state a limit the learner's next
+    line may run into, or ''."""
+    return ' '.join(s for s in split_sentences(line)
+                    if not is_question(s) and (_LIMIT.search(_APOLOGY.sub('', s)) or _WHEN.search(s))
+                    and _touches(s, learner))
+
+
+def scene_note(task: Task, messages: list, language: str = 'English',
+               complication: Optional[str] = None) -> list:
+    """The system message that goes after the learner's, if there is anything
+    to say: what the learner's line touches of a limit the NPC has just
+    stated, today's complication and a premise already told, none of which it
+    may contradict, and the premise to tell now."""
+    premise, pending = task.premise.get(language, ''), pending_premise(task, messages, language)
+    last = {m['role']: m['content'] for m in messages}
+    learner = last.get('user', '')
+    facts = [f.rstrip('.。') for f in (complication and complication_text(complication, language),
+                                     '' if pending else premise) if f and _touches(f, learner)]
+    parts = []
+    said = touched_limits(last.get('assistant', ''), learner)
+    if said:
+        parts.append(SCENE_SAID_NOTE[language].format(said=said))
+    if facts:
+        parts.append(SCENE_FACTS_NOTE[language].format(facts='; '.join(facts)))
+    if pending:
+        parts.append(SCENE_PREMISE_NOTE[language].format(premise=pending))
+    if not parts and language == 'English':     # Japanese needs the card reminder every turn
+        return []
+    return [{'role': 'system', 'content': ' '.join(parts + [SCENE_CARD_NOTE[language]])}]
 
 
 DROPIN_MAX_SENTENCES = 2

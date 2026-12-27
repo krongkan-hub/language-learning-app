@@ -679,7 +679,11 @@
           "hint": "靴底の張り替えだけで十分だと伝えましょう。"
         }
       },
-      "thread": "quote"
+      "thread": "quote",
+      "premise": {
+        "English": "I can also polish the leather for 10 dollars.",
+        "Japanese": "千円で、革を磨くこともできます。"
+      }
     },
     {
       "goal": "Ask if extra lace speed hooks can be installed on work boot collar",
@@ -823,7 +827,11 @@
           "hint": "こげ茶色のゴムに付け替えてもらうよう頼みましょう。"
         }
       },
-      "thread": "pickup"
+      "thread": "pickup",
+      "premise": {
+        "English": "The new heel rubber is a little lighter than the original leather.",
+        "Japanese": "新しいかかとのゴムは、もとの革より少し明るい色です。"
+      }
     },
     {
       "goal": "Compare longevity of Vibram rubber soles versus traditional oak-bark leather soles",

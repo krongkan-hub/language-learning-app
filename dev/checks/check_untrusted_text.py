@@ -73,7 +73,8 @@ from app.coach.prompt import COACH_SITUATION, COACH_SYS, describe_situation
 from app.explain import LISTENER_SYS
 from app.judge import _judge_prompt
 from app.llm import ACTOR_SYS, GREETING_SYS, sanitize_learner_input
-from app.llm.actor import build_task_setup_block, call_actor
+from app.llm.actor import call_actor
+from app.llm.prompts import SCENE_FACTS_NOTE, SCENE_PREMISE_NOTE, SCENE_SAID_NOTE
 from app.session import _build_complication_block, build_review_block
 
 
@@ -136,8 +137,14 @@ def check_system_message_sites():
 _FORMAT_TEMPLATES = {
     'ACTOR_SYS': (ACTOR_SYS, {
         'place': 'CATALOGUE', 'role': 'CATALOGUE', 'language': 'FIXED',
-        'mood': 'FIXED', 'complication': 'CATALOGUE', 'task_setup': 'CATALOGUE+MODEL',
+        'mood': 'FIXED', 'complication': 'CATALOGUE', 'task_setup': 'FIXED (WRAP_UP)+MODEL',
     }),
+    **{f'SCENE_SAID_NOTE[{lang!r}]': (text, {
+        'said': "MODEL (the NPC's last line, validate()-gated)"}) for lang, text in SCENE_SAID_NOTE.items()},
+    **{f'SCENE_FACTS_NOTE[{lang!r}]': (text, {
+        'facts': 'CATALOGUE (complication, task.premise)'}) for lang, text in SCENE_FACTS_NOTE.items()},
+    **{f'SCENE_PREMISE_NOTE[{lang!r}]': (text, {
+        'premise': 'CATALOGUE (task.premise)'}) for lang, text in SCENE_PREMISE_NOTE.items()},
     'GREETING_SYS': (GREETING_SYS, {
         'place': 'CATALOGUE', 'role': 'CATALOGUE', 'language': 'FIXED',
         'mood': 'FIXED', 'complication': 'CATALOGUE', 'task_setup': 'CATALOGUE+MODEL',
@@ -177,16 +184,14 @@ def check_format_template_fields():
 
 # ── Part 3: f-strings that are NOT a named .format() template ────────────────
 #
-# retry_note (app/llm/actor.py, inside call_actor) and the task-setup block
-# (build_task_setup_block) are assembled as inline f-strings, so there is no
-# template object to call string.Formatter on. Extracted from the live AST
+# retry_note (app/llm/actor.py, inside call_actor) is assembled from inline
+# f-strings, so there is no template object to call string.Formatter on.
+# Extracted from the live AST
 # instead: every {expr}'s root name, which is robust to a wording change
 # (the check does not care what the sentence SAYS) but not to a NEW
 # identifier being interpolated (which is exactly what it must catch).
 def _root_name(expr) -> str:
-    # getattr(task, 'goal', '') is the same slot as task.goal — build_task_setup_block
-    # uses getattr precisely because `task` may be a plain string in some
-    # callers, not because it means something different.
+    # getattr(task, 'goal', '') is the same slot as task.goal
     if (isinstance(expr, ast.Call) and isinstance(expr.func, ast.Name)
             and expr.func.id == 'getattr' and expr.args):
         expr = expr.args[0]
@@ -221,10 +226,6 @@ _FSTRING_INVENTORY = {
                    '40 raw chars, or a dedup script-char set, or a digit — '
                    'see check_retry_note_reason_is_bounded below)',
          'max_sentences': 'FIXED', 'language': 'FIXED'}),
-    'build_task_setup_block': (
-        lambda: _fstring_roots_in(ast.parse(inspect.getsource(build_task_setup_block))),
-        {'task': 'CATALOGUE (task.goal / task.done_when)',
-         'scene_hint': 'CATALOGUE (task.scene_hint)'}),
 }
 
 

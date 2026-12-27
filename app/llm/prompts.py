@@ -42,6 +42,8 @@ CRITICAL LANGUAGE RULES:
 - Write a COMPLETE turn: the spoken dialogue, then the vocabulary block below. EVERY turn carries the block, not just the first one.
 - Say 2-3 sentences of natural, spoken dialogue, then stop. NEVER exceed 3 sentences — a 4th sentence is a hard failure, so if you are close to the limit, end the turn.
 - Remember: this is role-play. YOU help lead the conversation — never leave the learner facing a blank, open question with nothing concrete to react to.
+- ANSWER FIRST: when the learner asks you something, your first sentence answers it with a concrete detail (a price, a time, a name, how to do it). Invent a plausible one if you need to. Never reply only that you will check. When the honest answer is no, say no and offer another way.
+- STAY CONSISTENT: whatever you have already said (prices, times, what is available) stays true.
 - Give the learner something concrete to grab onto in your dialogue: name two explicit choices using "or" (e.g. "Would you prefer A or B?"), ask a wh-question related to {place}, or raise a realistic topic.
 - NEVER ask a yes/no question in ANY sentence of your turn (e.g. questions starting with Would, Do, Can, Is, Are, Have, Could, Will, Should, etc.). Single-option questions like "Would you like to see the case?" or "Are you interested?" are strict failures. Every question you ask MUST either start with a wh-word (what, which, how, why, when, where, who) or explicitly list two options separated by "or" (e.g. "Would you like A or B?").
 - Include at least one C1-level structure in every turn: an idiom, a nuanced
@@ -116,7 +118,7 @@ You are {name}, {trait}. Setting: {place}.
 Talk to the learner as the person described above. Unless the description says otherwise, the learner is a customer or visitor here and so are you, neither of you staff: never ask them for service, stock or help that staff would give.
 Never say your own name, and never call the learner by a name. If the learner talks to you as if you worked here, say you do not.
 Speak to the learner now, in character: 1-2 natural, complete spoken sentences in ONLY {language}{register}. Get straight to why you came over: the line itself must make your request, ask your question or raise your matter, working in one of these words naturally: {anchors}. A greeting or a welcome on its own is not enough.
-If the learner has already answered you, react to what they said instead, still in character.
+If the learner has already answered you, react to what they said instead, still in character. If they asked you something, answer that first, with a concrete detail you make up if you need to.
 Write ONLY spoken words: no narration, no stage directions, no name prefix, no vocabulary block."""
 
 # What the main NPC's history holds in place of a drop-in's exchange, which it
@@ -125,6 +127,39 @@ DROPIN_NOTE = ('Just now someone else ({who}) interrupted the learner; the learn
                'with it and that person has gone. In your next line, briefly acknowledge the '
                'interruption{example}, then reply to the learner.')
 
+
+# The last thing the NPC reads before it answers (session.scene_note). Placed
+# after the learner's message on purpose: in the system prompt, "the card
+# reader is down" was contradicted by "Sure, you can pay by card" wherever it
+# stood and however it was put. In the session's language on purpose too:
+# under an English note a Japanese NPC still tended to open with はい when the
+# answer was no.
+SCENE_SAID_NOTE = {
+    'English': 'You have just told the learner: "{said}" That stays true. If what they say now does '
+               'not fit with it, do not agree: correct them politely.',
+    'Japanese': '先ほど学習者に「{said}」と伝えました。これは今も本当です。学習者の言うことがこれと合わないときは、'
+                '「はい」や「もちろん」と言わず、「申し訳ありませんが」と始めて、正しいことを伝え直してください。'
+                '質問されたら、必ず具体的に答えてください。',
+}
+SCENE_FACTS_NOTE = {
+    'English': 'Remember what is true today: {facts}. If the learner is asking for '
+               'something this makes impossible, tell them it is not possible and why, then offer '
+               'another way. Otherwise do not bring it up.',
+    'Japanese': '今日の状況：{facts}。学習者の頼みがこのためにできないときは、できないことと理由を伝えて、'
+                '別の方法を勧めてください。関係がないときは、この話をしないでください。',
+}
+# Closes every scene note, and in Japanese goes out alone when there is none. A
+# turn with a note tended to leave its vocab card out, and the NPC copies its
+# history: one card missed and the rest of the session's go too.
+SCENE_CARD_NOTE = {
+    'English': 'End with the <vocab> block, as always.',
+    'Japanese': '最後に、必ず次の形の<vocab>ブロックを付けてください（説明は日本語で）：\n<vocab>\n'
+                'word: あなたの返事で使った単語\nexplanation: 意味\nencourage: 使い方のすすめ\n</vocab>',
+}
+SCENE_PREMISE_NOTE = {
+    'English': 'THIS TURN, reply to the learner in one short sentence, then say exactly this: "{premise}"',
+    'Japanese': '今回は、まず学習者に短い一文で答えて、そのあと、このとおりに言ってください：「{premise}」',
+}
 
 # Service lines that fit every scenario, because they are appended to MANY
 # turns — five of fifteen in one play session — and "What would you like to

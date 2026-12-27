@@ -142,7 +142,11 @@
           "hint": "見積もりを安くできないか、丁寧に整備士に聞いてみましょう。"
         }
       },
-      "thread": "cost"
+      "thread": "cost",
+      "premise": {
+        "English": "The full repair comes to 1,150 dollars, and 600 of that is labor.",
+        "Japanese": "修理代は全部で11万5千円で、そのうち6万円が工賃です。"
+      }
     },
     {
       "goal": "Ask if replaced worn auto parts will be shown to you after repair",
@@ -174,7 +178,11 @@
           "hint": "新しく見つかった不具合の報告に返事をしましょう。"
         }
       },
-      "thread": "engine"
+      "thread": "engine",
+      "premise": {
+        "English": "I found something else while I was under the car: the radiator hose is leaking.",
+        "Japanese": "車の下を見ていて、別の問題を見つけました。ラジエーターのホースから漏れています。"
+      }
     },
     {
       "goal": "Ask if repair work comes with 12-month parts and labor warranty",
@@ -534,7 +542,11 @@
           "hint": "純正部品の値段が高すぎると感じていることを伝えましょう。"
         }
       },
-      "thread": "cost"
+      "thread": "cost",
+      "premise": {
+        "English": "With original factory parts, the bill is 700 dollars.",
+        "Japanese": "純正の部品を使うと、7万円になります。"
+      }
     },
     {
       "goal": "Ask if spark plugs and ignition coils require replacement during major tune-up",

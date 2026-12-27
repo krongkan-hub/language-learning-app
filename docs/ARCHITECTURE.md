@@ -44,9 +44,9 @@ Three independent LLM calls per learner turn: **actor** (NPC dialogue),
 through `app/llm.py:_llm_chat`, serialized by `_llm_lock`.
 
 **They run judge → actor → coach, and the order is load-bearing in both
-directions.** The judge must come first because the actor's system prompt
+directions.** The judge must come first because what the actor is told
 depends on its verdict: a completed task advances the index that picks the
-next task, or the wrap-up prompt on the final one. The coach must come last
+premise the NPC says next, or the wrap-up prompt on the final one. The coach must come last
 because it has no such dependency, and running it first meant the learner
 watched a spinner through the whole turn before any dialogue appeared —
 measured at 7.7-9.1s of silence out of a 9-11s turn (`7e312f0`).
@@ -264,6 +264,26 @@ per thread). `take_turn` calls `stop_prefill()` first, which waits at most
 one 512-token chunk; what was done is kept. The judge is not warmed: its
 prompt starts with the conversation, so no prefix of it is known in advance.
 
+**What the NPC is told last.** `session.scene_note` puts one system message
+after the learner's, written in the session's language: a limit the NPC has
+just stated, if the learner's line touches it (`touched_limits`; quoting the
+whole last reply every turn made it repeat and apologise once a session got
+going), today's complication (`compose.complication_text`) on the same
+condition, and what the current task needs the NPC to say. It closes by asking
+for the vocab card, which a turn with a note tended to drop; in Japanese that
+reminder goes out every turn. The complication is also in the system prompt, as background, but
+the 7B contradicted a complication wherever the system prompt held it ("Sure,
+you can pay by card" with the card reader down). A task the learner can only REACT in (an offer to
+decline, a fee to dispute, an interviewer's question) carries that line as
+`Task.premise`, authored in English and Japanese. On the turn the task becomes
+current, `stream_actor(premise=...)` says it word for word after at most one
+sentence of the model's own, whether or not the model did, and no canned
+question follows; `with_premise` does the same for the turn after a skip. The
+transcript shows whether it has been said (`pending_premise`); from then on
+the note holds the NPC to it. Faults the learner is the one to notice carry no
+premise, so the NPC does not do the task for them. The judge sees none of this
+beyond the NPC's line in the conversation.
+
 **Batched coach passes.** The coach's grammar passes and its situation pass
 are independent, so `client._llm_chat_many()` decodes them as one batch
 (mlx-lm `BatchGenerator`) instead of one after another.
@@ -393,11 +413,13 @@ a fixed labelled case set per suite, scored against a floor, a drop fails the
 build. The suites gated by default (`dev/evals/eval_coach.py`,
 `eval_judge.py`, `eval_actor.py`, `eval_moods.py`, `eval_rawactor.py`,
 `eval_coachreason.py`, `eval_coachrecall.py`, `eval_explain.py`,
-`eval_jarecall.py`, `eval_jalength.py`, `eval_jalearner.py`, `eval_dropin.py`)
+`eval_jarecall.py`, `eval_jalength.py`, `eval_jalearner.py`, `eval_dropin.py`,
+`eval_npc.py`)
 are scored against `dev/fixtures/eval_baselines.json`. `eval_dropin.py`
 rule-grades every drop-in's opening line in English and Japanese (script, at
 most 2 sentences, an anchor word, never the main NPC's name) and the main
-NPC's turn after one leaves. Kept
+NPC's turn after one leaves. `eval_npc.py` counts dodged questions,
+contradictions of the scene and faults named for the learner apart. Kept
 out of `check_all.sh` and out of CI on purpose: each needs MLX with the 7B
 loaded and together they take minutes. Run it before shipping anything
 touching a prompt, the judge, the coach, or the actor. Each suite runs under a

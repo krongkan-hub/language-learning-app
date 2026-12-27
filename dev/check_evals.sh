@@ -47,7 +47,7 @@ declare -a SUITES
 if [ "$#" -gt 0 ]; then
     SUITES=("$@")
 else
-    SUITES=(coach judge actor moods rawactor coachreason coachrecall explain jarecall jalength jalearner dropin)
+    SUITES=(coach judge actor moods rawactor coachreason coachrecall explain jarecall jalength jalearner dropin npc)
 fi
 
 failed=0

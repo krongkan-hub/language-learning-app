@@ -27,7 +27,7 @@ while not os.path.exists(os.path.join(_here, 'pyproject.toml')):
 sys.path.insert(0, _here)                   # marker, not by counting depth
 
 from app.coach import COACH_SYS, COACH_SITUATION
-from app.llm import GREETING_SYS
+from app.llm import ACTOR_SYS, GREETING_SYS
 from app.judge import _judge_prompt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -38,7 +38,7 @@ MIN_LENGTH = 12
 
 
 def _fixture_path(name):
-    return os.path.join(ROOT, 'eval', name)
+    return os.path.join(ROOT, 'fixtures', name)
 
 
 def _texts(case):
@@ -47,13 +47,13 @@ def _texts(case):
         value = case.get(key)
         if isinstance(value, str) and len(value.strip()) >= MIN_LENGTH:
             yield key, value.strip()
+    for language, value in case.get('says', {}).items():
+        if len(value.strip()) >= MIN_LENGTH:
+            yield f'says.{language}', value.strip()
 
 
 def check(fixture_name, prompt_text, label):
-    path = _fixture_path(fixture_name)
-    if not os.path.exists(path):
-        return []
-    with open(path, encoding='utf-8') as fh:
+    with open(_fixture_path(fixture_name), encoding='utf-8') as fh:
         cases = json.load(fh)
 
     findings = []
@@ -72,6 +72,7 @@ def main():
         ('coach_cases.json', COACH_SYS + COACH_SITUATION, 'coach'),
         ('judge_cases.json', judge_prompt, 'judge'),
         ('actor_cases.json', GREETING_SYS, 'actor'),
+        ('npc_cases.json', ACTOR_SYS, 'npc'),
     ]
 
     findings = []

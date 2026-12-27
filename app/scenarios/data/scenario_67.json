@@ -679,7 +679,11 @@
           "hint": "培養土だけ買いたいと伝えましょう。"
         }
       },
-      "thread": "checkout"
+      "thread": "checkout",
+      "premise": {
+        "English": "This decorative pot would look lovely with it, and it's 45 dollars.",
+        "Japanese": "こちらの飾り鉢を合わせると、とてもきれいですよ。4,500円です。"
+      }
     },
     {
       "goal": "Ask if nursery staff can repot purchased plant into new container",

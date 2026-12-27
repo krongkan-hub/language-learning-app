@@ -142,7 +142,11 @@
           "hint": "現金で一番安い値段にしてもらえるよう、丁寧に押してみましょう。"
         }
       },
-      "thread": "bargain"
+      "thread": "bargain",
+      "premise": {
+        "English": "50 dollars is too low for me. I'd let it go for 80.",
+        "Japanese": "5千円では安すぎます。8千円なら売りますよ。"
+      }
     },
     {
       "goal": "Ask if fragile porcelain can be wrapped in thick bubble wrap",

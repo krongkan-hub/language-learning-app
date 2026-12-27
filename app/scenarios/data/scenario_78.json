@@ -110,7 +110,11 @@
           "hint": "言い訳をせずに、自分の改善すべき点を認めましょう。"
         }
       },
-      "thread": "results"
+      "thread": "results",
+      "premise": {
+        "English": "There is one thing I want to raise: you don't delegate enough, you do too much yourself.",
+        "Japanese": "一つ言っておきたいことがあります。人に仕事を任せず、自分で抱えすぎています。"
+      }
     },
     {
       "goal": "Present 360-degree feedback testimonials from cross-functional peers",
@@ -165,7 +169,11 @@
           "hint": "6か月以内に昇進するための具体的な達成目標について合意しましょう。"
         }
       },
-      "thread": "promotion"
+      "thread": "promotion",
+      "premise": {
+        "English": "The promotion can't happen now. The board has put it off.",
+        "Japanese": "今すぐの昇進はできません。役員会が延期を決めました。"
+      }
     },
     {
       "goal": "Outline strategic goals for leading the department next quarter",
@@ -197,7 +205,11 @@
           "hint": "基本給の予算が厳しい場合は、柔軟な報酬の条件を提案しましょう。"
         }
       },
-      "thread": "pay"
+      "thread": "pay",
+      "premise": {
+        "English": "I'd like to say yes, but there is no money in the budget for it this year.",
+        "Japanese": "認めたいのですが、今年はそのための予算がありません。"
+      }
     },
     {
       "goal": "Highlight team management accomplishments and vision",
@@ -553,7 +565,11 @@
           "hint": "問題があったことを認め、対策を示しましょう。"
         }
       },
-      "thread": "results"
+      "thread": "results",
+      "premise": {
+        "English": "Two of your projects were delivered late this year, and people noticed.",
+        "Japanese": "今年、あなたのプロジェクトは二つ納期に遅れました。周りも気づいています。"
+      }
     },
     {
       "goal": "Demonstrate how mentoring junior engineers increased overall team output",
@@ -617,7 +633,11 @@
           "hint": "後任の計画を示しましょう。"
         }
       },
-      "thread": "promotion"
+      "thread": "promotion",
+      "premise": {
+        "English": "If I promote you, who is going to do your current job?",
+        "Japanese": "あなたを昇進させたら、今の仕事は誰がするのですか。"
+      }
     },
     {
       "goal": "Explain how your published industry articles enhanced company brand reputation",
@@ -713,7 +733,11 @@
           "hint": "証拠を出して低い点数に反論しましょう。"
         }
       },
-      "thread": "results"
+      "thread": "results",
+      "premise": {
+        "English": "I scored your innovation at 3 out of 5.",
+        "Japanese": "イノベーションの評価は、5点満点中3点にしました。"
+      }
     },
     {
       "goal": "Clarify whether salary increase is retroactive to start of quarter",
@@ -793,7 +817,11 @@
           "hint": "効率を重視していることを説明しましょう。"
         }
       },
-      "thread": "results"
+      "thread": "results",
+      "premise": {
+        "English": "I've heard from people that you're too direct in meetings.",
+        "Japanese": "会議での言い方が直接的すぎると、周りから聞いています。"
+      }
     },
     {
       "goal": "Ask if executive severance plan terms apply to new position level",

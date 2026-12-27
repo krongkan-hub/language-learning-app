@@ -20,12 +20,9 @@ class Task:
     done_when: str
     difficulty: str = "standard"  # "standard" or "advanced" (C1: negotiation,
                                   # justification, multi-step reasoning)
-    # Optional ambient/environmental premise the learner's goal reacts to
-    # (loud music, a dirty table, etc.). The actor shares this space, so unlike
-    # a learner-initiated ask that needs no grounding, the fact only exists if
-    # the actor makes it observably true in its OWN dialogue first — otherwise
-    # the learner's complaint comes out of nowhere. Injected into the actor/
-    # greeting prompt via build_task_setup_block; never seen by the task judge.
+    # A line of scenery that goes with the task. No prompt reads it: most are
+    # décor, and an NPC told to weave it in read it out loud, in English in a
+    # Japanese session. What the NPC must say goes in `premise`.
     scene_hint: str = ""
     # Rough conversational stage the task belongs to, used only to order a
     # session so objectives appear when they plausibly could:
@@ -63,6 +60,15 @@ class Task:
     # 'general' for one that fits any visit (greeting, thanks, paying).
     # Empty when the scenario is unlabeled.
     thread: str = ""
+    # What the NPC says to make this task possible, per language, for a task
+    # where the learner REACTS to the NPC: an offer to decline, a fee to
+    # dispute, a question to answer. The NPC says it word for word on the turn
+    # the task becomes current (session.pending_premise), so it is a line of
+    # dialogue: at most two sentences, no yes/no question, and nothing of the
+    # learner's own part. Empty when the learner can start unprompted, and
+    # always for a fault the learner is the one to notice (a cold dish, a
+    # dirty glass): the NPC naming it would do the task for them.
+    premise: Dict[str, str] = field(default_factory=dict)
 
 @dataclass
 class Scenario:
@@ -146,9 +152,8 @@ class Scenario:
 
         # Guarantee the FIRST task is not reactive — reactive tasks presuppose a
         # prior exchange (an order placed, a drink received) and read as
-        # nonsensical at the start of a conversation, and they also feed
-        # build_task_setup_block into the greeting, leaving the NPC to invent an
-        # exchange that never happened.
+        # nonsensical at the start of a conversation. Nor may it carry a
+        # premise: the greeting never says one.
         #
         # This used to look for the first phase-2 task, but phase-1 tasks sort
         # first and 13 of them are reactive, so it inspected a slot that was
@@ -160,10 +165,13 @@ class Scenario:
         # when one does not, the fix is to change WHAT was drawn rather than the
         # order — a scenario has 69 tasks and only ten are used, so an unused
         # non-reactive task of the same phase is almost always available.
-        if session and session[0].reactive:
+        def needs_the_npc(t):
+            return t.reactive or bool(t.premise)
+
+        if session and needs_the_npc(session[0]):
             opening_phase = session[0].phase
             swap = next((j for j in range(1, len(session))
-                         if session[j].phase == opening_phase and not session[j].reactive
+                         if session[j].phase == opening_phase and not needs_the_npc(session[j])
                          and not is_farewell(session[j])),
                         None)
             if swap is not None:
@@ -174,7 +182,7 @@ class Scenario:
                 def _candidates(difficulty=None):
                     return [t for t in self.tasks
                             if t.phase == opening_phase
-                            and not t.reactive
+                            and not needs_the_npc(t)
                             and not is_farewell(t)       # never open with a goodbye
                             and t.goal not in drawn
                             and (difficulty is None or t.difficulty == difficulty)]

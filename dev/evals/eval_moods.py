@@ -16,7 +16,7 @@ sys.path.insert(0, _here)                   # marker, not by counting depth
 from app.vocab_card import extract_and_format_vocab
 from app.llm import FALLBACK_ACTOR_LINE, FALLBACK_ACTOR_LINE_JA, NPC_MOODS, call_actor, validate
 from app.scenarios.builtins import SCENARIOS
-from app.session import build_actor_system_prompt, ACTOR_MAX_SENTENCES
+from app.session import build_actor_system_prompt, scene_note, ACTOR_MAX_SENTENCES
 
 DEFAULT_LANGUAGES = ['English', 'Japanese']
 
@@ -67,7 +67,7 @@ def run_conversation(language: str, mood: str, scenario, turns: int):
     for turn_idx in range(turns):
         t0 = time.time()
         reply = call_actor(
-            messages,
+            messages + scene_note(task, messages, language, complication),
             system_prompt,
             speaker=scenario.speaker,
             max_sentences=ACTOR_MAX_SENTENCES,

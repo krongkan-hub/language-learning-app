@@ -869,7 +869,11 @@
           "hint": "違いを聞いて、声に出して比べてから決めましょう。"
         }
       },
-      "thread": "checkin"
+      "thread": "checkin",
+      "premise": {
+        "English": "I have two rooms for you: a quiet one at the back with no view, or a sea-view room over the street for 20 dollars more.",
+        "Japanese": "お部屋は二つございます。眺めはないけれど静かな奥のお部屋と、2千円高い、通りに面した海の見えるお部屋です。"
+      }
     },
     {
       "goal": "Ask for directions, then repeat them back",
@@ -901,7 +905,11 @@
           "hint": "予約した内容と何かが合っていません。丁寧に指摘して、どう解決するか聞きましょう。"
         }
       },
-      "thread": "checkin"
+      "thread": "checkin",
+      "premise": {
+        "English": "I have you down here for one night, in a twin room.",
+        "Japanese": "ご予約は、ツインルームで1泊と承っております。"
+      }
     },
     {
       "goal": "Decline the upgrade they're offering",
@@ -917,7 +925,11 @@
           "hint": "追加料金のすすめを丁寧に断って、理由も言いましょう。"
         }
       },
-      "thread": "checkin"
+      "thread": "checkin",
+      "premise": {
+        "English": "For 40 dollars more a night, I can move you up to a suite with a balcony.",
+        "Japanese": "1泊4千円の追加で、バルコニー付きのスイートに変更できます。"
+      }
     },
     {
       "goal": "Negotiate an early check-in with a fallback",
@@ -933,7 +945,11 @@
           "hint": "早く着きましたが、部屋の準備ができていません。なぜ大事なのか説明して、荷物を預かってもらうなどの代わりの案を交渉しましょう。"
         }
       },
-      "thread": "checkin"
+      "thread": "checkin",
+      "premise": {
+        "English": "Your room isn't ready yet. Check-in starts at 3 PM and housekeeping is still working on it.",
+        "Japanese": "お部屋の準備がまだできておりません。チェックインは午後3時からで、ただいま清掃中です。"
+      }
     },
     {
       "goal": "Dispute a billing discrepancy with specifics",
@@ -949,7 +965,11 @@
           "hint": "最終的な請求額が、案内された金額と違います。どの料金が間違っているか正確に指摘して、直してもらいましょう。"
         }
       },
-      "thread": "checkout"
+      "thread": "checkout",
+      "premise": {
+        "English": "Your final bill is 320 dollars, which includes a 45 dollar spa charge.",
+        "Japanese": "お会計は3万2千円です。スパのご利用料金4千5百円が含まれています。"
+      }
     },
     {
       "goal": "Escalate after the first fix wasn't sufficient",
@@ -965,7 +985,11 @@
           "hint": "最初に提案された解決策では問題が解決しません。理由を説明して、もっと対応してもらうよう求めましょう。"
         }
       },
-      "thread": "problems"
+      "thread": "problems",
+      "premise": {
+        "English": "About the problem you reported, all I can offer is a free drink at the bar.",
+        "Japanese": "先ほどのお部屋の問題ですが、バーのお飲み物を1杯無料にすることしかできません。"
+      }
     },
     {
       "goal": "Negotiate a special room request with a fallback",
@@ -1013,7 +1037,11 @@
           "hint": "使っていないサービスや備品の料金を請求されています。そのことを指摘して、取り消してもらいましょう。"
         }
       },
-      "thread": "checkout"
+      "thread": "checkout",
+      "premise": {
+        "English": "Your bill has an 18 dollar minibar charge on it.",
+        "Japanese": "お会計に、ミニバーの料金1,800円が入っています。"
+      }
     },
     {
       "goal": "Reason through a cancellation policy hypothetically",
@@ -1061,7 +1089,11 @@
           "hint": "案内された内容が、予約確認書と合っていません。どこが違うか正確に指摘して、予約どおりにしてもらうよう求めましょう。"
         }
       },
-      "thread": "checkin"
+      "thread": "checkin",
+      "premise": {
+        "English": "I have given you a room with two single beds on the second floor.",
+        "Japanese": "2階の、シングルベッドが2台のお部屋をご用意しました。"
+      }
     },
     {
       "goal": "Compare a same-tier alternative and decide",
@@ -1077,7 +1109,11 @@
           "hint": "予約した部屋タイプが空いていません。同じくらいの部屋を聞いて、もとの希望と比べてから決めましょう。"
         }
       },
-      "thread": "checkin"
+      "thread": "checkin",
+      "premise": {
+        "English": "All the rooms of the type you booked are taken tonight. I do have others in the same price range.",
+        "Japanese": "ご予約のタイプのお部屋は、今夜すべて埋まっております。同じ価格帯の別のお部屋ならございます。"
+      }
     },
     {
       "goal": "Request additional clothing hangers for your room closet",

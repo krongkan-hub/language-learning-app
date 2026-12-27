@@ -173,7 +173,11 @@
           "hint": "雨の日のおすすめを聞きましょう。"
         }
       },
-      "thread": "sights"
+      "thread": "sights",
+      "premise": {
+        "English": "The forecast says heavy rain all day, so the boat tour is cancelled.",
+        "Japanese": "予報では一日中大雨なので、船のツアーは中止になりました。"
+      }
     },
     {
       "goal": "Ask if public Wi-Fi hotspots are accessible in city plazas",
