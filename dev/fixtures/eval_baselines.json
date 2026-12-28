@@ -10,6 +10,13 @@
     "_where_the_appropriateness_loss_is": "The 12 situational-violation cases score 26/60 since level-up fit promotion (was 18-19/60). The remaining misses are over-formal-with-a-friend and missing greeting, where the model produces no fit bullet at all — nothing to promote. Historic detail follows. The 12 cases scored 19/60. Same shape as the rest of this suite: under-correction, not over-correction. The 8 appropriate counterexamples score 40/40, the 12 pre-existing clean cases stay 5/5 each, and a side probe re-running those same 12 THROUGH the situation prompt (which the fixtures do not carry, but the CLI always does) scored 60/60 clean twice. The misses are mostly a routing failure rather than blindness: on 'Give me a large coffee.' and 'Where is my prescription?' the model sees the problem and files it under Level up ('more polite and natural in a service context') while Feedback still says 'Perfectly natural!', and the eval scores Feedback only. An explicit prompt rule sending fit problems to Feedback was tried and measured inert — violations 19/60 with it and 19/60 without — so it was not kept.",
     "_regression_would_look_like": "a drop with the clean cases newly failing — that would be over-correction, a worse failure than the misses this number already reflects"
   },
+  "judgeturns": {
+    "min_score": 91.0,
+    "max_false_negatives": 2,
+    "max_false_positives": 15,
+    "_measured": "91.7% (187/204) on 2026-12-27 with _met_across_turns (#88): refused though done 2/86, passed though not done 15/118. The judge before it, same cases: 19/86 and 11/118. On the 72 unseen cases alone: 6/24 -> 0/24 and 9/48 -> 10/48.",
+    "_remaining": "9 of the 15 false positives are unseen cases that the older judge passes too: the learner restates the half already given and the whole-goal pass reads it as both ('Yes, I don't really agree.' as a reason). _met_across_turns only ever looks at a NO, so it cannot undo them."
+  },
   "judge": {
     "min_score": 91.5,
     "max_false_negatives": 0,

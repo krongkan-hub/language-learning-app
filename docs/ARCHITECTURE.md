@@ -115,7 +115,12 @@ is to read back an identifier the NPC gave, so the real one must appear) →
 `judge_llm` (LLM-graded fallback — the field calls this pattern **LLM-as-a-judge**,
 here reached only after two deterministic stages fail to decide). `judge_llm`
 re-checks a NO against the learner's sentence alone and lets a context-free YES
-overturn it, except on multi-clause goals. The eval gate for this file
+overturn it, except on multi-clause goals. A NO on a multi-clause goal ("explained
+X AND asked for Y") is instead re-checked with each clause creditable to any
+message since the task began (`_met_across_turns`, #88), so a half given a turn
+earlier still counts: the model must point to the learner's sentence that meets
+the clause and the usual judge must agree, and the latest message must itself
+supply one clause. A drop-in's task does not get this. The eval gate for this file
 (`dev/check_evals.sh`, §6) tracks its false-negative and false-positive counts
 separately from its score — an accurate term for that is **error-shape
 gating**: a steady percentage can hide false negatives growing, and this
@@ -412,7 +417,7 @@ the two cannot drift). Runs in seconds:
 **offline evaluation suite run as a regression gate**, in the field's term —
 a fixed labelled case set per suite, scored against a floor, a drop fails the
 build. The suites gated by default (`dev/evals/eval_coach.py`,
-`eval_judge.py`, `eval_actor.py`, `eval_moods.py`, `eval_rawactor.py`,
+`eval_judge.py`, `eval_judgeturns.py`, `eval_actor.py`, `eval_moods.py`, `eval_rawactor.py`,
 `eval_coachreason.py`, `eval_coachrecall.py`, `eval_explain.py`,
 `eval_jarecall.py`, `eval_jalength.py`, `eval_jalearner.py`,
 `eval_coachturns.py`, `eval_dropin.py`)
@@ -425,8 +430,9 @@ loaded and together they take minutes. Run it before shipping anything
 touching a prompt, the judge, the coach, or the actor. Each suite runs under a
 watchdog: MLX/Metal has been seen to hang with the GPU idle, so a suite silent
 for `EVAL_STALL_SECS` (900) is killed and retried `EVAL_RETRIES` (1) times,
-then failed as stalled. The judge additionally
-gates on its false-negative and false-positive counts separately, because a
+then failed as stalled. The two judge suites (`eval_judgeturns.py`: goals
+completed over several turns, and look-alikes that are not) additionally
+gate on their false-negative and false-positive counts separately, because a
 steady score can hide false negatives growing — a learner who completed the
 task being told they did not is the failure this project treats as worst.
 
@@ -518,7 +524,7 @@ a list for the event sink and the model patched on `app.cli.turns`; and `main()`
 end to end, with stdin as the learner and stdout as what they saw.
 
 Behavioural regression cases for the LLM roles live in `dev/fixtures/`
-(`coach_cases.json` 72 cases, `judge_cases.json` 60, `actor_cases.json` 20;
+(`coach_cases.json` 72 cases, `judge_cases.json` 60, `judge_turn_cases.json` 204, `actor_cases.json` 20;
 `eval_moods.py` generates its own 96 samples, `eval_coachreason.py` its own 8). These run against the live model
 via `check_evals.sh`, not in `check_all.sh`. `dev/evals/eval_rawactor.py` sits
 beside them and is deliberately **ungated**: it scores the actor's first

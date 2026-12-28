@@ -71,6 +71,7 @@ def main():
     checks = [
         ('coach_cases.json', COACH_SYS + COACH_SITUATION, 'coach'),
         ('judge_cases.json', judge_prompt, 'judge'),
+        ('judge_turn_cases.json', judge_prompt, 'judgeturns'),
         ('actor_cases.json', GREETING_SYS, 'actor'),
     ]
 

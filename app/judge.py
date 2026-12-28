@@ -308,9 +308,9 @@ Otherwise answer 'NO: <one short sentence, written in {language}, naming the spe
 # stated, said, asked, requested, found, gave, proposed. The irregulars are
 # listed because they cannot be matched by a suffix.
 _MULTI_CLAUSE = re.compile(
-    r'\band\s+(?:\w+ed|said|gave|found|took|made|told|went|got|chose|paid|read|'
+    r'\s+and\s+(?=(?:\w+ed|said|gave|found|took|made|told|went|got|chose|paid|read|'
     r'left|met|put|set|sent|spoke|brought|kept|held|showed|began|came|saw|knew|'
-    r'thought|wrote|understood|handed|shook|drew|built|sought)\b',
+    r'thought|wrote|understood|handed|shook|drew|built|sought)\b)',
     re.IGNORECASE)
 
 
@@ -428,6 +428,73 @@ def _every_clause(context_str: str, learner_msg: str, done_when: str, language: 
     return True, None
 
 
+def _sentence_for(clause: str, sentences: list, context_str: str) -> int:
+    """Which of the learner's sentences meets `clause`: its number from 1, or 0."""
+    numbered = '\n'.join(f'{i}. "{_one_line(s)}"' for i, s in enumerate(sentences, 1))
+    prompt = f'''Conversation (background only):
+{context_str}
+
+The LEARNER said these sentences:
+{numbered}
+
+Which ONE sentence does this: {clause}
+The learner must actually do it in that sentence. A sentence that only makes it seem likely, or that is about something else, does not count, and neither does anything the ASSISTANT said.
+Answer with the sentence number only, or NONE if no sentence does it.'''
+    response = _llm_chat(messages=[{'role': 'user', 'content': prompt}], options=JUDGE_OPTS, cache_key='judge')
+    text = strip_think_tags(response['message']['content']).strip()
+    number = re.search(r'\d+', text)
+    if text.upper().startswith('NONE') or not number or int(number.group()) > len(sentences):
+        return 0
+    return int(number.group())
+
+
+def _met_across_turns(conversation: list, done_when: str, language: str) -> tuple:
+    """A multi-clause goal refused on the latest message, re-checked with each
+    clause creditable to any message since the task began. In play a learner
+    gave the fallback, then the reason, and was refused a third time for the
+    half given a turn earlier (#88).
+
+    Judging the clauses on all the learner's messages joined together cleared
+    those refusals but passed 6 of 28 look-alikes that were failing before:
+    "Can I pay by card?" after a thank-you passed as "said goodbye". So a
+    clause needs a sentence the model can point to AND a yes from the usual
+    judge, on the latest message or on all of them (which sees a request taken
+    back), and the latest message must itself supply one clause: a task cannot
+    be completed by an unrelated remark.
+    """
+    context_str = '\n'.join(f"{m['role'].upper()}: {_one_line(m['content'])}" for m in conversation)
+    turns = [i for i, m in enumerate(conversation) if m['role'] == 'user']
+    sentences, turn_of = [], [None]
+    for i in turns:
+        for sentence in split_sentences(conversation[i]['content']):
+            sentences.append(sentence)
+            turn_of.append(i)
+    clauses = []
+    for part in _MULTI_CLAUSE.split(done_when):
+        part = part.strip().rstrip('.')
+        clauses.append((part if part.lower().startswith('learner') else 'Learner ' + part) + '.')
+
+    latest = conversation[turns[-1]]['content']
+    everything = ' '.join(conversation[i]['content'] for i in turns)
+
+    def judged(clause, said):
+        return _judge_verdict(_judge_prompt(context_str, said, clause, language), 'judge')
+
+    found = {}
+    for clause in clauses:
+        found[clause] = turn_of[_sentence_for(clause, sentences, context_str)]
+        if found[clause] is None:
+            # names the half still missing, not one already given
+            return False, judged(clause, latest)[1]
+    supplied = False
+    for clause in clauses:
+        met_now, why = judged(clause, latest)
+        supplied = supplied or (met_now and found[clause] == turns[-1])
+        if not met_now and not judged(clause, everything)[0]:
+            return False, why
+    return supplied, None
+
+
 def judge_llm(conversation: list, done_when: str, language: str='English',
               dropin: bool = False, said: str = '') -> tuple:
     """Use LLM to evaluate task completion, anchored on the learner's own message.
@@ -447,7 +514,8 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
     on AND exactly as the two reverted restructures did: unguarded, this turned
     eval case 15 ('asked for the bill AND asked to split it between two cards',
     learner said only 'Could I have the bill please?') into a false positive.
-    All clause-counting therefore stays with the context-aware pass alone.
+    All clause-counting therefore stays with context-aware passes; what a NO on
+    such a goal gets instead is _met_across_turns.
     """
     done_when = _with_list_note(done_when)
     last_user_idx = next((i for i in range(len(conversation) - 1, -1, -1) if conversation[i]['role'] == 'user'), len(conversation) - 1)
@@ -461,6 +529,11 @@ def judge_llm(conversation: list, done_when: str, language: str='English',
                       STATED_RULE if stated else ''), 'judge')
     if done and ' AND ' in done_when:
         done, reason = _every_clause(context_str, learner_msg, done_when, language)
+    in_task = conversation[:last_user_idx + 1]
+    if (not done and not dropin and _is_multi_clause(done_when)
+            and sum(m['role'] == 'user' for m in in_task) > 1):
+        done, missing = _met_across_turns(in_task, done_when, language)
+        reason = None if done else missing or reason
     check_yes = stated and _has_bare_answer(learner_msg)
     if ((done and not check_yes) or len(context) <= 1 or _is_multi_clause(done_when)
             or (dropin and not stated)):
