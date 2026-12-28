@@ -51,6 +51,24 @@ because it has no such dependency, and running it first meant the learner
 watched a spinner through the whole turn before any dialogue appeared —
 measured at 7.7-9.1s of silence out of a 9-11s turn (`7e312f0`).
 
+**In English, a plain check decides what is wrong** (`app/coach/check.py`, issue
+#88). Each sentence is sent to the 7B with one instruction — repeat it with only
+its mistakes fixed — and the difference between the two is read as ❌ → ✅
+bullets quoting the learner's words; a sentence repeated unchanged is correct.
+`COACH_SYS` asked one reply for a verdict, bullets, reasons and polish, and on
+whole turns it hid real errors under Level up and drilled rewrites of correct
+sentences. `COACH_SYS` still runs in English as the situation pass, and
+`app/coach/fit.py` keeps only what a grammar check cannot see from it: register
+(a bare command, slang to a stranger, stiffness to a friend, judged by the
+learner's own words and not by the reason the model gives) and Level up lines
+that keep the speaker and most of the words. Reasons are built from the change
+where it speaks for itself (an added article, question order) and asked for in a
+second short batch otherwise. Three or more errors in a sentence become one
+retype. **Japanese keeps the coach prompt and its nets**: the same check fixed 14
+of 51 dev errors there and changed 3 of 41 correct sentences. Its turns are now
+judged one sentence at a time, because one verdict per turn hid a second error
+and a net only overturns a clean verdict.
+
 English turns also run `apply_verbform_net`, which catches three verb-form
 shapes the coach prompt would not (OPEN-39): he/she/it + "don't", "did" plus a
 past form, and a past-time phrase with a present-tense verb from a closed
@@ -78,7 +96,7 @@ acceptable English request — only when stripping politeness words leaves both
 sides identical, so "explain me" -> "explain to me" stays a correction whatever
 its reason says.
 
-A fourth LLM call — a second opinion asking the model plainly whether the
+An earlier plain call — a second opinion asking the model whether the
 sentence is correct — was built and measured against that net, and **rejected
 despite scoring higher**: 58/60 against 50/60 on the recall probe. Asked
 plainly about a short reply, the model rewrites style and sometimes breaks it,
@@ -86,7 +104,10 @@ turning "Yes," into "Sure," and "No problem." into "No problems.", which is
 worse English than the learner wrote. The recall probe's clean arm was eight
 full sentences and did not contain that shape. The coach suite did, and caught
 it as case 72 falling 5/5 to 0/5. The lesson lives in the net's
-must-stay-quiet fixtures now.
+must-stay-quiet fixtures now. The check above was tried on that shape before it
+shipped: 90 short and casual replies ("Yes, please.", "No problem.", "Wanna grab
+a bite?"), 1 changed ("Me and my wife are…"). "Yes," → "Sure," cannot return,
+since a word the learner did not use is dropped by `_introduces_new_content`.
 
 The judge is a three-stage chain dispatched by `evaluate_task`, cheapest first:
 `judge_deterministic` (regex/stem match) → `judge_identifier_readback` (the goal
@@ -228,7 +249,7 @@ before retrieval existed.
 - `app/vocab_card/` — parsing the NPC's vocabulary card and deciding whether to show it (`card_rejected`); used by `app/cli/turns.py`, and by `call_actor` to ask for a card on another word (word tables in `tables.py`).
   A taught word is practised by USING it: after each learner turn, every due word the learner wrote (whole word or regular -s/-ed/-ing in English; as written, 2+ characters, in Japanese) gets one `times_correct`, unless the coach marked that phrase ❌ this turn. Three uses and it leaves the review list. The other is the warm-up quiz before a roleplay (§5), restored 2026-10-23.
 - `app/llm/` — lazy model loading (`_ensure_model`), `_llm_chat` (shared MLX chat wrapper), actor system prompts (`ACTOR_SYS`, `GREETING_SYS`), output `sanitize()`, `validate()`, `repair_actor_output()` (over-length truncation), `salvage_actor_output()` (drops closed yes/no questions, re-attaches vocab block), and `call_actor` (guaranteed never to return text that fails `validate()`).
-- `app/coach/` — `COACH_SYS` prompt, the optional `COACH_SITUATION` block, `filter_coach_output` post-processing, and the deterministic post-LLM nets that catch Japanese classes the model calls natural.
+- `app/coach/` — `check.py` (the plain English check, read as a diff), `fit.py` (what the situation pass and Level up may add), the `COACH_SYS` prompt, the optional `COACH_SITUATION` block, `filter_coach_output` post-processing, and the deterministic post-LLM nets that catch Japanese classes the model calls natural.
 - `app/judge.py` — `judge_deterministic`, `judge_identifier_readback`, `judge_llm`, and `evaluate_task` (the entry point chaining all three).
 - `app/session.py` — builds the actor/greeting system prompts (`build_actor_system_prompt`, `build_greeting_system_prompt`) and produces a turn.
 - `app/i18n.py` — UI string table and lookup (`t`), plus `scenario_name`/`scenario_place` translation accessors and `normalize_language`.
@@ -398,7 +419,8 @@ a fixed labelled case set per suite, scored against a floor, a drop fails the
 build. The suites gated by default (`dev/evals/eval_coach.py`,
 `eval_judge.py`, `eval_judgeturns.py`, `eval_actor.py`, `eval_moods.py`, `eval_rawactor.py`,
 `eval_coachreason.py`, `eval_coachrecall.py`, `eval_explain.py`,
-`eval_jarecall.py`, `eval_jalength.py`, `eval_jalearner.py`, `eval_dropin.py`)
+`eval_jarecall.py`, `eval_jalength.py`, `eval_jalearner.py`,
+`eval_coachturns.py`, `eval_dropin.py`)
 are scored against `dev/fixtures/eval_baselines.json`. `eval_dropin.py`
 rule-grades every drop-in's opening line in English and Japanese (script, at
 most 2 sentences, an anchor word, never the main NPC's name) and the main
@@ -444,6 +466,14 @@ Read it WITH its clean arm, never alone: recall is trivially raised by
 correcting everything, and the design that scored BEST on it is the one that
 had to be reverted (see the turn-order section). That clean arm is eight full
 sentences and has already proven too narrow once.
+
+`dev/evals/eval_coachturns.py` is the only coach suite that sends a turn as a
+session does: two or three sentences, some correct, with a situation line. It
+scores the drills themselves — a bullet that fixes no listed error is a wrong
+drill — so it reads precision directly, along with recall and the errors left
+under Level up. The issue #88 playtest inputs are its `dev` rows; the gate reads
+the `test` rows, written before the fix, and gates the correct turns that were
+flagged on their own count.
 
 `dev/evals/eval_coachreason.py` reads the part of the coach's output that
 `eval_coach.py` never looks at: the bracketed **reason** beside a correction.

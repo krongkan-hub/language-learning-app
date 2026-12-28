@@ -5,7 +5,7 @@ See BACKLOG OPEN-07 and OPEN-10.
 """
 import re
 from ..verdict import is_clean_verdict
-from ..tables.japanese import (_BARE_TIME_WORDS, _DE_ACTION_STEMS,
+from ..tables.japanese import (_BARE_TIME_WORDS, _CARRIED, _DE_ACTION_STEMS,
                                _DE_ACTION_SURU, _JA_PERSON_NOUNS,
                                _JA_PLACE_NOUNS, _NI_PARTNER_SURU,
                                _NI_TARGET_VERBS, _RESIDENCE_PLACES, _TIME_NI_OK,
@@ -51,7 +51,7 @@ _DE_ACTION_ERROR = re.compile(
     '(?P<stem>(?:(?:' + '|'.join(_DE_ACTION_SURU) + ')' + _SURU_TAIL
     + '|' + '|'.join(_DE_ACTION_STEMS) + ')'
     '(?:い(?:ます|ました|ません|る|た))?)'
-    '(?=\\s*$|[。、！？!?」』\\s]|よ|ね|か)')
+    '(?=\\s*$|[。、！？!?」』\\s]|よ|ね|か|つもり|予定)')
 
 
 _BARE_TIME_NI_ERROR = re.compile(
@@ -77,6 +77,16 @@ _GA_REQUEST_ERROR = re.compile(
     + ''.join(f'(?<!{e})' for e in _GA_AGENT_ENDINGS) + 'が'
     '(?P<verb>' + '|'.join(_GA_REQUEST_VERBS) + ')'
     '(?P<tail>ください|くださいませんか|もらえますか|もらえませんか|いただけますか|いただけませんか)')
+
+
+# 紙の時刻表がください, 学生証が持っています (issue #88): the thing asked for or
+# carried takes を. ください only as the request itself, never くださいました.
+_GA_KUDASAI_ERROR = re.compile(
+    '(?P<noun>[^\\s、。「」『』！？!?・をはがにでともへや]{1,12})'
+    + ''.join(f'(?<!{e})' for e in _GA_AGENT_ENDINGS) + 'が(?P<verb>ください)(?!ま)')
+_GA_CARRY_ERROR = re.compile(
+    '(?P<noun>[^\\s、。「」『』！？!?・をはがにでともへや]{0,8}(?:' + '|'.join(_CARRIED) + '))が'
+    '(?P<verb>持って(?:います|いません|いました|いる|いない|きました|行きます))')
 
 
 def _clause_or_pair(user_input: str, start: int, word: str) -> tuple:
@@ -136,6 +146,13 @@ def apply_particle_net(feedback: str, user_input: str, language: str) -> str:
         wrong, right = _quote_through(user_input, match, f'{noun}を{verb}{tail}')
         return (f'💡 Feedback:\n- ❌ "{wrong}" → ✅ "{right}" '
                 f'(頼んでいる動作の対象は「を」で示します)')
+
+    for pattern, reason in ((_GA_KUDASAI_ERROR, '頼むものは「を」で示します'),
+                            (_GA_CARRY_ERROR, '「持つ」の対象は「を」で示します')):
+        match = pattern.search(user_input)
+        if match:
+            noun, verb = match.group('noun'), match.group('verb')
+            return f'💡 Feedback:\n- ❌ "{noun}が{verb}" → ✅ "{noun}を{verb}" ({reason})'
 
     match = _DE_ACTION_ERROR.search(user_input)
     if match:

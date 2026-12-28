@@ -2,6 +2,7 @@
 import re
 from typing import Optional
 
+from . import check, fit
 from ..llm import _llm_chat, _llm_chat_many, strip_think_tags, find_wrong_script
 from .filters import _normalize_phrase, filter_coach_output
 from .nets import (apply_adjective_form_net, apply_apology_net, apply_article_net,
@@ -106,7 +107,8 @@ _ADDITIVE_NETS = {
 # so a correct sentence the model leaves alone is never touched here.
 _AUTHORITATIVE_NETS = {
     'Japanese': ('apply_ja_verb_net', 'apply_adjective_form_net', 'apply_marking_net',
-                 'apply_tense_net', 'apply_giving_net', 'apply_keigo_net'),
+                 'apply_tense_net', 'apply_giving_net', 'apply_keigo_net',
+                 'apply_conjugation_net'),
 }
 
 
@@ -190,57 +192,39 @@ def _coach_passes(passes: list, language: str) -> list:
     More than one pass goes to the model as ONE batch (client._llm_chat_many):
     the passes are independent, and run one after another they were most of
     the coach's time on a long or situated turn."""
-    requests = [_coach_request(text, language, situation) for text, situation in passes]
-    if len(requests) == 1:
-        messages, cache_key = requests[0]
-        raws = [_llm_chat(messages=messages, options=COACH_OPTS,
-                          cache_key=cache_key)['message']['content']]
-    else:
-        raws = _llm_chat_many(requests, COACH_OPTS)
+    raws = _ask([_coach_request(text, language, situation) for text, situation in passes],
+                COACH_OPTS)
     return [coach_feedback(strip_think_tags(raw).strip(), text, language,
                            promote_fit=bool(situation))
             for raw, (text, situation) in zip(raws, passes)]
 
-
-# Clause boundaries an English learner's sentence actually has. Deliberately
-# coarse: a wider pattern that also cut at `that`, `which`, `as soon as` and
-# `before` was measured and scored identically — 18/27 either way — while
-# making more model calls and more subjectless fragments, so the extra reach
-# bought nothing. Recorded in OPEN-48 rather than shipped.
-_EN_CLAUSE_SPLIT = re.compile(
-    r',?\s+(?=\b(?:and|but|so|because|then|although|though|while)\b)|,\s+',
-    re.IGNORECASE)
-
-# Below this, splitting has nothing to buy: short sentences score 27/27 whole.
-_SPLIT_ABOVE_WORDS = 12
 
 # Japanese has no spaces to count, so length is characters. The short arm of
 # eval_jalength.py is at most 16 characters and scores 36/36 whole.
 _JA_SPLIT_ABOVE_CHARS = 20
 
 
-def _grammar_units(user_input: str, language: str) -> list:
-    """The pieces the grammar pass should judge separately.
+_JA_SENTENCE = re.compile('[^。！？!?]+[。！？!?]*')
 
-    The same error scores 27/27 alone in a short sentence and 12/27 unchanged
-    inside a long one, with 15 of those misses called "Perfectly natural!"
-    Cutting the long sentence at its clause boundaries and coaching each piece
-    takes that to 18/27 with the clean arm untouched at 18/18 — the same lever
-    that took OPEN-40's translations from 16% to 8% by asking one line at a
-    time. See BACKLOG OPEN-48.
 
-    Japanese is cut at 、 only. Measured by eval_jalength.py: the classes a
-    net covers hold at full marks in a long sentence, since a net does not
-    read length, but the one class left to the model alone — な-adjective +
-    の — goes 6/6 short to 0/6 long, the English effect exactly.
+def _grammar_units(user_input: str) -> list:
+    """The pieces of a Japanese turn the grammar pass should judge separately.
+
+    One sentence at a time: a turn judged whole came back "nothing to fix"
+    with two errors in it, because a verdict is given once per reply and a net
+    only overturns a clean one (issue #88, eval_coachturns.py). A long sentence
+    is cut again at 、 — な-adjective + の goes 6/6 short to 0/6 long
+    (eval_jalength.py, BACKLOG OPEN-48).
     """
-    if language == 'Japanese':
-        if len(user_input) <= _JA_SPLIT_ABOVE_CHARS:
-            return [user_input]
+    units = []
+    for sentence in _JA_SENTENCE.findall(user_input):
+        if len(sentence) <= _JA_SPLIT_ABOVE_CHARS:
+            units.append(sentence.strip())
+            continue
         # A short piece (「昨日」) is joined to the next rather than dropped:
         # every character of the turn must reach some pass.
         parts, carry = [], ''
-        for piece in user_input.split('、'):
+        for piece in sentence.split('、'):
             piece = carry + piece.strip()
             if len(piece) < 5:
                 carry = piece + '、'
@@ -249,12 +233,8 @@ def _grammar_units(user_input: str, language: str) -> list:
             carry = ''
         if carry and parts:
             parts[-1] += '、' + carry.rstrip('、')
-        return parts or [user_input]
-    if language != 'English' or len(user_input.split()) <= _SPLIT_ABOVE_WORDS:
-        return [user_input]
-    parts = [p.strip(' ,') for p in _EN_CLAUSE_SPLIT.split(user_input)]
-    parts = [p for p in parts if len(p.split()) >= 3]
-    return parts or [user_input]
+        units.extend(parts or [sentence.strip()])
+    return [u for u in units if u] or [user_input]
 
 
 def _key(phrase: str) -> str:
@@ -307,6 +287,13 @@ def _merge_many(blocks: list, language: str) -> str:
                 continue
             quoted.add(said)
             bullets.append(line)
+    if bullets:
+        # Polish on words just corrected is the correction again, or a second
+        # answer to it.
+        level_up = '\n'.join(
+            line for line in level_up.split('\n')
+            if not any(q and (q in _key(line) or _key(line.split('→')[0].strip(' -"')) in q)
+                       for q in quoted))
     suffix = f'\n\n⬆️ Level up:\n{level_up}' if level_up else ''
     if not bullets:
         return localize_clean_verdict('💡 Feedback: Perfectly natural!', language) + suffix
@@ -320,26 +307,100 @@ def _split_level_up(block: str) -> tuple:
     return (parts[0], '', parts[1].strip()) if len(parts) == 2 else (block, '', '')
 
 
+# At most six grammar passes: a turn is a few sentences.
+_MAX_UNITS = 6
+
+
+def _capped(units: list, joiner: str) -> list:
+    """No more than _MAX_UNITS pieces; the last one carries the rest."""
+    return units[:_MAX_UNITS - 1] + [joiner.join(units[_MAX_UNITS - 1:])] \
+        if len(units) > _MAX_UNITS else units
+
+
+def _ask(requests: list, options: dict) -> list:
+    if len(requests) == 1:
+        messages, cache_key = requests[0]
+        return [_llm_chat(messages=messages, options=options,
+                          cache_key=cache_key)['message']['content']]
+    return _llm_chat_many(requests, options)
+
+
+def _english_bullets(sentence: str, reply: str) -> list:
+    """[[wrong, right, reason]] for one checked sentence, in sentence order.
+
+    The nets run too: they catch what the check left, and where both fix the
+    same words the net's reason is lent to the check's bullet."""
+    found = [[wrong, right, ''] for wrong, right in check.corrections(sentence, reply)]
+    for wrong, right, reason in check.net_corrections(
+            coach_feedback(_CLEAN, sentence, 'English')):
+        span = _span(sentence.lower(), wrong.lower())
+        same = [f for f in found if span and (theirs := _span(sentence.lower(), f[0].lower()))
+                and theirs[0] < span[1] and span[0] < theirs[1]]
+        if not same:
+            found.append([wrong, right, reason])
+        elif right.lower() in same[0][1].lower() and not same[0][2]:
+            same[0][2] = reason
+    return sorted(found, key=lambda f: sentence.lower().find(f[0].lower()))
+
+
+def _coach_english(user_input: str, situation: Optional[str]) -> str:
+    """The plain check (check.py) decides what is wrong; the situation pass
+    adds only what a check of grammar cannot see: register, and Level up."""
+    units = _capped(check.sentences(user_input), ' ') or [user_input]
+    requests = [check.check_request(unit) for unit in units]
+    if situation:
+        requests.append(_coach_request(user_input, 'English', situation))
+    replies = [strip_think_tags(r).strip() for r in _ask(requests, check.CHECK_OPTS)]
+
+    per_unit = [_english_bullets(unit, reply) for unit, reply in zip(units, replies)]
+    unexplained = [b for bullets in per_unit for b in bullets if not b[2]]
+    for bullet in unexplained:
+        bullet[2] = check.known_reason(bullet[0], bullet[1])
+    unexplained = [b for b in unexplained if not b[2]]
+    if unexplained:
+        reasons = _ask([check.reason_request(b[0], b[1]) for b in unexplained], check.REASON_OPTS)
+        for bullet, reason in zip(unexplained, reasons):
+            bullet[2] = check.clean_reason(reason, bullet[1])
+
+    fixes = [f for unit, bullets in zip(units, per_unit) for f in check.joined(unit, bullets)]
+    level_up = ''
+    if situation:
+        raw = coach_feedback(replies[-1], user_input, 'English', promote_fit=True)
+        extra, level_up = fit.english(raw, user_input, [f[0] for f in fixes], situation)
+        fixes += extra
+    lines = [f'- ❌ "{wrong}" → ✅ "{right}"' + (f' ({reason})' if reason else '')
+             for wrong, right, reason in fixes]
+    head = '💡 Feedback:\n' + '\n'.join(lines) if lines else _CLEAN
+    return head + (f'\n\n⬆️ Level up:\n{level_up}' if level_up else '')
+
+
 def call_coach(user_input: str, language: str, situation: Optional[str] = None) -> str:
     """Get language feedback on the learner's message.
 
     `situation` is optional: without it the coach judges language only, which is
     what every caller that has no scenario to hand should get.
 
-    With one, the work is split across TWO calls rather than one prompt that
-    does both jobs. Measured on twelve sentences at three iterations, the
-    situation block costs the single-call coach a quarter of its grammar
-    recall — 30/36 without it, 21/36 with it, replicated — while the clean arm
-    does not move at all, so it is recall lost for nothing. Two rewordings of
-    the block recovered 3 of the 9 and no more. Judging grammar in a context
-    that never mentions the situation restores the full 30/36, and the
-    situation pass still flags register at 6/6, so the feature promote_fit
-    depends on is intact. See BACKLOG OPEN-47.
+    Grammar and situation are separate calls whatever the language. Measured on
+    twelve sentences at three iterations, the situation block costs a
+    single-call coach a quarter of its grammar recall — 30/36 without it, 21/36
+    with it, replicated. See BACKLOG OPEN-47.
     """
-    # At most six clause passes: a turn is a few sentences.
-    passes = [(unit, None) for unit in _grammar_units(user_input, language)[:6]]
+    if language == 'English':
+        return _coach_english(user_input, situation)
+    passes = [(unit, None) for unit in _capped(_grammar_units(user_input), '')]
     if situation:
-        # Appropriateness reads the whole sentence: a greeting, a thank-you or
-        # a register that clashes is a property of the turn, not of a clause.
+        # Appropriateness reads the whole turn: a greeting, a thank-you or a
+        # register that clashes is a property of the turn, not of a clause.
         passes.append((user_input, situation))
-    return _merge_many(_coach_passes(passes, language), language)
+    blocks = [fit.ja_level_up(block) for block in _coach_passes(passes, language)]
+    if situation:
+        blocks[-1] = fit.japanese(blocks[-1], situation)
+    return _merge_many(blocks, language)
+
+
+def coach_requests(language: str, situation: Optional[str]) -> list:
+    """The prompts the next turn's coach will share, for the background
+    prefill: (messages, cache_key), the learner's words left empty."""
+    grammar = check.check_request('') if language == 'English' else \
+        _coach_request('', language, None)
+    return [grammar] + ([_coach_request('', language, situation)] if situation else [])
