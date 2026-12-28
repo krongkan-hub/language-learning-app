@@ -12,7 +12,7 @@ from typing import Optional, Callable
 from .client import DEBUG
 from .guards import (SENTENCE_BREAK, split_sentences, validate, sentence_rejection_reason, invites_reply,
                      presupposes_a_request,
-                     is_closed_question, find_wrong_script, sanitize,
+                     is_closed_question, is_question, find_wrong_script, sanitize,
                      open_service_questions)
 from .vocab import (match_vocab_block, match_vocab_fields, strip_vocab_block)
 from .prompts import (FALLBACK_ACTOR_LINE, FALLBACK_ACTOR_LINE_JA,
@@ -22,58 +22,6 @@ from .prompts import (FALLBACK_ACTOR_LINE, FALLBACK_ACTOR_LINE_JA,
 
 
 ACTOR_OPTS = {'temperature': 0.6, 'max_tokens': 200}
-
-# Goals whose premise the NPC has to create. Generous on purpose — see the
-# reasoning in build_task_setup_block.
-
-
-_NEEDS_PREMISE = re.compile(
-    r'\b(sold\s*out|unavailab\w*|out\s+of\s+stock|wrong|mismatch\w*|error|'
-    r'overcharg\w*|missing|broken|damag\w*|delay\w*|late|cancel\w*|refund\w*|'
-    r'discrepanc\w*|incorrect|declin\w*|expir\w*|complain\w*|apolog\w*|'
-    r'substitut\w*|alternativ\w*|unfortunate\w*|problem|issue|fault|defect\w*|'
-    r"not\s+work\w*|doesn'?t\s+work|no\s+longer|closed|full|overbook\w*|"
-    r'shortage|limit\w*|restrict\w*|denied|refus\w*|charge\w*|fee\w*|surcharge|'
-    r'dispute|short|spoil\w*|cold|overcooked|undercooked|noisy|noise|dirty|'
-    r'replac\w*|swap|exchange|redo|remake|compensat\w*|waive\w*|'
-    r'lost|stolen|forgot\w*|stuck|leak\w*|smell\w*|allerg\w*)\b',
-    re.IGNORECASE)
-
-
-def build_task_setup_block(task) -> str:
-    """Task-awareness slot for the actor/greeting prompt.
-
-    The actor is otherwise decoupled from the task judge, so an objective that
-    presupposes a situation the NPC must create (an item out of stock, a wrong
-    order, a billing error) would never get set up — the learner is left
-    reacting to a premise nobody stated. This tells the actor to enact that
-    premise in its OWN turn when the current goal needs it. The judge never
-    sees this; it only shapes dialogue.
-    """
-    is_reactive = getattr(task, 'reactive', False)
-    scene_hint = getattr(task, 'scene_hint', '')
-
-    if not is_reactive and not scene_hint:
-        return "" # Do not leak the learner's goal to the NPC if the NPC doesn't need to set up anything.
-
-    # The block only ever asks the NPC to enact a PROBLEM, so on a goal that
-    # names none it instructs nothing while spending 1,099 characters of
-    # "HIGHEST PRIORITY" attention — and that is not free (BACKLOG OPEN-21).
-    #
-    # A scene_hint always keeps the block: an ambient condition only the NPC can
-    # establish cannot be inferred from the goal. Otherwise the goal must name
-    # something to enact. The vocabulary is DELIBERATELY GENEROUS — a false
-    # positive costs some attention, a false negative leaves a learner reacting
-    # to a premise nobody stated.
-    if is_reactive and not scene_hint and not _NEEDS_PREMISE.search(
-            f"{getattr(task, 'goal', '')} {getattr(task, 'done_when', '')}"):
-        return ""
-
-    base = f'''SET THE SCENE FIRST — HIGHEST PRIORITY THIS TURN, ABOVE VOCABULARY COACHING: the learner is secretly working toward this goal, which they can see and you normally can't: "{task.goal} — specifically, {task.done_when}" Read it carefully. If the goal has the learner REACTING to a problem — their order being unavailable or sold out, a wrong or mismatched order, a price or billing error, a policy limit, a discrepancy, or a difficult question — then that problem only exists if YOU make it happen. When it applies, you MUST state that problem plainly and concretely in your OWN dialogue THIS turn, even if the learner's request sounds perfectly routine: name the exact thing they just asked for and tell them what's wrong with it (e.g. if they order a specific item and the goal is about unavailability → "I'm so sorry, we've just run out of [item] today"), or ask them the difficult question, then offer alternatives or let them react. Do NOT quietly fulfil the request as if the problem weren't there, and do NOT wait for the learner to invent the premise.'''
-    
-    if scene_hint:
-        base += f" ONE MORE THING: this goal has the learner reacting to an ambient condition of the setting itself, not to their order — namely, {scene_hint} That condition is not real unless YOU put it in the scene, so weave it into your OWN dialogue THIS turn as a plain, matter-of-fact part of greeting or serving them — make it observably true so the learner has something concrete and already-established to point to. Do NOT flag it as a problem yourself, apologise for it, or tell the learner to react to it; just let it be evidently the case in the scene."
-    return base
 
 # The actor is told to label the third vocab field `encourage:`, but it
 # frequently writes `encouragement:` and occasionally misspells it outright
@@ -111,6 +59,27 @@ def repair_actor_output(text: str, max_sentences: int = 3) -> str:
     if vocab_block:
         return f"{truncated_spoken}\n\n{vocab_block}"
     return truncated_spoken
+
+_CONTENT = re.compile(r'[a-z]{4,}|\d+|[\u4e00-\u9fff\u30a0-\u30ff]')
+
+
+def tells(sentence: str, premise: str) -> bool:
+    """Is `sentence` the model's own wording of the authored `premise`?"""
+    said = set(_CONTENT.findall(sentence.lower()))
+    return bool(said) and 2 * len(said & set(_CONTENT.findall(premise.lower()))) >= len(said)
+
+
+def with_premise(text: str, premise: str, language: str = '', max_sentences: int = 3) -> str:
+    """An assembled turn that says `premise`: stream_actor's rule for a turn
+    that was not streamed (the one after a skip)."""
+    vocab_match = match_vocab_block(text)
+    kept = [s for s in split_sentences(strip_vocab_block(text)) if not tells(s, premise)]
+    lead = [s for s in kept[:1] if not invites_reply(s)]
+    said = lead + split_sentences(premise)
+    if not any(is_question(s) for s in said):
+        said += [s for s in kept if invites_reply(s)][:max(0, max_sentences - len(said))]
+    joiner = '' if language == 'Japanese' else ' '
+    return joiner.join(said) + (f'\n\n{vocab_match.group(0).strip()}' if vocab_match else '')
 
 _salvage_q_idx = 0
 
@@ -319,6 +288,7 @@ def stream_actor(
     language: str = '',
     trace: Optional[list] = None,
     open_questions: bool = True,
+    premise: str = '',
 ) -> str:
     """Stream actor response sentence-by-sentence, checking each sentence against validation rules.
 
@@ -331,14 +301,34 @@ def stream_actor(
     "Is this your suitcase?" is the line, and whom a canned service question
     ("What else can I do for you?") would turn into staff.
 
+    `premise` is a line the NPC must say this turn (Task.premise). It is said
+    as authored, after at most one sentence of the model's own: in place of the
+    model's wording of it when there is one, and unprompted when there is not.
+    The 7B left it out of about a third of the turns that told it to say it.
+
     `language` is optional and defaults to no script check, matching `validate`.
     """
     emitted_sentences = []
+    premise_said = False
     dropped_closed = []           # yes/no questions dropped for that reason alone
     has_question = False
     processed_sentence_count = 0
     raw_text = ""
     vocab_part = ""
+
+    def show(sentence: str):
+        emitted_sentences.append(sentence)
+        if trace is not None:
+            trace.append({'sentence': sentence, 'fate': 'shown'})
+        if callback:
+            callback(sentence)
+
+    def say_premise():
+        nonlocal premise_said, has_question
+        premise_said = True
+        for s in split_sentences(premise):
+            show(s)
+            has_question = has_question or is_question(s)
 
     def process_spoken(spoken_chunk: str, is_final: bool = False):
         nonlocal processed_sentence_count, has_question
@@ -361,6 +351,17 @@ def stream_actor(
             sanitized_cand = open_service_questions(sanitize(cand, speaker=speaker), language)
             if not sanitized_cand:
                 continue
+
+            if premise:
+                own_wording = tells(sanitized_cand, premise)
+                if not premise_said and (own_wording or emitted_sentences
+                                         or invites_reply(sanitized_cand)):
+                    say_premise()
+                if own_wording or premise_said and (has_question
+                                                    or not invites_reply(sanitized_cand)):
+                    if trace is not None:
+                        trace.append({'sentence': sanitized_cand, 'fate': 'gave way to the premise'})
+                    continue
 
             # Same rules, same code as `validate`: a sentence the assembled
             # turn would be rejected for must never be shown, and a sentence
@@ -388,14 +389,9 @@ def stream_actor(
                     trace.append({'sentence': sanitized_cand, 'fate': 'last slot kept for a question'})
                 continue
 
-            emitted_sentences.append(sanitized_cand)
-            if trace is not None:
-                trace.append({'sentence': sanitized_cand, 'fate': 'shown'})
             if cand_has_q:
                 has_question = True
-
-            if callback:
-                callback(sanitized_cand)
+            show(sanitized_cand)
 
     def _consume(gen):
         """Accumulate a streamed turn, emitting each finished sentence.
@@ -457,6 +453,8 @@ def stream_actor(
             vocab_part = ""
 
         process_spoken(spoken_part, is_final=True)
+        if premise and emitted_sentences and not premise_said:
+            say_premise()
         if trace is not None:
             # what the model wrote, whole: a card cut off mid-block reads as
             # "no card" everywhere downstream (#38)
@@ -466,6 +464,8 @@ def stream_actor(
         if DEBUG:
             print(f"stream_actor exception: {e}")
         fallback_text = call_actor(messages, system_prompt, speaker=speaker, max_sentences=max_sentences, cache_key=cache_key, language=language)
+        if premise:
+            fallback_text = with_premise(fallback_text, premise, language, max_sentences)
         if callback and not emitted_sentences:
             spoken_only = strip_vocab_block(fallback_text)
             fb_sentences = split_sentences(spoken_only)
@@ -475,6 +475,8 @@ def stream_actor(
 
     if not emitted_sentences:
         fallback_text = call_actor(messages, system_prompt, speaker=speaker, max_sentences=max_sentences, cache_key=cache_key, language=language)
+        if premise:
+            fallback_text = with_premise(fallback_text, premise, language, max_sentences)
         if callback:
             spoken_only = strip_vocab_block(fallback_text)
             fb_sentences = split_sentences(spoken_only)
@@ -482,7 +484,8 @@ def stream_actor(
                 callback(s)
         return fallback_text
 
-    if open_questions and not has_question and len(emitted_sentences) < max_sentences:
+    # a premise is itself something to react to: no canned question after it
+    if open_questions and not premise and not has_question and len(emitted_sentences) < max_sentences:
         salvage_q = _closing_question(dropped_closed, language)
         if trace is not None:
             trace.append({'opened_up' if dropped_closed and salvage_q not in SALVAGE_QUESTIONS + SALVAGE_QUESTIONS_JA

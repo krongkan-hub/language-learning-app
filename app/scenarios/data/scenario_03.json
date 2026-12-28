@@ -857,7 +857,11 @@
           "hint": "何かをすすめられました。丁寧に断って、ちゃんとした理由を言いましょう。"
         }
       },
-      "thread": "ordering"
+      "thread": "ordering",
+      "premise": {
+        "English": "I'd recommend our caramel crunch latte today, it's very sweet and creamy.",
+        "Japanese": "今日のおすすめはキャラメルクランチラテです。とても甘くてクリーミーですよ。"
+      }
     },
     {
       "goal": "Weigh up two drinks, then pick one",
@@ -905,7 +909,11 @@
           "hint": "聞き逃したところがあります。どの部分か具体的に言って、もう一度言ってもらいましょう。"
         }
       },
-      "thread": "general"
+      "thread": "general",
+      "premise": {
+        "English": "For that one, it's either a single-origin pour-over or the house blend on the batch brewer, whichever suits you.",
+        "Japanese": "それでしたら、シングルオリジンのハンドドリップか、バッチブリューのハウスブレンドになります。"
+      }
     },
     {
       "goal": "Explain that you're in a hurry without sounding rude",
@@ -969,7 +977,11 @@
           "hint": "あなたは違う考えです。きつくならないように伝えて、理由も言いましょう。"
         }
       },
-      "thread": "stay"
+      "thread": "stay",
+      "premise": {
+        "English": "If you ask me, adding milk ruins good coffee. Nobody should do it.",
+        "Japanese": "正直に言うと、ミルクを入れるとおいしいコーヒーが台無しです。入れないほうがいいですよ。"
+      }
     },
     {
       "goal": "Keep the small talk going",
@@ -985,7 +997,11 @@
           "hint": "相手が軽く話しかけてきました。答えてから、こちらからも話を返しましょう。"
         }
       },
-      "thread": "stay"
+      "thread": "stay",
+      "premise": {
+        "English": "What a day. It hasn't stopped raining since I opened this morning.",
+        "Japanese": "今日は大変な天気ですね。朝お店を開けてから、ずっと雨が降っています。"
+      }
     },
     {
       "goal": "Negotiate when your order isn't available",
@@ -1001,7 +1017,11 @@
           "hint": "欲しいサイズや飲み物が品切れです。代わりの物と比べて、どちらか一つに決めましょう。"
         }
       },
-      "thread": "ordering"
+      "thread": "ordering",
+      "premise": {
+        "English": "We've run out of large cups today, and the cold brew is sold out too.",
+        "Japanese": "今日はもう、ラージサイズのカップとコールドブリューを切らしています。"
+      }
     },
     {
       "goal": "Dispute a billing mistake",
@@ -1017,7 +1037,11 @@
           "hint": "注文していない物の料金を取られました。何が間違っているか正確に伝えて、直してもらいましょう。"
         }
       },
-      "thread": "problems"
+      "thread": "problems",
+      "premise": {
+        "English": "That comes to 14 dollars: the latte, and two blueberry muffins.",
+        "Japanese": "お会計は1,400円です。ラテと、ブルーベリーマフィンが2つですね。"
+      }
     },
     {
       "goal": "Escalate after the first fix wasn't enough",
@@ -1033,7 +1057,11 @@
           "hint": "最初の対応では足りませんでした。引き下がらずに、なぜ最初の提案では解決しないのか説明しましょう。"
         }
       },
-      "thread": "problems"
+      "thread": "problems",
+      "premise": {
+        "English": "For the trouble with your drink, all I can offer is a ten percent coupon for next time.",
+        "Japanese": "お飲み物の件ですが、次回使える10パーセント割引券をお渡しすることしかできません。"
+      }
     },
     {
       "goal": "Persuade them to make an off-menu request",

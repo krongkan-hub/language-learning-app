@@ -55,7 +55,11 @@
           "hint": "担当者の低い査定額に丁寧に異議を伝えましょう。"
         }
       },
-      "thread": "dispute"
+      "thread": "dispute",
+      "premise": {
+        "English": "We have reviewed your claim, and we can only pay 400 dollars of the 2,000.",
+        "Japanese": "請求を審査しましたが、20万円のうち4万円しかお支払いできません。"
+      }
     },
     {
       "goal": "Use the word 'deductible'",
@@ -109,7 +113,11 @@
           "hint": "損害が補償対象の事故によって直接生じた理由を説明しましょう。"
         }
       },
-      "thread": "dispute"
+      "thread": "dispute",
+      "premise": {
+        "English": "We believe this damage was there before your policy started, so it isn't covered.",
+        "Japanese": "この損害はご契約の前からあったと考えられるので、保険の対象になりません。"
+      }
     },
     {
       "goal": "Ask for clarification on specific policy wording",
@@ -505,7 +513,11 @@
           "hint": "大幅な減価償却による差し引きに異議を伝えましょう。"
         }
       },
-      "thread": "dispute"
+      "thread": "dispute",
+      "premise": {
+        "English": "Your equipment is five years old, so we take off 70 percent of its value.",
+        "Japanese": "機器は5年前のものなので、価値から70パーセントを差し引きます。"
+      }
     },
     {
       "goal": "Provide secondary repair quote from certified independent contractor",
@@ -649,7 +661,11 @@
           "hint": "メンテナンスの記録を見せて、手入れを怠ったという指摘に反論しましょう。"
         }
       },
-      "thread": "dispute"
+      "thread": "dispute",
+      "premise": {
+        "English": "In our view, the storm damage happened because the roof was not maintained.",
+        "Japanese": "当社の見解では、嵐の被害は屋根の手入れ不足が原因です。"
+      }
     },
     {
       "goal": "Ask if total loss valuation includes local sales tax and registration fees",
@@ -729,7 +745,11 @@
           "hint": "一般的な価格ではなく鑑定額で評価すべきだと主張しましょう。"
         }
       },
-      "thread": "dispute"
+      "thread": "dispute",
+      "premise": {
+        "English": "We used the standard catalog price for your antique clock: 300 dollars.",
+        "Japanese": "アンティークの時計は、標準カタログの価格で3万円と評価しました。"
+      }
     },
     {
       "goal": "State that emergency water removal team was dispatched immediately",

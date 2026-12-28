@@ -174,7 +174,11 @@
           "hint": "一番近い別のバス路線を係員に聞いてみましょう。"
         }
       },
-      "thread": "disruption"
+      "thread": "disruption",
+      "premise": {
+        "English": "The 10:15 bus is cancelled because of the road works.",
+        "Japanese": "道路工事のため、10時15分のバスは運休になりました。"
+      }
     },
     {
       "goal": "Ask how long transfer window validity lasts after tapping card",

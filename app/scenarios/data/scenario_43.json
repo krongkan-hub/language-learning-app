@@ -172,7 +172,11 @@
           "hint": "予約番号を手作業で確認してもらうよう頼みましょう。"
         }
       },
-      "thread": "entry"
+      "thread": "entry",
+      "premise": {
+        "English": "The gate can't read the QR code on your ticket.",
+        "Japanese": "お客様のチケットのQRコードが、ゲートで読み取れません。"
+      }
     },
     {
       "goal": "Ask if outside food and reusable water bottles are permitted inside",
@@ -567,7 +571,11 @@
           "hint": "電子リストバンドをリセットしてもらうよう頼みましょう。"
         }
       },
-      "thread": "rides"
+      "thread": "rides",
+      "premise": {
+        "English": "The scanner is showing an error for your fast pass wristband.",
+        "Japanese": "ファストパスのリストバンドが、読み取り機でエラーになっています。"
+      }
     },
     {
       "goal": "Ask about wheelchair accessible queue lines for major attractions",

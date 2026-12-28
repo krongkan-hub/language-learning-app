@@ -75,6 +75,13 @@ class SceneSpec:
         return hashlib.sha1(canon.encode('utf-8')).hexdigest()[:10]
 
 
+def complication_text(text: str, language: str) -> str:
+    """A complication as the language being practised puts it: told in English
+    that the express was sold out, a Japanese ticket clerk still sold 特急."""
+    return next((e.translations.get(language, text) for e in PARTS.events.values()
+                 if e.text == text), text)
+
+
 def default_spec(archetype: str) -> SceneSpec:
     """The composition that equals the legacy scenario: its own place,
     role and complications."""

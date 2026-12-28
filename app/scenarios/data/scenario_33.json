@@ -174,7 +174,11 @@
           "hint": "作業を終わらせるための代わりの変換継手がないか聞いてみましょう。"
         }
       },
-      "thread": "plumbing"
+      "thread": "plumbing",
+      "premise": {
+        "English": "We're out of that pipe size at the moment.",
+        "Japanese": "そのサイズのパイプは、今、在庫を切らしています。"
+      }
     },
     {
       "goal": "Ask for safety gear recommendations when operating power saws",

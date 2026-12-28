@@ -173,7 +173,11 @@
           "hint": "似た性能の別の機種がないか聞いてみましょう。"
         }
       },
-      "thread": "deal"
+      "thread": "deal",
+      "premise": {
+        "English": "The TV you picked is out of stock in our warehouse.",
+        "Japanese": "お選びのテレビは、倉庫に在庫がありません。"
+      }
     },
     {
       "goal": "Ask if older TV trade-in recycling program is available",

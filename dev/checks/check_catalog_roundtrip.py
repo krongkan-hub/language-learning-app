@@ -44,6 +44,7 @@ def canonical_blob() -> str:
                 'scene_hint': t.scene_hint,
                 'phase': t.phase,
                 'reactive': t.reactive,
+                'premise': t.premise,
                 'vocab_translations': getattr(t, 'vocab_translations', {}) or {},
             } for t in s.tasks],
         })

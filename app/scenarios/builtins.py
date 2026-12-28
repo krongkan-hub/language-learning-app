@@ -35,6 +35,7 @@ def load_scenarios() -> List[Scenario]:
                     vocab_translations=t.get("vocab_translations", {}),
                     translations=t.get("translations", {}),
                     thread=t.get("thread", ""),
+                    premise=t.get("premise", {}),
                 )
                 for t in data["tasks"]
             ]

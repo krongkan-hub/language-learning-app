@@ -126,7 +126,11 @@
           "hint": "「お手伝いしたいのですが…」と残念な気持ちを表してから、短く丁寧に理由を伝えましょう。"
         }
       },
-      "thread": "favors"
+      "thread": "favors",
+      "premise": {
+        "English": "I'm away next weekend, and I need someone to water my plants.",
+        "Japanese": "来週末は留守にするので、植物に水をやってくれる人を探しているんです。"
+      }
     },
     {
       "goal": "Negotiate moving personal items and shoe racks out of the shared hallway",
@@ -190,7 +194,11 @@
           "hint": "言い訳をせずに自分の責任を認め、手作りのお菓子など気持ちのこもったものを差し出しましょう。"
         }
       },
-      "thread": "noise"
+      "thread": "noise",
+      "premise": {
+        "English": "You had quite a party last Saturday, didn't you? I could hear it until two.",
+        "Japanese": "先週の土曜日のパーティー、すごかったですね。2時まで聞こえていましたよ。"
+      }
     },
     {
       "goal": "Ask Alex if they could collect your mail while you are away on business",
@@ -261,7 +269,11 @@
           "hint": "スペースやプライバシーの限界を、きっぱりと、でも礼儀正しく説明しましょう。"
         }
       },
-      "thread": "favors"
+      "thread": "favors",
+      "premise": {
+        "English": "I'm short of space, so I'd like to keep my old sofa at your place for a while.",
+        "Japanese": "うちは狭いので、古いソファをしばらくそちらに置かせてほしいんです。"
+      }
     },
     {
       "goal": "Ask Alex for recommendations for a reliable local plumber or handyman",
@@ -546,7 +558,11 @@
           "hint": "平日の夜に寝室の壁の近くで大きな声で練習するのは困ると、丁寧に伝えましょう。"
         }
       },
-      "thread": "noise"
+      "thread": "noise",
+      "premise": {
+        "English": "I'd like to hold my choir practice in the common lounge, late in the evening.",
+        "Japanese": "夜遅くに、共用ラウンジで合唱の練習をしたいんです。"
+      }
     },
     {
       "goal": "Resolve disagreement over shared basement storage cage boundaries",
@@ -610,7 +626,11 @@
           "hint": "アレックスが夜勤をしていると聞いて、週末の掃除の時間を調整しましょう。"
         }
       },
-      "thread": "noise"
+      "thread": "noise",
+      "premise": {
+        "English": "Your vacuum cleaner wakes me up every morning.",
+        "Japanese": "毎朝、そちらの掃除機の音で目が覚めるんです。"
+      }
     },
     {
       "goal": "Address misplaced trash bags left in hallway near elevator doors",
@@ -642,7 +662,11 @@
           "hint": "アレックスにお礼を言って、家の修理用にはしごや踏み台を貸してくれるという申し出を受けましょう。"
         }
       },
-      "thread": "favors"
+      "thread": "favors",
+      "premise": {
+        "English": "For that light bulb, I have a tall step stool you can borrow.",
+        "Japanese": "電球を替えるんですね。高い踏み台があるので、貸しますよ。"
+      }
     },
     {
       "goal": "Confirm receipt of spare apartment key left with Alex for emergency",
@@ -674,7 +698,11 @@
           "hint": "ペンキのにおいについて知らせてくれたことにお礼を言い、廊下の換気について尋ねましょう。"
         }
       },
-      "thread": "building"
+      "thread": "building",
+      "premise": {
+        "English": "I'm having my apartment painted this week, so there will be a strong smell.",
+        "Japanese": "今週、うちの部屋の壁を塗り替えるので、においが強いと思います。"
+      }
     },
     {
       "goal": "Coordinate timing for joint hallway carpet steam cleaning service",

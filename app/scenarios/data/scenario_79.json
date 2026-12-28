@@ -195,7 +195,11 @@
           "hint": "鑑定額が購入の申し込み価格に届かない場合の解決策を提案しましょう。"
         }
       },
-      "thread": "closing"
+      "thread": "closing",
+      "premise": {
+        "English": "The appraisal came back lower than the price: 380,000 against 410,000.",
+        "Japanese": "鑑定額が購入価格より低く出ました。価格の4,100万円に対して3,800万円です。"
+      }
     },
     {
       "goal": "Use the word 'underwriting'",
@@ -551,7 +555,11 @@
           "hint": "必要のない追加料金を断りましょう。"
         }
       },
-      "thread": "fees"
+      "thread": "fees",
+      "premise": {
+        "English": "The quote includes credit life insurance, at 60 dollars a month.",
+        "Japanese": "お見積もりには、月6千円の信用生命保険が含まれています。"
+      }
     },
     {
       "goal": "Inquire if self-employment income requires two full years of tax returns",
@@ -679,7 +687,11 @@
           "hint": "権原調査の料金に意見を言いましょう。"
         }
       },
-      "thread": "fees"
+      "thread": "fees",
+      "premise": {
+        "English": "The title search fee is 900 dollars.",
+        "Japanese": "権利調査の費用は9万円です。"
+      }
     },
     {
       "goal": "Clarify whether loan application fee is refundable if underwriting fails",
@@ -759,7 +771,11 @@
           "hint": "連帯保証人の条件に反論しましょう。"
         }
       },
-      "thread": "application"
+      "thread": "application",
+      "premise": {
+        "English": "For this loan, we need someone to co-sign with you.",
+        "Japanese": "このローンには連帯保証人が必要です。"
+      }
     },
     {
       "goal": "Ask if private mortgage insurance drops automatically at eighty percent loan-to-value",

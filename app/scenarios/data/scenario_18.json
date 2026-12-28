@@ -140,7 +140,11 @@
           "hint": "最初の結果が悪かった後、メッセージをどう改善したか説明しましょう。"
         }
       },
-      "thread": "experience"
+      "thread": "experience",
+      "premise": {
+        "English": "This campaign from last year performed badly: only half a percent clicked. What happened?",
+        "Japanese": "去年のこのキャンペーンは成果が悪く、クリック率は0.5パーセントでした。何があったのですか。"
+      }
     },
     {
       "goal": "Ask about annual marketing budget allocation across channels",
@@ -172,7 +176,11 @@
           "hint": "デザイン側の意見とデータに基づくコピーのバランスをどう取るか話しましょう。"
         }
       },
-      "thread": "experience"
+      "thread": "experience",
+      "premise": {
+        "English": "What do you do when the designers and the copywriters disagree?",
+        "Japanese": "デザイナーとコピーライターの意見が合わないとき、どうしますか。"
+      }
     },
     {
       "goal": "Ask about cross-departmental collaboration with product and sales teams",
@@ -534,7 +542,11 @@
           "hint": "顧客の声を見直して、ポジショニングを方向転換する方法について話しましょう。"
         }
       },
-      "thread": "brand"
+      "thread": "brand",
+      "premise": {
+        "English": "Suppose the product launch fails. How would you change the message?",
+        "Japanese": "商品の発売が失敗したとします。メッセージをどう変えますか。"
+      }
     },
     {
       "goal": "Discuss strategies for building influencer partnership affiliate programs",
@@ -742,7 +754,11 @@
           "hint": "キーワード順位の下落の調査、技術的な検索エンジン最適化、コンテンツの更新について説明しましょう。"
         }
       },
-      "thread": "channels"
+      "thread": "channels",
+      "premise": {
+        "English": "Our traffic from search has dropped by 30 percent. How would you approach that?",
+        "Japanese": "当社は検索からのアクセスが30パーセント減りました。どう取り組みますか。"
+      }
     },
     {
       "goal": "Clarify campaign ROI calculations questioned by executive leadership",
@@ -758,7 +774,11 @@
           "hint": "売上の貢献度の指標とキャンペーンの費用の数字を分けて説明しましょう。"
         }
       },
-      "thread": "analytics"
+      "thread": "analytics",
+      "premise": {
+        "English": "Our directors don't believe the return figures in your campaign report. How did you get them?",
+        "Japanese": "役員が、キャンペーン報告書の投資効果の数字を疑っています。どうやって計算したのですか。"
+      }
     },
     {
       "goal": "Defend your proposed marketing channel budget distribution across quarters",
@@ -774,7 +794,11 @@
           "hint": "広告予算をテレビからデジタル動画に移す理由を説明しましょう。"
         }
       },
-      "thread": "channels"
+      "thread": "channels",
+      "premise": {
+        "English": "You put 60 percent of the budget into digital video. Why so much, and why cut TV?",
+        "Japanese": "予算の60パーセントをデジタル動画に使っていますね。なぜそんなに多いのですか。"
+      }
     },
     {
       "goal": "Address interviewer critique regarding high customer acquisition costs",
@@ -790,7 +814,11 @@
           "hint": "広告のターゲティングを改善し、見込み客1件あたりの獲得単価を下げる方法を説明しましょう。"
         }
       },
-      "thread": "analytics"
+      "thread": "analytics",
+      "premise": {
+        "English": "Your cost for each new customer looks very high to me.",
+        "Japanese": "新規顧客一人あたりの獲得費用が、とても高いように見えます。"
+      }
     },
     {
       "goal": "Explain how you would handle creative disagreements between design and copywriters",
@@ -806,7 +834,11 @@
           "hint": "A/Bテストのデータを使って、社内のクリエイティブ面の対立を解決する方法を説明しましょう。"
         }
       },
-      "thread": "experience"
+      "thread": "experience",
+      "premise": {
+        "English": "What would you do if a designer and a copywriter could not agree?",
+        "Japanese": "デザイナーとコピーライターがどうしても合意できなかったら、どうしますか。"
+      }
     },
     {
       "goal": "Respond to a scenario where a competitor launches an identical product campaign",
@@ -822,7 +854,11 @@
           "hint": "対抗するポジショニングの戦術と、自社だけの強みを打ち出す方法を詳しく説明しましょう。"
         }
       },
-      "thread": "brand"
+      "thread": "brand",
+      "premise": {
+        "English": "Imagine a competitor launches exactly the same product as ours next week. What do you do?",
+        "Japanese": "来週、競合他社がまったく同じ商品を発売したとします。どうしますか。"
+      }
     },
     {
       "goal": "Justify your recommendation for shifting marketing budget from print to digital",
@@ -854,7 +890,11 @@
           "hint": "自分が担った戦略的な方向づけと、実務的な作業を分けて説明しましょう。"
         }
       },
-      "thread": "experience"
+      "thread": "experience",
+      "premise": {
+        "English": "Your resume mentions a viral campaign. Were you leading it, or just part of the team?",
+        "Japanese": "履歴書に話題になったキャンペーンがありますね。リーダーでしたか、それともチームの一員でしたか。"
+      }
     },
     {
       "goal": "Respond to interviewer inquiry about managing underperforming marketing team members",
@@ -870,7 +910,11 @@
           "hint": "コーチング、業績目標、明確な重要指標の設定について説明しましょう。"
         }
       },
-      "thread": "experience"
+      "thread": "experience",
+      "premise": {
+        "English": "How do you manage someone on your team who is underperforming?",
+        "Japanese": "成果の出ない部下を、どうマネジメントしますか。"
+      }
     },
     {
       "goal": "Address concerns about adapting your marketing background to a B2B enterprise sales model",
@@ -886,7 +930,11 @@
           "hint": "大衆向けの広告から、アカウントベースドマーケティングへ重点を移す方法を説明しましょう。"
         }
       },
-      "thread": "experience"
+      "thread": "experience",
+      "premise": {
+        "English": "Your background is all consumer marketing, and we sell to businesses. That concerns me.",
+        "Japanese": "これまでは消費者向けのマーケティングだけですね。当社は法人向けなので、そこが心配です。"
+      }
     },
     {
       "goal": "Explain how you would recover from a social media post publishing error",
@@ -902,7 +950,11 @@
           "hint": "すぐに訂正する手順と、顧客への誠実なコミュニケーションについて説明しましょう。"
         }
       },
-      "thread": "brand"
+      "thread": "brand",
+      "premise": {
+        "English": "What would you do if you published a post with a serious mistake in it?",
+        "Japanese": "大きな間違いのある投稿を公開してしまったら、どうしますか。"
+      }
     },
     {
       "goal": "Respond to a question about your experience managing multi-million dollar ad budgets",
@@ -918,7 +970,11 @@
           "hint": "予算管理への責任感、予測の正確さ、キャンペーンの報告について強調しましょう。"
         }
       },
-      "thread": "experience"
+      "thread": "experience",
+      "premise": {
+        "English": "What is the largest ad budget you have managed?",
+        "Japanese": "これまでに管理した広告予算は、最大でいくらですか。"
+      }
     },
     {
       "goal": "Address interviewer feedback on your proposed target audience persona model",
@@ -934,7 +990,11 @@
           "hint": "二次的な市場調査をもとに、ペルソナの属性を見直しましょう。"
         }
       },
-      "thread": "analytics"
+      "thread": "analytics",
+      "premise": {
+        "English": "The customer persona you proposed feels too broad to me.",
+        "Japanese": "提案していただいた顧客ペルソナは、範囲が広すぎるように感じます。"
+      }
     },
     {
       "goal": "Describe your experience with email marketing automation platforms",

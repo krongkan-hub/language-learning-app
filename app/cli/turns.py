@@ -22,13 +22,15 @@ from ..i18n import dropin_speaker, scenario_speaker, t
 from ..judge import evaluate_task
 from ..llm import (DEBUG, MLX_ERRORS, call_actor, describe_llm_error, prefill,
                    sanitize, stop_prefill, stream_actor, strip_vocab_block, translate_hints)
+from ..llm.actor import with_premise
 from ..llm.guards import reads_as_chinese
 from ..scenarios.compose import PARTS
 from ..session import (ACTOR_MAX_SENTENCES, DROPIN_MAX_SENTENCES, GREETING_MAX_SENTENCES,
                        MAIN_SPEAKER, actor_view, build_actor_system_prompt,
                        build_dropin_note, build_dropin_system_prompt,
                        build_greeting_system_prompt,
-                       produce_actor_turn, produce_greeting_turn, speaker_of)
+                       pending_premise, produce_actor_turn, produce_greeting_turn,
+                       scene_note, speaker_of)
 from ..telemetry import tracer
 from ..vocab_card import _not_in_dialogue, extract_and_format_vocab, parse_vocab, words_used
 from .state import (AWAITING_INPUT, BUSY, DRILL, FINISHED, JAPANESE_SCRIPT,
@@ -90,11 +92,14 @@ def _run_scene_turn(sess: Session):
             _dropin_leaves(sess, skipped)
         speaker = sess.speaker_at(sess.task_idx)
         sess.emit('stage', name='replying', speaker=_label(sess, speaker))
-        raw = _traced('actor', produce_actor_turn, _actor_messages(sess, sess.task_idx),
+        note, premise = _scene(sess, speaker)
+        raw = _traced('actor', produce_actor_turn, _actor_messages(sess, sess.task_idx) + note,
                       _actor_system(sess, sess.task_idx),
                       speaker=sess.scenario.speaker, max_sentences=ACTOR_MAX_SENTENCES,
                       actor_fn=call_actor, language=sess.language,
                       cache_key=_actor_cache_key(sess.task_idx))
+        if premise:
+            raw = with_premise(raw, premise, sess.language)
         _deliver_actor_turn(sess, raw, speaker)
     except Exception as exc:
         _report(sess, exc)
@@ -402,15 +407,18 @@ def _run_turn(sess: Session, text: str):
         dropin = speaker != MAIN_SPEAKER
         label = _label(sess, speaker)
         sess.emit('stage', name='replying', speaker=label)
+        note, premise = _scene(sess, speaker)
         trace = [] if _TRACE_FILE else None
         raw = _traced('actor', produce_actor_turn,
-                      _actor_messages(sess, sess.task_idx), _actor_system(sess, sess.task_idx),
+                      _actor_messages(sess, sess.task_idx) + note,
+                      _actor_system(sess, sess.task_idx),
                       speaker=_label(sess, speaker, 'English') if dropin else sess.scenario.speaker,
                       max_sentences=DROPIN_MAX_SENTENCES if dropin else ACTOR_MAX_SENTENCES,
                       open_questions=not dropin,
                       actor_fn=stream_actor, cache_key=_actor_cache_key(sess.task_idx),
                       callback=lambda s: sess.emit('sentence', text=s, speaker=label),
-                      language=sess.language, **({'trace': trace} if trace is not None else {}))
+                      language=sess.language, premise=premise,
+                      **({'trace': trace} if trace is not None else {}))
         _write_trace(sess, trace)
         taught_now = _deliver_actor_turn(sess, raw, speaker)
 
@@ -430,12 +438,12 @@ def _run_turn(sess: Session, text: str):
 # into the prompt caches now and the turn only processes what was typed. The
 # first turn gains most: its coach prompts (~3,800 tokens) were cold.
 #
-# The NPC's system prompt opens with the current task's setup block, so a
-# task the learner completes changes the prompt from its first token and the
-# whole ~1,300-token prompt used to be rebuilt in the turn. Two actor cache
-# entries, by task parity, hold the prompt for the task being worked on AND
-# the one after it, both warmed: whichever way the judge decides, the actor
-# finds its prompt cached.
+# The next task can bring another prompt altogether (a drop-in's, the
+# wrap-up), so two actor cache entries, by task parity, hold the prompt for
+# the task being worked on AND the one after it, both warmed: whichever way
+# the judge decides, the actor finds its prompt cached. What depends on the
+# task otherwise (scene_note) goes after the learner's message, past the end
+# of anything that can be warmed.
 ACTOR_CACHE_KEYS = ('actor_even', 'actor_odd')
 
 
@@ -459,6 +467,17 @@ def _main_system(sess: Session, task_idx: int) -> str:
     return build_actor_system_prompt(sess.scenario, task, language=sess.language,
                                      mood=sess.mood, complication=sess.complication,
                                      review_words=sess.review_words)
+
+
+def _scene(sess: Session, speaker: str) -> tuple:
+    """(scene_note, premise to say) for the main NPC's turn. Nothing for a
+    drop-in, whose own brief is its scene, nor once the tasks are over."""
+    task = sess.current_task
+    if speaker != MAIN_SPEAKER or task is None:
+        return [], ''
+    own = [m for m in sess.messages if speaker_of(m) == MAIN_SPEAKER]
+    return (scene_note(task, own, sess.language, sess.complication),
+            pending_premise(task, own, sess.language))
 
 
 def _dropin_leaves(sess: Session, speaker: str):

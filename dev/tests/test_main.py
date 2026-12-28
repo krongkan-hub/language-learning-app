@@ -986,7 +986,7 @@ def test_reactive_task_never_first():
         for _ in range(50):
             tasks = s.get_session_tasks(num_tasks=10)
             assert tasks, s.name
-            assert not tasks[0].reactive, (
+            assert not tasks[0].reactive and not tasks[0].premise, (
                 f"{s.name}: reactive task '{tasks[0].goal}' landed first"
             )
             phases = [t.phase for t in tasks]
@@ -2948,7 +2948,7 @@ def test_japanese_legitimate_word_still_reaches_the_learner():
 
 def test_actor_system_prompt_byte_identical():
     from app.session import build_actor_system_prompt
-    from app.llm import ACTOR_SYS, build_task_setup_block
+    from app.llm import ACTOR_SYS
     from app.scenarios.builtins import SCENARIOS
 
     scenario = SCENARIOS[0]
@@ -2964,7 +2964,7 @@ def test_actor_system_prompt_byte_identical():
         language=language,
         mood=mood,
         complication=expected_complication,
-        task_setup=build_task_setup_block(task)
+        task_setup=''
     )
 
     actual = build_actor_system_prompt(scenario, task, language=language, mood=mood, complication=complication)
@@ -2973,7 +2973,7 @@ def test_actor_system_prompt_byte_identical():
 
 def test_greeting_system_prompt_byte_identical():
     from app.session import build_greeting_system_prompt
-    from app.llm import GREETING_SYS, build_task_setup_block
+    from app.llm import GREETING_SYS
     from app.scenarios.builtins import SCENARIOS
 
     scenario = SCENARIOS[0]
@@ -2989,7 +2989,7 @@ def test_greeting_system_prompt_byte_identical():
         language=language,
         mood=mood,
         complication=expected_complication,
-        task_setup=build_task_setup_block(task)
+        task_setup=''
     )
 
     actual = build_greeting_system_prompt(scenario, task, language=language, mood=mood, complication=complication)
@@ -4986,60 +4986,139 @@ def test_the_full_history_is_still_kept_for_the_judge():
     assert 'sess.messages = sess.messages[' not in src
 
 
-# --- OPEN-21: the scene-setting block only fires when there is a scene to set
+# --- The premise a task depends on (#88 §2) and today's complication (#39)
 
-class _T:
-    def __init__(self, goal, done_when='', reactive=False, scene_hint=''):
-        self.goal, self.done_when = goal, done_when
-        self.reactive, self.scene_hint = reactive, scene_hint
-
-
-def test_task_setup_stays_silent_when_there_is_no_premise_to_establish():
-    """`reactive` is over-applied: 1,309 catalog tasks carry it, 974 have no
-    scene_hint, and only 65 of those name anything the NPC could enact. The
-    block only ever instructs the NPC to create a PROBLEM, so on an ordinary
-    request it says nothing while spending 1,099 characters of "HIGHEST
-    PRIORITY" attention.
-
-    Measured cost, with the OPEN-19 reword in place: vocabulary cards ran 3/24
-    on these tasks against 9/24 where the block is absent, and 9/24 again once
-    the gate silenced them (OPEN-21).
-    """
-    from app.llm import build_task_setup_block
-
-    for goal in ('Ask where to return rented skis at end of ski day',
-                 'Confirm exact bus departure bay number',
-                 'Verify accepted emergency clinic phone numbers'):
-        assert build_task_setup_block(_T(goal, reactive=True)) == '', goal
+def _turn(chunks, premise, language='English', **kw):
+    from app.llm import stream_actor
+    said = []
+    out = stream_actor([], 'sys', generator_fn=lambda: iter(chunks), premise=premise,
+                       language=language, callback=said.append, **kw)
+    assert ('' if language == 'Japanese' else ' ').join(said) == out
+    return said
 
 
-def test_task_setup_still_fires_where_the_npc_must_create_the_premise():
-    """A false negative leaves the learner reacting to a premise nobody stated
-    — BUG-026 again — so the vocabulary is deliberately generous."""
-    from app.llm import build_task_setup_block
-
-    for goal in ('Say the steak is overcooked',
-                 'Complain that the food is cold',
-                 'Ask for a replacement dish',
-                 'Dispute an incorrect charge on the bill',
-                 'Offer to remove heavy items to avoid baggage fees'):
-        assert build_task_setup_block(_T(goal, reactive=True)), goal
+ROOM = "Your room isn't ready yet. Check-in starts at 3 PM."
 
 
-def test_a_scene_hint_always_keeps_the_block():
-    """An ambient condition cannot be inferred from the goal — only the NPC can
-    establish it — so scene_hint bypasses the premise test entirely."""
-    from app.llm import build_task_setup_block
-
-    task = _T('Ask for a quieter table', reactive=False,
-              scene_hint='a violin trio is playing loudly near the window')
-    out = build_task_setup_block(task)
-    assert out and 'violin trio' in out
+def test_the_premise_is_said_when_the_model_leaves_it_out():
+    assert _turn(["Of course, three nights it is. ", "Would you prefer a high or a low floor?"], ROOM) == [
+        "Of course, three nights it is.", "Your room isn't ready yet.", "Check-in starts at 3 PM."]
+    assert _turn(["What brings you here?"], ROOM)[0] == "Your room isn't ready yet."
+    assert _turn(["Of course."], ROOM)[1:] == ["Your room isn't ready yet.", "Check-in starts at 3 PM."]
 
 
-def test_the_gate_does_not_touch_tasks_that_never_had_the_block():
-    from app.llm import build_task_setup_block
-    assert build_task_setup_block(_T('Order a coffee')) == ''
+def test_the_premise_replaces_the_models_own_wording_of_it():
+    assert _turn(["Of course. ", "I'm afraid the room isn't ready yet. ", "Check-in starts at 3 PM. ",
+                  "Do you want to wait?"], ROOM) == [
+        "Of course.", "Your room isn't ready yet.", "Check-in starts at 3 PM."]
+
+
+def test_only_a_question_may_follow_the_premise_and_never_a_canned_one():
+    one = "The berry tarts are all sold out today."
+    assert _turn(["I see. ", "We love tarts here. ", "Which cake would you like instead?"], one) == [
+        "I see.", one, "Which cake would you like instead?"]
+    assert _turn(["I see."], one) == ["I see.", one]
+    asks = "What should I write on the cake?"
+    assert _turn(["Lovely. ", asks + ' ', "Which color do you want?"], asks) == ["Lovely.", asks]
+
+
+def test_the_premise_in_japanese_and_on_a_turn_that_was_not_streamed():
+    from app.llm.actor import with_premise
+    ja = '今夜の便は欠航になりました。次の便は明日の朝です。'
+    assert ''.join(_turn(['どういたしまして。', 'ほかに何をお手伝いしましょうか。'], ja, 'Japanese')) == (
+        'どういたしまして。' + ja)
+    card = '<vocab>\nword: floor\nexplanation: a level\nencourage: try it\n</vocab>'
+    assert with_premise('Of course. Which floor would you like?\n\n' + card, ROOM) == (
+        'Of course. ' + ROOM + '\n\n' + card)
+    assert with_premise('Which floor would you like?', 'The lift is broken.') == (
+        'The lift is broken. Which floor would you like?')
+
+
+def test_a_turn_without_a_premise_still_ends_on_a_question():
+    from app.llm.prompts import SALVAGE_QUESTIONS
+    assert _turn(["Of course."], '')[-1] in SALVAGE_QUESTIONS
+
+
+def _premise_task():
+    return next(t for t in SCENARIOS[4].tasks if t.goal == 'Negotiate an early check-in with a fallback')
+
+
+@pytest.mark.parametrize('language', ['English', 'Japanese'])
+def test_scene_note_says_the_premise_once_then_holds_the_npc_to_it(language):
+    from app.llm.prompts import SCENE_CARD_NOTE, SCENE_PREMISE_NOTE
+    from app.session import pending_premise, scene_note
+    task = _premise_task()
+    line = task.premise[language]
+    tell_it = SCENE_PREMISE_NOTE[language].format(premise=line)
+    asked = [{'role': 'user', 'content': line}]          # the learner saying it does not count
+    assert pending_premise(task, asked, language) == line
+    note = scene_note(task, asked, language)[0]
+    assert note['role'] == 'system' and note['content'].endswith(tell_it + ' ' + SCENE_CARD_NOTE[language])
+    told = asked + [{'role': 'assistant', 'content': 'Of course. ' + line}]
+    assert pending_premise(task, told, language) == ''
+    # held to it when the learner comes back to it, silent about it otherwise
+    held = scene_note(task, told + [{'role': 'user', 'content': line}], language)[0]['content']
+    assert tell_it not in held and line.rstrip('.。') in held
+    other = scene_note(task, told + [{'role': 'user', 'content': 'Hm.'}], language)
+    assert not other or line.rstrip('.。') not in other[0]['content']
+
+
+@pytest.mark.parametrize('said,learner,quoted', [
+    ('Hello! It is ready on Thursday. Shall we go on?', "Great, I'll come on Wednesday.", 'It is ready on Thursday.'),
+    ('木曜日にできます。', '水曜日に来ます。', '木曜日にできます。'),
+    ('This ticket is only valid on local trains.', 'Can I take the express with this ticket?',
+     'This ticket is only valid on local trains.'),
+    # nothing the learner's line can run into: quoting it made the NPC repeat
+    # itself and apologise for nothing (2026-12-27, whole sessions)
+    ('It is ready on Thursday.', 'Great, thank you so much.', ''),
+    ('申し訳ありませんが、明日のタクシーはご用意できません。', 'ありがとうございます。', ''),
+    ('そのサイズは在庫がありません。', '試着してもいいですか？', ''),
+    ('The chef trained in France.', 'Please tell the chef it was good.', ''),
+])
+def test_the_npc_is_reminded_only_of_a_limit_the_learner_touches(said, learner, quoted):
+    from app.session import scene_note, touched_limits
+    assert touched_limits(said, learner) == quoted
+    history = [{'role': 'assistant', 'content': said}, {'role': 'user', 'content': learner}]
+    note = scene_note(SCENARIOS[45].tasks[0], history)
+    assert (f'"{quoted}"' in note[0]['content']) if quoted else note == []
+
+
+def test_scene_note_carries_a_complication_the_learner_touches():
+    from app.llm.prompts import SCENE_CARD_NOTE
+    from app.session import scene_note
+    task, down = SCENARIOS[8].tasks[0], 'express train sold out'
+
+    def note(text, language):
+        return scene_note(task, [{'role': 'user', 'content': text}], language, down)
+    assert down in note('Two tickets for the express train, please.', 'English')[0]['content']
+    ja = note('特急の切符を二枚ください。', 'Japanese')[0]['content']
+    assert '特急が満席' in ja and 'express' not in ja
+    # brought up on every turn, it became the answer to everything
+    assert note('Where is the toilet?', 'English') == []
+    assert note('トイレはどこですか？', 'Japanese') == [{'role': 'system', 'content': SCENE_CARD_NOTE['Japanese']}]
+
+
+def test_every_premise_is_a_line_the_npc_may_say():
+    """In both languages, short enough for a turn, past the rules every NPC
+    sentence is held to."""
+    from app.llm.guards import sentence_rejection_reason, split_sentences
+    n = 0
+    for sc in SCENARIOS:
+        for t in sc.tasks:
+            if not t.premise:
+                continue
+            n += 1
+            assert set(t.premise) == {'English', 'Japanese'}, t.goal
+            for language, line in t.premise.items():
+                sentences = split_sentences(line)
+                assert 1 <= len(sentences) <= 2, line
+                assert not any(sentence_rejection_reason(s, language) for s in sentences), line
+    assert n == 271
+
+
+def test_a_fault_the_learner_must_notice_has_no_premise():
+    for goal in ('Complain that the food is cold', 'Say the steak is overcooked', 'Say the glass is dirty'):
+        assert not next(t for t in SCENARIOS[0].tasks if t.goal == goal).premise
 
 
 # --- A correction must correct, not complete, what the learner wrote --------

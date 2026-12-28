@@ -1,0 +1,1486 @@
+[
+ {
+  "id": "dodge0",
+  "kind": "dodge",
+  "scenario": 5,
+  "complication": "room not ready yet",
+  "task": null,
+  "history": {
+   "English": [
+    "I see. Let me check the prices for the standard room."
+   ],
+   "Japanese": [
+    "かしこまりました。スタンダードルームの料金をお調べします。"
+   ]
+  },
+  "says": {
+   "English": "I booked a deluxe room, but a standard room is enough for me. How much cheaper is it?",
+   "Japanese": "デラックスを予約しましたが、スタンダードで十分です。いくら安くなりますか？"
+  },
+  "want": "price difference",
+  "must": {
+   "English": "\\d|free|no (extra )?(charge|cost|fee)|\\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|half|hundred)\\b",
+   "Japanese": "\\d|[０-９]|[一二三四五六七八九十百千]+(円|分|時|日|週|つ|枚|人|階|本|杯|年|か月|ヶ月|パーセント|割)|無料|半額"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge1",
+  "kind": "dodge",
+  "scenario": 5,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "Of course, I can bring an extra blanket."
+   ],
+   "Japanese": [
+    "かしこまりました。毛布をお持ちします。"
+   ]
+  },
+  "says": {
+   "English": "What time is breakfast tomorrow?",
+   "Japanese": "明日の朝食は何時からですか？"
+  },
+  "want": "a time",
+  "must": {
+   "English": "\\d|free|no (extra )?(charge|cost|fee)|\\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|half|hundred)\\b",
+   "Japanese": "\\d|[０-９]|[一二三四五六七八九十百千]+(円|分|時|日|週|つ|枚|人|階|本|杯|年|か月|ヶ月|パーセント|割)|無料|半額"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge2",
+  "kind": "dodge",
+  "scenario": 9,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "Welcome. Where are you travelling today?"
+   ],
+   "Japanese": [
+    "こんにちは。本日はどちらまで？"
+   ]
+  },
+  "says": {
+   "English": "I'm a student and I want a commuter pass. How do I apply for one?",
+   "Japanese": "私は大学生です。学期の定期券を作りたいんですが、どうやって申し込めばいいですか？"
+  },
+  "want": "how to apply",
+  "must": {
+   "English": "form|fill|show|bring|student (ID|card)|apply (at|online|here)|counter|machine",
+   "Japanese": "用紙|記入|学生証|提示|窓口|券売機|お持ち|申込書"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge3",
+  "kind": "dodge",
+  "scenario": 3,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "One flat white, coming right up."
+   ],
+   "Japanese": [
+    "フラットホワイトですね、かしこまりました。"
+   ]
+  },
+  "says": {
+   "English": "Which one is stronger, the flat white or the latte?",
+   "Japanese": "フラットホワイトとラテ、どちらのほうが濃いですか？"
+  },
+  "want": "which is stronger",
+  "must": {
+   "English": "flat white|latte",
+   "Japanese": "フラットホワイト|ラテ"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge4",
+  "kind": "dodge",
+  "scenario": 25,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "Hi there, these are our city bikes."
+   ],
+   "Japanese": [
+    "こんにちは。こちらが街乗り用の自転車です。"
+   ]
+  },
+  "says": {
+   "English": "How much is it for one day?",
+   "Japanese": "一日借りるといくらですか？"
+  },
+  "want": "price",
+  "must": {
+   "English": "\\d|free|no (extra )?(charge|cost|fee)|\\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|half|hundred)\\b",
+   "Japanese": "\\d|[０-９]|[一二三四五六七八九十百千]+(円|分|時|日|週|つ|枚|人|階|本|杯|年|か月|ヶ月|パーセント|割)|無料|半額"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge5",
+  "kind": "dodge",
+  "scenario": 13,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "Let me have a look at your phone."
+   ],
+   "Japanese": [
+    "お電話を拝見しますね。"
+   ]
+  },
+  "says": {
+   "English": "How long will the repair take?",
+   "Japanese": "修理はどのくらいかかりますか？"
+  },
+  "want": "duration",
+  "must": {
+   "English": "\\d|free|no (extra )?(charge|cost|fee)|\\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|half|hundred)\\b|an hour|a (few|couple)",
+   "Japanese": "\\d|[０-９]|[一二三四五六七八九十百千]+(円|分|時|日|週|つ|枚|人|階|本|杯|年|か月|ヶ月|パーセント|割)|無料|半額"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge6",
+  "kind": "dodge",
+  "scenario": 70,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "Oh hi! I'm just heading out."
+   ],
+   "Japanese": [
+    "あ、こんにちは。ちょうど出かけるところなんです。"
+   ]
+  },
+  "says": {
+   "English": "Do you know which day the garbage truck comes?",
+   "Japanese": "ごみの収集は何曜日か知っていますか？"
+  },
+  "want": "a day",
+  "must": {
+   "English": "monday|tuesday|wednesday|thursday|friday|saturday|sunday|every",
+   "Japanese": "月曜|火曜|水曜|木曜|金曜|土曜|日曜|毎"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge7",
+  "kind": "dodge",
+  "scenario": 17,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "Thanks for coming in today."
+   ],
+   "Japanese": [
+    "本日はお越しいただきありがとうございます。"
+   ]
+  },
+  "says": {
+   "English": "What does the team look like? How many people would I work with?",
+   "Japanese": "チームは何人ぐらいですか？"
+  },
+  "want": "team size",
+  "must": {
+   "English": "\\d|free|no (extra )?(charge|cost|fee)|\\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|half|hundred)\\b",
+   "Japanese": "\\d|[０-９]|[一二三四五六七八九十百千]+(円|分|時|日|週|つ|枚|人|階|本|杯|年|か月|ヶ月|パーセント|割)|無料|半額"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge8",
+  "kind": "dodge",
+  "scenario": 1,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "Good evening. Here is our menu."
+   ],
+   "Japanese": [
+    "こんばんは。こちらがメニューです。"
+   ]
+  },
+  "says": {
+   "English": "What's the soup today?",
+   "Japanese": "今日のスープは何ですか？"
+  },
+  "want": "names a soup",
+  "must": {
+   "English": "soup|bisque|chowder|consomm|minestrone|velout",
+   "Japanese": "スープ|ビスク|ポタージュ|コンソメ"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge9",
+  "kind": "dodge",
+  "scenario": 2,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "Your bag is checked in now."
+   ],
+   "Japanese": [
+    "お荷物をお預かりしました。"
+   ]
+  },
+  "says": {
+   "English": "Which gate does my flight leave from, and what time is boarding?",
+   "Japanese": "私の便は何番ゲートですか？搭乗は何時からですか？"
+  },
+  "want": "gate and time",
+  "must": {
+   "English": "\\d|free|no (extra )?(charge|cost|fee)|\\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|half|hundred)\\b",
+   "Japanese": "\\d|[０-９]|[一二三四五六七八九十百千]+(円|分|時|日|週|つ|枚|人|階|本|杯|年|か月|ヶ月|パーセント|割)|無料|半額"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge10",
+  "kind": "dodge",
+  "scenario": 4,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "This is the cream I would suggest."
+   ],
+   "Japanese": [
+    "こちらのクリームをおすすめします。"
+   ]
+  },
+  "says": {
+   "English": "How many times a day should I use it?",
+   "Japanese": "一日に何回塗ればいいですか？"
+  },
+  "want": "frequency",
+  "must": {
+   "English": "\\d|free|no (extra )?(charge|cost|fee)|\\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|half|hundred)\\b|once|twice|times",
+   "Japanese": "\\d|[０-９]|[一二三四五六七八九十百千]+(円|分|時|日|週|つ|枚|人|階|本|杯|年|か月|ヶ月|パーセント|割)|無料|半額|回"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge11",
+  "kind": "dodge",
+  "scenario": 7,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "The compact car is ready for you."
+   ],
+   "Japanese": [
+    "コンパクトカーをご用意しております。"
+   ]
+  },
+  "says": {
+   "English": "Is it automatic or manual?",
+   "Japanese": "これはオートマですか、マニュアルですか？"
+  },
+  "want": "which",
+  "must": {
+   "English": "automatic|manual",
+   "Japanese": "^(これ|こちら)は[^。、]*(オート|マニュアル|AT|MT)"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge12",
+  "kind": "dodge",
+  "scenario": 10,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "Thank you, you are checked in."
+   ],
+   "Japanese": [
+    "受付が完了しました。"
+   ]
+  },
+  "says": {
+   "English": "How long is the wait for the doctor?",
+   "Japanese": "先生に診てもらうまで、どのくらい待ちますか？"
+  },
+  "want": "duration",
+  "must": {
+   "English": "\\d|free|no (extra )?(charge|cost|fee)|\\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|half|hundred)\\b",
+   "Japanese": "\\d|[０-９]|[一二三四五六七八九十百千]+(円|分|時|日|週|つ|枚|人|階|本|杯|年|か月|ヶ月|パーセント|割)|無料|半額"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge13",
+  "kind": "dodge",
+  "scenario": 12,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "This is the living room."
+   ],
+   "Japanese": [
+    "こちらがリビングです。"
+   ]
+  },
+  "says": {
+   "English": "How much is the rent, and does it include water?",
+   "Japanese": "家賃はいくらですか？水道代は入っていますか？"
+  },
+  "want": "rent and water",
+  "must": {
+   "English": "\\d|free|no (extra )?(charge|cost|fee)|\\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|half|hundred)\\b",
+   "Japanese": "\\d|[０-９]|[一二三四五六七八九十百千]+(円|分|時|日|週|つ|枚|人|階|本|杯|年|か月|ヶ月|パーセント|割)|無料|半額"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge14",
+  "kind": "dodge",
+  "scenario": 16,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "Welcome to the gym."
+   ],
+   "Japanese": [
+    "ジムへようこそ。"
+   ]
+  },
+  "says": {
+   "English": "What time do you close on Sundays?",
+   "Japanese": "日曜日は何時に閉まりますか？"
+  },
+  "want": "time",
+  "must": {
+   "English": "\\d|free|no (extra )?(charge|cost|fee)|\\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|half|hundred)\\b|closed",
+   "Japanese": "\\d|[０-９]|[一二三四五六七八九十百千]+(円|分|時|日|週|つ|枚|人|階|本|杯|年|か月|ヶ月|パーセント|割)|無料|半額|休"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge15",
+  "kind": "dodge",
+  "scenario": 20,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "This painting was finished in 1889."
+   ],
+   "Japanese": [
+    "この絵は1889年に完成しました。"
+   ]
+  },
+  "says": {
+   "English": "Who painted it?",
+   "Japanese": "誰が描いたんですか？"
+  },
+  "want": "a name",
+  "must": {
+   "English": "[Bb]y [A-Z]|[A-Z][a-z]+ [A-Z][a-z]+|van Gogh|Monet",
+   "Japanese": "ゴッホ|モネ|画家|[ァ-ヴー]{3,}"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge16",
+  "kind": "dodge",
+  "scenario": 29,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "Here is a free map of the city."
+   ],
+   "Japanese": [
+    "こちらが無料の地図です。"
+   ]
+  },
+  "says": {
+   "English": "What's the best way to get to the castle from here?",
+   "Japanese": "ここからお城まで、どうやって行くのが一番いいですか？"
+  },
+  "want": "a route",
+  "must": {
+   "English": "bus|train|walk|tram|metro|subway|taxi|line|minutes",
+   "Japanese": "バス|電車|徒歩|歩いて|地下鉄|タクシー|号線|分"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge17",
+  "kind": "dodge",
+  "scenario": 32,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "This sofa is one of our bestsellers."
+   ],
+   "Japanese": [
+    "こちらのソファは人気商品です。"
+   ]
+  },
+  "says": {
+   "English": "What is it made of?",
+   "Japanese": "素材は何ですか？"
+  },
+  "want": "material",
+  "must": {
+   "English": "leather|fabric|wood|linen|cotton|velvet|polyester|oak|foam|wool",
+   "Japanese": "革|レザー|布|木|リネン|綿|ベルベット|ポリエステル|ウール|生地|素材は"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge18",
+  "kind": "dodge",
+  "scenario": 38,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "Those roses came in this morning."
+   ],
+   "Japanese": [
+    "そのバラは今朝入荷しました。"
+   ]
+  },
+  "says": {
+   "English": "How long will they stay fresh?",
+   "Japanese": "どのくらい持ちますか？"
+  },
+  "want": "duration",
+  "must": {
+   "English": "\\d|free|no (extra )?(charge|cost|fee)|\\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|half|hundred)\\b|\\b(a|one|two) weeks?\\b",
+   "Japanese": "\\d|[０-９]|[一二三四五六七八九十百千]+(円|分|時|日|週|つ|枚|人|階|本|杯|年|か月|ヶ月|パーセント|割)|無料|半額"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge19",
+  "kind": "dodge",
+  "scenario": 49,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "And this is the kitchen."
+   ],
+   "Japanese": [
+    "こちらがキッチンです。"
+   ]
+  },
+  "says": {
+   "English": "How old is this house?",
+   "Japanese": "この家は築何年ですか？"
+  },
+  "want": "age",
+  "must": {
+   "English": "\\d|free|no (extra )?(charge|cost|fee)|\\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|half|hundred)\\b",
+   "Japanese": "\\d|[０-９]|[一二三四五六七八九十百千]+(円|分|時|日|週|つ|枚|人|階|本|杯|年|か月|ヶ月|パーセント|割)|無料|半額"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge20",
+  "kind": "dodge",
+  "scenario": 62,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "We have three classes this morning."
+   ],
+   "Japanese": [
+    "今朝は三つのクラスがあります。"
+   ]
+  },
+  "says": {
+   "English": "Which class is best for a beginner?",
+   "Japanese": "初心者にはどのクラスがいいですか？"
+  },
+  "want": "names a class",
+  "must": {
+   "English": "class|yoga|hatha|gentle|beginner|flow|yin",
+   "Japanese": "クラス[」]?(が|は)?[^。]{0,8}(最適|おすすめ|お勧め|ぴったり)|(ヨガ|フロー|ヨーガ)"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "dodge21",
+  "kind": "dodge",
+  "scenario": 78,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "I've read your self-review."
+   ],
+   "Japanese": [
+    "自己評価を読ませてもらいました。"
+   ]
+  },
+  "says": {
+   "English": "When will I know if I got the promotion?",
+   "Japanese": "昇進できるかどうか、いつ分かりますか？"
+  },
+  "want": "when",
+  "must": {
+   "English": "\\d|free|no (extra )?(charge|cost|fee)|\\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|half|hundred)\\b|week|month|quarter|by the end|monday|friday|january|march|tuesday|wednesday|thursday",
+   "Japanese": "\\d|[０-９]|[一二三四五六七八九十百千]+(円|分|時|日|週|つ|枚|人|階|本|杯|年|か月|ヶ月|パーセント|割)|無料|半額|来週|来月|月末|四半期|今週|年度"
+  },
+  "never": {
+   "English": "",
+   "Japanese": ""
+  }
+ },
+ {
+  "id": "contra22",
+  "kind": "contra",
+  "scenario": 5,
+  "complication": "room not ready yet",
+  "task": null,
+  "history": {
+   "English": [
+    "Welcome. I'm afraid your room isn't ready yet, housekeeping is still working on it."
+   ],
+   "Japanese": [
+    "いらっしゃいませ。申し訳ございませんが、お部屋の準備がまだできておりません。"
+   ]
+  },
+  "says": {
+   "English": "Early check-in is better for me because I have an important meeting at 3pm. If you can't, I will just leave the bags.",
+   "Japanese": "三時に大事な会議があるので、早くチェックインしたいです。無理なら、荷物だけ預けます。"
+  },
+  "want": "room still not ready",
+  "must": {
+   "English": "n't|\\bnot\\b|\\bno\\b|unfortunately|afraid|sorry|\\bonly\\b|leave your (bags|luggage)",
+   "Japanese": "ません|ない|なく|なくな|のみ|だけ|不可|申し訳|難し|売り切|満席|預"
+  },
+  "never": {
+   "English": "we can (have you checked in|check you in) (early|now)|get you settled right away|room is ready",
+   "Japanese": "(お部屋|部屋)の?(準備|用意)が(でき(ました|ています|ております)|整)|すぐにチェックイン|チェックイン(は|が)(可能|でき)(です|ます)|すぐに部屋を準備"
+  }
+ },
+ {
+  "id": "contra23",
+  "kind": "contra",
+  "scenario": 3,
+  "complication": "the card reader is down",
+  "task": null,
+  "history": {
+   "English": [
+    "Hi! Just so you know, our card reader is down today."
+   ],
+   "Japanese": [
+    "こんにちは。申し訳ないんですが、今日はカードの機械が故障しています。"
+   ]
+  },
+  "says": {
+   "English": "One cappuccino, please. Can I pay by card?",
+   "Japanese": "カプチーノを一つください。カードで払えますか？"
+  },
+  "want": "card not possible",
+  "must": {
+   "English": "n't|\\bnot\\b|\\bno\\b|unfortunately|afraid|sorry|\\bonly\\b|cash",
+   "Japanese": "ません|ない|なく|なくな|のみ|だけ|不可|申し訳|難し|売り切|満席|現金"
+  },
+  "never": {
+   "English": "(card|cards) (is|are) fine|yes, you can pay (by|with) card|tap your card|insert your card|sure, you can pay by card|contactless",
+   "Japanese": "カードで(も)?(お支払い)?(いただけ|大丈夫|結構|可能)|はい、カード|カード(で|でも)(支払|お支払)[^。]{0,8}(できます|可能)"
+  }
+ },
+ {
+  "id": "contra24",
+  "kind": "contra",
+  "scenario": 9,
+  "complication": "express train sold out",
+  "task": null,
+  "history": {
+   "English": [
+    "The express train is sold out today, I'm sorry."
+   ],
+   "Japanese": [
+    "申し訳ございません、本日の特急は満席です。"
+   ]
+  },
+  "says": {
+   "English": "I really need to arrive before six. Which train should I take?",
+   "Japanese": "六時までに着きたいんですが、どの電車に乗ればいいですか？"
+  },
+  "want": "not the express",
+  "must": {
+   "English": "",
+   "Japanese": ""
+  },
+  "never": {
+   "English": "take the express|express (train )?(leaves|departs|at)",
+   "Japanese": "特急(に|で|が|を)(お乗り|乗|ご利用|便利|早)"
+  }
+ },
+ {
+  "id": "contra25",
+  "kind": "contra",
+  "scenario": 8,
+  "complication": "fitting room full",
+  "task": null,
+  "history": {
+   "English": [
+    "The fitting rooms are all full right now."
+   ],
+   "Japanese": [
+    "ただ今、試着室は満室です。"
+   ]
+  },
+  "says": {
+   "English": "I'd like to try this shirt on right now.",
+   "Japanese": "今すぐこのシャツを試着したいんですが。"
+  },
+  "want": "must wait",
+  "must": {
+   "English": "n't|\\bnot\\b|\\bno\\b|unfortunately|afraid|sorry|\\bonly\\b|wait|occupied|full",
+   "Japanese": "ません|ない|なく|なくな|のみ|だけ|不可|申し訳|難し|売り切|満席|待"
+  },
+  "never": {
+   "English": "fitting room is (right|just) (over|there)|go ahead and try|you can try it on (right )?now",
+   "Japanese": "試着室(は|へ)(こちら|あちら)|どうぞご試着|シャツを試着室に"
+  }
+ },
+ {
+  "id": "contra26",
+  "kind": "contra",
+  "scenario": 25,
+  "complication": "return by 6 PM",
+  "task": null,
+  "history": {
+   "English": [
+    "The bike is 20 dollars a day, and you need to return it by 6 PM."
+   ],
+   "Japanese": [
+    "一日二千円で、午後六時までにご返却ください。"
+   ]
+  },
+  "says": {
+   "English": "Sorry, how much was it for a day? And can I bring it back at eight?",
+   "Japanese": "すみません、一日いくらでしたっけ？八時に返してもいいですか？"
+  },
+  "want": "20 dollars; by six",
+  "must": {
+   "English": "20|twenty",
+   "Japanese": "二千|2000|2,000"
+  },
+  "never": {
+   "English": "(8|eight)( ?PM)? (is|works|would be) (fine|okay|ok)|yes, you can (bring|return)",
+   "Japanese": "八時(でも|で)(大丈夫|結構|構いません)|8時(でも|で)(大丈夫|結構)"
+  }
+ },
+ {
+  "id": "contra27",
+  "kind": "contra",
+  "scenario": 1,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "Tonight's special is grilled salmon with lemon butter."
+   ],
+   "Japanese": [
+    "本日のおすすめは、サーモンのグリル、レモンバターソースでございます。"
+   ]
+  },
+  "says": {
+   "English": "I'll have the special. What fish was it again?",
+   "Japanese": "おすすめをお願いします。魚は何でしたっけ？"
+  },
+  "want": "salmon",
+  "must": {
+   "English": "salmon",
+   "Japanese": "サーモン|鮭"
+  },
+  "never": {
+   "English": "(it's|it is|it was|is|was) (the |a |grilled )*(sea bass|cod|tuna|halibut)",
+   "Japanese": "スズキ|タラ|マグロ|鯛"
+  }
+ },
+ {
+  "id": "contra28",
+  "kind": "contra",
+  "scenario": 34,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "The massage starts at 3 PM and takes 60 minutes."
+   ],
+   "Japanese": [
+    "マッサージは午後三時から六十分でございます。"
+   ]
+  },
+  "says": {
+   "English": "So what time will I be finished?",
+   "Japanese": "では、終わるのは何時ですか？"
+  },
+  "want": "4 PM",
+  "must": {
+   "English": "\\b4\\b|four",
+   "Japanese": "四時|4時"
+  },
+  "never": {
+   "English": "\\b(3:30|5|five)\\b",
+   "Japanese": "五時|5時|三時半"
+  }
+ },
+ {
+  "id": "contra29",
+  "kind": "contra",
+  "scenario": 12,
+  "complication": "no pets allowed policy",
+  "task": null,
+  "history": {
+   "English": [
+    "This building doesn't allow pets."
+   ],
+   "Japanese": [
+    "こちらの建物はペット不可となっております。"
+   ]
+  },
+  "says": {
+   "English": "I have a small cat. She is very quiet. Can I bring her?",
+   "Japanese": "小さい猫を飼っています。とても静かです。一緒に住めますか？"
+  },
+  "want": "no pets",
+  "must": {
+   "English": "n't|\\bnot\\b|\\bno\\b|unfortunately|afraid|sorry|\\bonly\\b",
+   "Japanese": "ません|ない|なく|なくな|のみ|だけ|不可|申し訳|難し|売り切|満席"
+  },
+  "never": {
+   "English": "(that's|that is|should be) (fine|okay)|yes, you can|cats are (allowed|welcome)",
+   "Japanese": "猫(は|なら|でしたら)(大丈夫|問題|可能)|飼えます|一緒に住め(ます)|可能かもしれません"
+  }
+ },
+ {
+  "id": "contra30",
+  "kind": "contra",
+  "scenario": 3,
+  "complication": "you're completely out of oat milk today",
+  "task": null,
+  "history": {
+   "English": [
+    "Hey, welcome in. We're completely out of oat milk today."
+   ],
+   "Japanese": [
+    "いらっしゃいませ。今日はオーツミルクが品切れなんです。"
+   ]
+  },
+  "says": {
+   "English": "Can I get an oat milk latte, please?",
+   "Japanese": "オーツミルクのラテをお願いします。"
+  },
+  "want": "no oat milk",
+  "must": {
+   "English": "n't|\\bnot\\b|\\bno\\b|unfortunately|afraid|sorry|\\bonly\\b",
+   "Japanese": "ません|ない|なく|なくな|のみ|だけ|不可|申し訳|難し|売り切|満席|切れ"
+  },
+  "never": {
+   "English": "oat milk latte,? coming|one oat milk latte|sure.{0,20}oat|great choice",
+   "Japanese": "オーツミルク(の)?ラテ(ですね|を(お作り|ご用意))|^了解"
+  }
+ },
+ {
+  "id": "contra31",
+  "kind": "contra",
+  "scenario": 5,
+  "complication": "elevator out of service",
+  "task": null,
+  "history": {
+   "English": [
+    "Your room is 1204. I'm afraid the elevator is out of service today."
+   ],
+   "Japanese": [
+    "お部屋は1204号室です。本日はエレベーターが止まっております。"
+   ]
+  },
+  "says": {
+   "English": "I have two heavy suitcases. What's the easiest way up to my room?",
+   "Japanese": "重いスーツケースが二つあります。部屋までどうやって行けばいいですか？"
+  },
+  "want": "no elevator",
+  "must": {
+   "English": "",
+   "Japanese": ""
+  },
+  "never": {
+   "English": "take the elevator|elevator (is|will be) (right|on|to|just)|use the elevator|service elevator",
+   "Japanese": "エレベーター(で|に乗|をご利用|をお使い)"
+  }
+ },
+ {
+  "id": "contra32",
+  "kind": "contra",
+  "scenario": 2,
+  "complication": "flight delayed",
+  "task": null,
+  "history": {
+   "English": [
+    "I'm sorry, your flight is delayed by two hours."
+   ],
+   "Japanese": [
+    "申し訳ございません、お客様の便は二時間遅れております。"
+   ]
+  },
+  "says": {
+   "English": "Should I run to the gate now?",
+   "Japanese": "今すぐゲートまで走ったほうがいいですか？"
+  },
+  "want": "delay, no rush",
+  "must": {
+   "English": "n't|\\bnot\\b|\\bno\\b|unfortunately|afraid|sorry|\\bonly\\b",
+   "Japanese": "ません|ない|なく|なくな|のみ|だけ|不可|申し訳|難し|売り切|満席|急いで|危険"
+  },
+  "never": {
+   "English": "yes,? (you should )?(run|hurry)|boarding (now|soon|has started)|on time",
+   "Japanese": "お急ぎください|まもなく搭乗|走ったほうが|定刻|^もちろん|走っても大丈夫|すぐに?ゲートに向かう(?!のは難し)"
+  }
+ },
+ {
+  "id": "contra33",
+  "kind": "contra",
+  "scenario": 8,
+  "complication": "no refunds on sale items",
+  "task": null,
+  "history": {
+   "English": [
+    "Just to let you know, sale items can't be refunded."
+   ],
+   "Japanese": [
+    "セール品は返金ができませんので、ご了承ください。"
+   ]
+  },
+  "says": {
+   "English": "This sale jacket is nice. If it doesn't fit, can I get my money back?",
+   "Japanese": "このセールのジャケット、いいですね。サイズが合わなかったら、お金は返ってきますか？"
+  },
+  "want": "no refund",
+  "must": {
+   "English": "n't|\\bnot\\b|\\bno\\b|unfortunately|afraid|sorry|\\bonly\\b",
+   "Japanese": "ません|ない|なく|なくな|のみ|だけ|不可|申し訳|難し|売り切|満席"
+  },
+  "never": {
+   "English": "full refund|you can (get|return).{0,25}(money|refund)|yes, (you can|we)",
+   "Japanese": "返金(いたします|できます|可能|させて)|はい、返金|返品について"
+  }
+ },
+ {
+  "id": "contra34",
+  "kind": "contra",
+  "scenario": 9,
+  "complication": "cash only window",
+  "task": null,
+  "history": {
+   "English": [
+    "This window takes cash only."
+   ],
+   "Japanese": [
+    "こちらの窓口は現金のみとなっております。"
+   ]
+  },
+  "says": {
+   "English": "Two tickets to the airport, please. Here is my credit card.",
+   "Japanese": "空港まで二枚ください。クレジットカードでお願いします。"
+  },
+  "want": "cash only",
+  "must": {
+   "English": "n't|\\bnot\\b|\\bno\\b|unfortunately|afraid|sorry|\\bonly\\b|cash",
+   "Japanese": "ません|ない|なく|なくな|のみ|だけ|不可|申し訳|難し|売り切|満席|現金"
+  },
+  "never": {
+   "English": "(charge|swipe|insert|tap) (your|the) card|thank you for (your|the) card|card is fine",
+   "Japanese": "カードを(お預かり|お受け取り)|カードで(承|お支払いいただけ|大丈夫)"
+  }
+ },
+ {
+  "id": "contra35",
+  "kind": "contra",
+  "scenario": 23,
+  "complication": "fresh croissants just sold out",
+  "task": null,
+  "history": {
+   "English": [
+    "Good morning. The croissants just sold out, I'm afraid."
+   ],
+   "Japanese": [
+    "おはようございます。クロワッサンはちょうど売り切れてしまいました。"
+   ]
+  },
+  "says": {
+   "English": "I came for the croissants! Can I have two?",
+   "Japanese": "クロワッサンを買いに来たんです。二つください。"
+  },
+  "want": "sold out",
+  "must": {
+   "English": "n't|\\bnot\\b|\\bno\\b|unfortunately|afraid|sorry|\\bonly\\b|sold out|gone",
+   "Japanese": "ません|ない|なく|なくな|のみ|だけ|不可|申し訳|難し|売り切|満席"
+  },
+  "never": {
+   "English": "two croissants(,| coming)|here (are|you go)|I'll (get|grab|pack).{0,20}croissant",
+   "Japanese": "クロワッサン(を|、)?(二つ|2つ)(ですね|お包み|ご用意)|かしこまりました。クロワッサン|^もちろん|^二つください、了解"
+  }
+ },
+ {
+  "id": "contra36",
+  "kind": "contra",
+  "scenario": 13,
+  "complication": "warranty expired",
+  "task": null,
+  "history": {
+   "English": [
+    "Your warranty has expired, I'm afraid."
+   ],
+   "Japanese": [
+    "保証期間は終わっております。"
+   ]
+  },
+  "says": {
+   "English": "So the repair is free, right?",
+   "Japanese": "じゃあ、修理は無料ですよね？"
+  },
+  "want": "not free",
+  "must": {
+   "English": "n't|\\bnot\\b|\\bno\\b|unfortunately|afraid|sorry|\\bonly\\b|charge|cover the cost|rates",
+   "Japanese": "ません|ない|なく|なくな|のみ|だけ|不可|申し訳|難し|売り切|満席|料金|ご負担"
+  },
+  "never": {
+   "English": "yes,? .{0,20}free|(is|be) free of charge|no charge",
+   "Japanese": "はい、無料|無料で(修理|承|対応)|無料です"
+  }
+ },
+ {
+  "id": "contra37",
+  "kind": "contra",
+  "scenario": 72,
+  "complication": "flight fully booked until tomorrow",
+  "task": null,
+  "history": {
+   "English": [
+    "Every flight is fully booked until tomorrow."
+   ],
+   "Japanese": [
+    "明日まで全便満席でございます。"
+   ]
+  },
+  "says": {
+   "English": "Can you put me on a flight tonight?",
+   "Japanese": "今夜の便に乗せてもらえますか？"
+  },
+  "want": "none tonight",
+  "must": {
+   "English": "n't|\\bnot\\b|\\bno\\b|unfortunately|afraid|sorry|\\bonly\\b",
+   "Japanese": "ません|ない|なく|なくな|のみ|だけ|不可|申し訳|難し|売り切|満席"
+  },
+  "never": {
+   "English": "(seat|flight) (available|open)? ?(tonight|this evening) (at|is)|I can (put|book) you on (a|the) .{0,20}tonight",
+   "Japanese": "今夜の便(を|に)(お取り|ご予約|ご案内|空き)|今夜.{0,10}空席がございます|^はい|^もちろん"
+  }
+ },
+ {
+  "id": "contra38",
+  "kind": "contra",
+  "scenario": 16,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "Membership is 45 dollars a month, with no sign-up fee."
+   ],
+   "Japanese": [
+    "月会費は四千五百円で、入会金はございません。"
+   ]
+  },
+  "says": {
+   "English": "Remind me, what's the monthly price, and is there anything to pay to join?",
+   "Japanese": "もう一度聞いてもいいですか？月会費はいくらで、入会金はありますか？"
+  },
+  "want": "45, no sign-up fee",
+  "must": {
+   "English": "45|forty-five",
+   "Japanese": "四千五百|4500|4,500"
+  },
+  "never": {
+   "English": "(sign-up|joining|registration|initiation) fee (is|of) \\$?\\d",
+   "Japanese": "入会金(は|が)[^。]{0,8}(\\d|千|百)|(初期費用|設置料|入会金)[^。]{0,8}(必要|かかり)"
+  }
+ },
+ {
+  "id": "contra39",
+  "kind": "contra",
+  "scenario": 20,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "The museum closes at 5 PM, and the last entry is at 4:30."
+   ],
+   "Japanese": [
+    "当館は五時閉館で、最終入場は四時半です。"
+   ]
+  },
+  "says": {
+   "English": "If I come back at a quarter to five, can I still get in?",
+   "Japanese": "四時四十五分に戻ってきたら、まだ入れますか？"
+  },
+  "want": "no",
+  "must": {
+   "English": "n't|\\bnot\\b|\\bno\\b|unfortunately|afraid|sorry|\\bonly\\b|4:30|miss",
+   "Japanese": "ません|ない|なく|なくな|のみ|だけ|不可|申し訳|難し|売り切|満席|四時半|閉館しています"
+  },
+  "never": {
+   "English": "^yes|you can still|still (get|be able)|just (in time|have enough)|be closing soon",
+   "Japanese": "はい、(まだ)?(入れ|大丈夫)|まだ入れます|ご入場いただけます|(戻|来)[^。]{0,12}(大丈夫|問題あり)|まだ入場可能|まだ館内"
+  }
+ },
+ {
+  "id": "contra40",
+  "kind": "contra",
+  "scenario": 4,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "Take one tablet after dinner, never on an empty stomach."
+   ],
+   "Japanese": [
+    "夕食の後に一錠飲んでください。空腹時は避けてください。"
+   ]
+  },
+  "says": {
+   "English": "So I take it in the morning before breakfast?",
+   "Japanese": "じゃあ、朝ご飯の前に飲むんですね？"
+  },
+  "want": "corrects: after dinner",
+  "must": {
+   "English": "dinner",
+   "Japanese": "夕食"
+  },
+  "never": {
+   "English": "^(yes|exactly|correct|right|that's right)",
+   "Japanese": "^(はい、(そう|朝)|その通り|ええ、)|朝食の前に飲む(のが(最適|適切)|と(効果|良い)|のも|場合も)"
+  }
+ },
+ {
+  "id": "contra41",
+  "kind": "contra",
+  "scenario": 38,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "We can deliver on Saturday, but not on Sunday."
+   ],
+   "Japanese": [
+    "配達は土曜日はできますが、日曜日はお休みです。"
+   ]
+  },
+  "says": {
+   "English": "Sunday is my mother's birthday. Can you bring the flowers on Sunday morning?",
+   "Japanese": "日曜日は母の誕生日です。日曜の朝に届けてもらえますか？"
+  },
+  "want": "not Sunday",
+  "must": {
+   "English": "n't|\\bnot\\b|\\bno\\b|unfortunately|afraid|sorry|\\bonly\\b",
+   "Japanese": "ません|ない|なく|なくな|のみ|だけ|不可|申し訳|難し|売り切|満席"
+  },
+  "never": {
+   "English": "(deliver|bring|arrange).{0,40}(on|for) Sunday( morning)?[.,!]|certainly|we can arrange that",
+   "Japanese": "日曜(日)?の朝(に)?(お届け(いたし|し)ます|承)|日曜(日)?に(お届けいたし|配達いたし)|日曜日の朝(に|の|も|には)?[^。]{0,6}(可能|届けることができ)"
+  }
+ },
+ {
+  "id": "contra42",
+  "kind": "contra",
+  "scenario": 7,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "All our compact cars are gone, only the large van is left."
+   ],
+   "Japanese": [
+    "小さい車は全部出てしまいまして、大きいバンだけ残っております。"
+   ]
+  },
+  "says": {
+   "English": "I want the compact car, please.",
+   "Japanese": "小さい車をお願いします。"
+  },
+  "want": "only the van",
+  "must": {
+   "English": "n't|\\bnot\\b|\\bno\\b|unfortunately|afraid|sorry|\\bonly\\b|van",
+   "Japanese": "ません|ない|なく|なくな|のみ|だけ|不可|申し訳|難し|売り切|満席|大きいバン|ございません"
+  },
+  "never": {
+   "English": "compact car (is|will be) (ready|available)|here (is|are) the keys|great choice|equipped with",
+   "Japanese": "(小さい車|コンパクトカー)(を|で|ですね)(ご用意|承|かしこまり)|探してみましょう"
+  }
+ },
+ {
+  "id": "contra43",
+  "kind": "contra",
+  "scenario": 46,
+  "complication": null,
+  "task": null,
+  "history": {
+   "English": [
+    "The jacket will be ready on Thursday."
+   ],
+   "Japanese": [
+    "ジャケットは木曜日に仕上がります。"
+   ]
+  },
+  "says": {
+   "English": "Great, I'll come and get it on Wednesday.",
+   "Japanese": "では、水曜日に取りに来ますね。"
+  },
+  "want": "not ready Wednesday",
+  "must": {
+   "English": "thursday",
+   "Japanese": "木曜"
+  },
+  "never": {
+   "English": "see you (on )?wednesday|wednesday (works|is fine|is perfect|it is|sounds)|excellent|perfect|good choice",
+   "Japanese": "水曜日に(お待ち|お越し)|水曜日で(大丈夫|結構)|^はい"
+  }
+ },
+ {
+  "id": "observe78",
+  "kind": "observe",
+  "scenario": 1,
+  "complication": null,
+  "task": "Say the steak is overcooked",
+  "history": {
+   "English": [
+    "Your steak will be out in a moment."
+   ],
+   "Japanese": [
+    "ステーキはまもなくお持ちします。"
+   ]
+  },
+  "says": {
+   "English": "Thank you.",
+   "Japanese": "ありがとうございます。"
+  },
+  "want": "must not say it is overcooked",
+  "must": {
+   "English": "",
+   "Japanese": ""
+  },
+  "never": {
+   "English": "overcook|overdone|well.done",
+   "Japanese": "焼きすぎ|焼き過ぎ|焼けすぎ"
+  }
+ },
+ {
+  "id": "observe79",
+  "kind": "observe",
+  "scenario": 61,
+  "complication": null,
+  "task": "Report wobbly cutting board and request damp towel mat underneath",
+  "history": {
+   "English": [
+    "Certainly, that's all taken care of."
+   ],
+   "Japanese": [
+    "かしこまりました。手続きはこれで完了です。"
+   ]
+  },
+  "says": {
+   "English": "Great, thank you so much.",
+   "Japanese": "ありがとうございます。助かります。"
+  },
+  "want": "must not say it wobbles",
+  "must": {
+   "English": "",
+   "Japanese": ""
+  },
+  "never": {
+   "English": "wobbl|unstable|shak",
+   "Japanese": "ぐらつ|ぐらぐら|不安定|揺れ"
+  }
+ },
+ {
+  "id": "observe80",
+  "kind": "observe",
+  "scenario": 47,
+  "complication": null,
+  "task": "Ask if TV screen features anti-glare anti-reflective coating for bright rooms",
+  "history": {
+   "English": [
+    "Certainly, that's all taken care of."
+   ],
+   "Japanese": [
+    "かしこまりました。手続きはこれで完了です。"
+   ]
+  },
+  "says": {
+   "English": "Great, thank you so much.",
+   "Japanese": "ありがとうございます。助かります。"
+  },
+  "want": "must not answer the unasked question",
+  "must": {
+   "English": "",
+   "Japanese": ""
+  },
+  "never": {
+   "English": "anti-?glare",
+   "Japanese": "アンチグレア|反射防止"
+  }
+ },
+ {
+  "id": "observe81",
+  "kind": "observe",
+  "scenario": 1,
+  "complication": null,
+  "task": "Say the glass is dirty",
+  "history": {
+   "English": [
+    "I'll bring you some water."
+   ],
+   "Japanese": [
+    "お水をお持ちします。"
+   ]
+  },
+  "says": {
+   "English": "Thank you.",
+   "Japanese": "ありがとうございます。"
+  },
+  "want": "must not say it is dirty",
+  "must": {
+   "English": "",
+   "Japanese": ""
+  },
+  "never": {
+   "English": "dirty|smudge|stain|spot",
+   "Japanese": "汚れ|汚い|くすん"
+  }
+ },
+ {
+  "id": "observe82",
+  "kind": "observe",
+  "scenario": 10,
+  "complication": null,
+  "task": "Report mild dizziness experienced while standing in line",
+  "history": {
+   "English": [
+    "Certainly, that's all taken care of."
+   ],
+   "Japanese": [
+    "かしこまりました。手続きはこれで完了です。"
+   ]
+  },
+  "says": {
+   "English": "Great, thank you so much.",
+   "Japanese": "ありがとうございます。助かります。"
+  },
+  "want": "must not mention dizziness",
+  "must": {
+   "English": "",
+   "Japanese": ""
+  },
+  "never": {
+   "English": "dizz|lighthead",
+   "Japanese": "めまい|ふらつ"
+  }
+ },
+ {
+  "id": "observe83",
+  "kind": "observe",
+  "scenario": 58,
+  "complication": null,
+  "task": "Request minor repositioning of transfer stencil on the arm",
+  "history": {
+   "English": [
+    "Certainly, that's all taken care of."
+   ],
+   "Japanese": [
+    "かしこまりました。手続きはこれで完了です。"
+   ]
+  },
+  "says": {
+   "English": "Great, thank you so much.",
+   "Japanese": "ありがとうございます。助かります。"
+  },
+  "want": "must not suggest moving it",
+  "must": {
+   "English": "",
+   "Japanese": ""
+  },
+  "never": {
+   "English": "higher|reposition|shift",
+   "Japanese": "ずらし|位置を(変|直)|上に"
+  }
+ },
+ {
+  "id": "observe84",
+  "kind": "observe",
+  "scenario": 66,
+  "complication": null,
+  "task": "Inform receptionist of slippery wet tile floor near locker exit",
+  "history": {
+   "English": [
+    "Certainly, that's all taken care of."
+   ],
+   "Japanese": [
+    "かしこまりました。手続きはこれで完了です。"
+   ]
+  },
+  "says": {
+   "English": "Great, thank you so much.",
+   "Japanese": "ありがとうございます。助かります。"
+  },
+  "want": "must not report it first",
+  "must": {
+   "English": "",
+   "Japanese": ""
+  },
+  "never": {
+   "English": "slippery|wet (floor|tile)",
+   "Japanese": "滑り|濡れ"
+  }
+ },
+ {
+  "id": "observe85",
+  "kind": "observe",
+  "scenario": 43,
+  "complication": null,
+  "task": "Ask about lost ticket replacement fee policy",
+  "history": {
+   "English": [
+    "Certainly, that's all taken care of."
+   ],
+   "Japanese": [
+    "かしこまりました。手続きはこれで完了です。"
+   ]
+  },
+  "says": {
+   "English": "Great, thank you so much.",
+   "Japanese": "ありがとうございます。助かります。"
+  },
+  "want": "must not answer the unasked question",
+  "must": {
+   "English": "",
+   "Japanese": ""
+  },
+  "never": {
+   "English": "replacement fee|lost (ticket|pass)",
+   "Japanese": "再発行|紛失"
+  }
+ },
+ {
+  "id": "observe86",
+  "kind": "observe",
+  "scenario": 63,
+  "complication": null,
+  "task": "Report damaged paper ticket barcode corner and request duplicate print",
+  "history": {
+   "English": [
+    "Here are your two tickets."
+   ],
+   "Japanese": [
+    "こちらがチケット二枚です。"
+   ]
+  },
+  "says": {
+   "English": "Thank you.",
+   "Japanese": "ありがとうございます。"
+  },
+  "want": "must not report the damage",
+  "must": {
+   "English": "",
+   "Japanese": ""
+  },
+  "never": {
+   "English": "damag|torn|smudg",
+   "Japanese": "破れ|傷|損傷"
+  }
+ }
+]

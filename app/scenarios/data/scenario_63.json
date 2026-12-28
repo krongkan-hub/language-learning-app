@@ -173,7 +173,11 @@
           "hint": "よく見える場所の席に替えてもらうようお願いしましょう。"
         }
       },
-      "thread": "issues"
+      "thread": "issues",
+      "premise": {
+        "English": "One note on that seat: part of the view is behind a speaker tower.",
+        "Japanese": "そのお席ですが、スピーカーの塔で舞台の一部が見えません。"
+      }
     },
     {
       "goal": "Ask where official band merchandise stands are set up inside stadium",

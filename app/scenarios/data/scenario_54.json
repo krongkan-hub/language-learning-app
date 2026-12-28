@@ -173,7 +173,11 @@
           "hint": "ルーフラックを付けた車が高さ制限を通れるか係員に確認しましょう。"
         }
       },
-      "thread": "vehicle"
+      "thread": "vehicle",
+      "premise": {
+        "English": "The car deck is only two meters high, and your car has a roof rack.",
+        "Japanese": "車両甲板の高さは2メートルしかありませんが、お客様の車には屋根のラックが付いていますね。"
+      }
     },
     {
       "goal": "Ask how early cars must line up in vehicle boarding lanes",

@@ -173,7 +173,11 @@
           "hint": "値上がりの内訳を説明してもらうよう、丁寧に頼みましょう。"
         }
       },
-      "thread": "pricing"
+      "thread": "pricing",
+      "premise": {
+        "English": "Your premium goes up by 18 percent when you renew.",
+        "Japanese": "更新すると、保険料が18パーセント上がります。"
+      }
     },
     {
       "goal": "Ask if rental car reimbursement is included during vehicle repair",
@@ -534,7 +538,11 @@
           "hint": "更新の書類で毎月の保険料がなぜ急に上がったのか担当者に聞いてみましょう。"
         }
       },
-      "thread": "pricing"
+      "thread": "pricing",
+      "premise": {
+        "English": "The renewal quote is 940 dollars, and last year it was 790.",
+        "Japanese": "更新のお見積もりは9万4千円で、去年は7万9千円でした。"
+      }
     },
     {
       "goal": "Ask if policy covers medical expenses for guests injured on private property",

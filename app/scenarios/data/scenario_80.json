@@ -110,7 +110,11 @@
           "hint": "隠れた手配手数料について丁寧に質問しましょう。"
         }
       },
-      "thread": "plan"
+      "thread": "plan",
+      "premise": {
+        "English": "The florist has added a 25 percent service charge, and the deposit is not refundable.",
+        "Japanese": "花屋さんのサービス料が25パーセント加わりました。前金は返金されません。"
+      }
     },
     {
       "goal": "Inquire about audio-visual and lighting equipment rentals",
@@ -554,7 +558,11 @@
           "hint": "プランナーの上乗せ料金に意見を言いましょう。"
         }
       },
-      "thread": "plan"
+      "thread": "plan",
+      "premise": {
+        "English": "There is a 15 percent service fee on top of the photographer's invoice.",
+        "Japanese": "カメラマンの請求書に、15パーセントのサービス料が加わります。"
+      }
     },
     {
       "goal": "Inquire about noise curfew restrictions at historic estate venue",
@@ -682,7 +690,11 @@
           "hint": "延長料金の上限を交渉しましょう。"
         }
       },
-      "thread": "venue"
+      "thread": "venue",
+      "premise": {
+        "English": "After midnight, the venue charges 500 dollars for every half hour.",
+        "Japanese": "深夜0時を過ぎると、会場の料金が30分ごとに5万円かかります。"
+      }
     },
     {
       "goal": "Clarify whether planner fee is flat rate or percentage of total budget",
@@ -762,7 +774,11 @@
           "hint": "警備の費用が本当に必要か質問しましょう。"
         }
       },
-      "thread": "plan"
+      "thread": "plan",
+      "premise": {
+        "English": "The venue requires two security guards, and that is 600 dollars extra.",
+        "Japanese": "会場の決まりで警備員が2人必要で、追加で6万円かかります。"
+      }
     },
     {
       "goal": "Ask if vendor meals are included in catering contract count",

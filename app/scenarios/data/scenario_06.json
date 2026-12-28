@@ -102,7 +102,11 @@
           "hint": "手続きが遅れています。少し待ってもらえるよう丁寧にお願いしましょう。"
         }
       },
-      "thread": "entry"
+      "thread": "entry",
+      "premise": {
+        "English": "Our computer system is very slow today, so this will take a while.",
+        "Japanese": "今日はコンピューターのシステムがとても遅いので、しばらく時間がかかります。"
+      }
     },
     {
       "goal": "Explain a prohibited item's purpose",
@@ -118,7 +122,11 @@
           "hint": "制限されている物を持っています。それを持っている理由を説明しましょう。"
         }
       },
-      "thread": "inspection"
+      "thread": "inspection",
+      "premise": {
+        "English": "This pocket knife is on the restricted list. Why are you carrying it?",
+        "Japanese": "このポケットナイフは持ち込み制限の対象です。なぜ持っているのですか。"
+      }
     },
     {
       "goal": "Dispute a denied item without arguing",
@@ -134,7 +142,11 @@
           "hint": "持ち物が認められませんでした。その判断について丁寧に質問しましょう。"
         }
       },
-      "thread": "inspection"
+      "thread": "inspection",
+      "premise": {
+        "English": "I can't let you bring this cheese in. It has been refused.",
+        "Japanese": "このチーズは持ち込めません。不許可になりました。"
+      }
     },
     {
       "goal": "Weigh a cultural trade-off out loud",
@@ -214,7 +226,11 @@
           "hint": "書類が見つかりません。代わりの書類を提案するか、事情を説明しましょう。"
         }
       },
-      "thread": "entry"
+      "thread": "entry",
+      "premise": {
+        "English": "One document is missing here. I don't see the purchase receipt for these goods.",
+        "Japanese": "書類が一つ足りません。こちらの商品の購入レシートが見当たりません。"
+      }
     },
     {
       "goal": "Ask for a language interpreter",
@@ -310,7 +326,11 @@
           "hint": "フライトが遅れました。状況を説明して、配慮してもらえるようお願いしましょう。"
         }
       },
-      "thread": "entry"
+      "thread": "entry",
+      "premise": {
+        "English": "You are very late. Your appointment at this desk was two hours ago.",
+        "Japanese": "かなり遅れていますね。こちらの窓口のご予約は2時間前でした。"
+      }
     },
     {
       "goal": "Ask for a customs inspection",
@@ -358,7 +378,11 @@
           "hint": "持ち物が没収されました。返してもらうか、代わりの方法をお願いしましょう。"
         }
       },
-      "thread": "inspection"
+      "thread": "inspection",
+      "premise": {
+        "English": "I have to confiscate this bottle, it isn't allowed.",
+        "Japanese": "このボトルは持ち込みが禁止されているので、没収します。"
+      }
     },
     {
       "goal": "Ask for a customs form in another language",
@@ -422,7 +446,11 @@
           "hint": "荷物が遅れています。状況を説明して、見通しを教えてもらいましょう。"
         }
       },
-      "thread": "baggage"
+      "thread": "baggage",
+      "premise": {
+        "English": "Your luggage is still being held for inspection, and it has not been cleared yet.",
+        "Japanese": "お荷物はまだ検査のためお預かりしていて、通関が終わっていません。"
+      }
     },
     {
       "goal": "Ask for a customs stamp on your luggage",
@@ -470,7 +498,11 @@
           "hint": "持ち物が認められませんでした。代わりの物を提案するか、事情を説明しましょう。"
         }
       },
-      "thread": "inspection"
+      "thread": "inspection",
+      "premise": {
+        "English": "This item has been rejected, so it can't come in with you.",
+        "Japanese": "こちらの品物は不許可になったので、持ち込めません。"
+      }
     },
     {
       "goal": "Ask for a customs inspection of a specific item",
@@ -518,7 +550,11 @@
           "hint": "フライトが遅れています。状況を説明して、配慮してもらえるようお願いしましょう。"
         }
       },
-      "thread": "baggage"
+      "thread": "baggage",
+      "premise": {
+        "English": "Your bags need a full inspection, which takes about an hour.",
+        "Japanese": "お荷物はすべて検査が必要で、1時間ほどかかります。"
+      }
     },
     {
       "goal": "Ask for a customs inspection of a liquid",
@@ -566,7 +602,11 @@
           "hint": "持ち物が没収されました。返却と補償をお願いしましょう。"
         }
       },
-      "thread": "inspection"
+      "thread": "inspection",
+      "premise": {
+        "English": "We have confiscated this item, and it will be destroyed after thirty days.",
+        "Japanese": "こちらの品物は没収しました。30日後に廃棄されます。"
+      }
     },
     {
       "goal": "Ask for a customs form with specific instructions",
@@ -614,7 +654,11 @@
           "hint": "持ち物は医療用です。状況を説明して、配慮してもらえるようお願いしましょう。"
         }
       },
-      "thread": "inspection"
+      "thread": "inspection",
+      "premise": {
+        "English": "This medical device has no paperwork, so I have to hold it.",
+        "Japanese": "この医療機器には書類がないので、お預かりしなければなりません。"
+      }
     },
     {
       "goal": "Ask for a customs inspection of a food item",
@@ -710,7 +754,11 @@
           "hint": "スーツケースに入っている余分な商品は、仕事の実演用だと説明しましょう。"
         }
       },
-      "thread": "declare"
+      "thread": "declare",
+      "premise": {
+        "English": "There are twenty identical new bottles in your suit bag. What are they for?",
+        "Japanese": "スーツバッグの中に、同じ新品のボトルが20本あります。これは何のためですか。"
+      }
     },
     {
       "goal": "Present sealed medical prescription for controlled medication",
@@ -758,7 +806,11 @@
           "hint": "荷物の中の密封されたハーブは、市販の加工品だと説明しましょう。"
         }
       },
-      "thread": "declare"
+      "thread": "declare",
+      "premise": {
+        "English": "You declared no plant products, but I see bags of dried leaves in here.",
+        "Japanese": "植物製品はないと申告されていますが、乾燥した葉の袋が入っていますね。"
+      }
     },
     {
       "goal": "Appeal an unexpected customs duty charge on personal gifts",
@@ -774,7 +826,11 @@
           "hint": "使用済みの私物であることを示して、課された関税に丁寧に異議を唱えましょう。"
         }
       },
-      "thread": "declare"
+      "thread": "declare",
+      "premise": {
+        "English": "These gifts look new, so there is a customs duty of 80 dollars to pay.",
+        "Japanese": "こちらの贈り物は新品に見えるので、関税が8千円かかります。"
+      }
     },
     {
       "goal": "Explain missing origin certificate for handcrafted wooden souvenirs",
@@ -790,7 +846,11 @@
           "hint": "原産国のラベルがない彫り物について、係官の質問に答えましょう。"
         }
       },
-      "thread": "inspection"
+      "thread": "inspection",
+      "premise": {
+        "English": "These wooden carvings have no certificate of origin. Where do they come from?",
+        "Japanese": "この木彫りの品には原産地証明書がありません。どこで作られたものですか。"
+      }
     },
     {
       "goal": "Negotiate temporary storage for over-limit duty items",
@@ -806,7 +866,11 @@
           "hint": "関税を払っていない品物を、帰りの便まで安全に預かってもらえるか聞きましょう。"
         }
       },
-      "thread": "declare"
+      "thread": "declare",
+      "premise": {
+        "English": "You are over the duty-free limit, so I can't let you leave with these goods until the duty is paid.",
+        "Japanese": "免税の範囲を超えているので、関税を払うまでこの品物はお渡しできません。"
+      }
     },
     {
       "goal": "Dispute suspicion of commercial intent for personal electronics",
@@ -822,7 +886,11 @@
           "hint": "ノートパソコン2台は自分の仕事用で、転売するためではないと検査官に納得してもらいましょう。"
         }
       },
-      "thread": "declare"
+      "thread": "declare",
+      "premise": {
+        "English": "You have two laptops here. It looks like you plan to sell one.",
+        "Japanese": "ノートパソコンが2台ありますね。1台は売るつもりのように見えます。"
+      }
     },
     {
       "goal": "Request written justification for confiscated agricultural products",

@@ -742,7 +742,11 @@
           "hint": "勧められたりんごを二ポンド買うと伝えましょう。"
         }
       },
-      "thread": "shopping"
+      "thread": "shopping",
+      "premise": {
+        "English": "We picked a brand new apple variety this morning. You should try a slice.",
+        "Japanese": "今朝、新しい品種のりんごを収穫したんです。ぜひ一切れ食べてみてください。"
+      }
     },
     {
       "goal": "Clarify total bill amount when vendor miscounts produce items",
@@ -758,7 +762,11 @@
           "hint": "正しい金額か確かめるために、袋の中の品物を丁寧に数え直しましょう。"
         }
       },
-      "thread": "checkout"
+      "thread": "checkout",
+      "premise": {
+        "English": "Let me count: six tomatoes, four onions, two peppers. That's 12 dollars.",
+        "Japanese": "数えますね。トマトが6個、玉ねぎが4個、ピーマンが2個で、1,200円です。"
+      }
     },
     {
       "goal": "Address vendor comment that peaches are extremely ripe and soft",
@@ -774,7 +782,11 @@
           "hint": "数日保存できる、もう少し固い桃をお願いしましょう。"
         }
       },
-      "thread": "shopping"
+      "thread": "shopping",
+      "premise": {
+        "English": "I should warn you, these peaches are very ripe and soft today.",
+        "Japanese": "先に言っておきますが、今日の桃はとても熟していて、柔らかいです。"
+      }
     },
     {
       "goal": "Politely decline vendor offer to add extra herbs to purchase bag",
@@ -790,7 +802,11 @@
           "hint": "今のハーブの量で料理には十分だと伝えましょう。"
         }
       },
-      "thread": "shopping"
+      "thread": "shopping",
+      "premise": {
+        "English": "I can throw in some fresh parsley and basil for you, if you like.",
+        "Japanese": "よかったら、新鮮なパセリとバジルをおまけで入れますよ。"
+      }
     },
     {
       "goal": "Respond to vendor inquiry about intended recipe for root vegetables",
@@ -806,7 +822,11 @@
           "hint": "焼き野菜のスープを作るつもりだと伝えましょう。"
         }
       },
-      "thread": "shopping"
+      "thread": "shopping",
+      "premise": {
+        "English": "Nice choice on those root vegetables. What are you going to cook with them?",
+        "Japanese": "いい根菜を選びましたね。何を作るんですか。"
+      }
     },
     {
       "goal": "Address situation where vendor runs low on small bill change",
@@ -822,7 +842,11 @@
           "hint": "ちょうどの金額を出すか、タッチ決済のカードで払うと申し出ましょう。"
         }
       },
-      "thread": "checkout"
+      "thread": "checkout",
+      "premise": {
+        "English": "I'm almost out of small bills, so I can't give change for a fifty.",
+        "Japanese": "小銭と千円札がほとんどなくて、1万円札にはおつりが出せません。"
+      }
     },
     {
       "goal": "Clarify produce origin when vendor mentions neighboring farm sourcing",
@@ -838,7 +862,11 @@
           "hint": "どの品物がこの店の畑で直接育てられたものか確認しましょう。"
         }
       },
-      "thread": "farm"
+      "thread": "farm",
+      "premise": {
+        "English": "Some of this comes from a neighbor's farm, not only from ours.",
+        "Japanese": "うちの畑だけでなく、隣の農家のものも少しあります。"
+      }
     },
     {
       "goal": "Respond when vendor points out special discount on bruised cooking apples",
@@ -854,7 +882,11 @@
           "hint": "パイを焼くための料理用りんごを四つ選びましょう。"
         }
       },
-      "thread": "shopping"
+      "thread": "shopping",
+      "premise": {
+        "English": "These bruised apples are half price today, and they're perfect for cooking.",
+        "Japanese": "傷のあるりんごは今日は半額です。料理にぴったりですよ。"
+      }
     },
     {
       "goal": "Address vendor request to hold produce bag while selecting additional items",
@@ -870,7 +902,11 @@
           "hint": "新鮮なにんにくを選ぶ間、袋をカウンターに置きましょう。"
         }
       },
-      "thread": "checkout"
+      "thread": "checkout",
+      "premise": {
+        "English": "Here, please hold this bag while I get the rest.",
+        "Japanese": "残りを取ってくる間、この袋を持っていてもらえると助かります。"
+      }
     },
     {
       "goal": "Clarify storage instructions after vendor explains micro-greens care",
@@ -886,7 +922,11 @@
           "hint": "密閉容器に入れて保存すべきか確認しましょう。"
         }
       },
-      "thread": "shopping"
+      "thread": "shopping",
+      "premise": {
+        "English": "Keep these micro-greens cold and a little damp, and they'll last.",
+        "Japanese": "このマイクログリーンは、冷やして少し湿らせておくと長持ちします。"
+      }
     },
     {
       "goal": "Respond to vendor notice that wild mushrooms were gathered yesterday morning",
@@ -902,7 +942,11 @@
           "hint": "夕食用に天然のアンズタケを少し選びましょう。"
         }
       },
-      "thread": "shopping"
+      "thread": "shopping",
+      "premise": {
+        "English": "These wild mushrooms were gathered yesterday morning.",
+        "Japanese": "この天然のきのこは、昨日の朝採ったものです。"
+      }
     },
     {
       "goal": "Address vendor suggestion to pair artisan goat cheese with fresh fig jam",
@@ -918,7 +962,11 @@
           "hint": "注文にイチジクジャムを一瓶追加しましょう。"
         }
       },
-      "thread": "specialty"
+      "thread": "specialty",
+      "premise": {
+        "English": "This goat cheese is wonderful with our fresh fig jam.",
+        "Japanese": "このヤギのチーズは、うちの新鮮ないちじくジャムととても合いますよ。"
+      }
     },
     {
       "goal": "Clarify cash receipt total when vendor hands over change",
@@ -934,7 +982,11 @@
           "hint": "おつりが合計金額と合っているか、もう一度確かめましょう。"
         }
       },
-      "thread": "checkout"
+      "thread": "checkout",
+      "premise": {
+        "English": "Here's your change: 3 dollars and 50 cents.",
+        "Japanese": "おつりは350円です。"
+      }
     },
     {
       "goal": "Confirm market closing hours before browsing neighboring vendor stalls",

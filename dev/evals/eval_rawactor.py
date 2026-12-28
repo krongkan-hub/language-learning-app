@@ -63,7 +63,8 @@ from app.llm.guards import open_service_questions
 from app.scenarios.builtins import SCENARIOS
 from dev.evals.composed import composed_scenes
 from app.session import (ACTOR_MAX_SENTENCES, GREETING_MAX_SENTENCES,
-                         build_actor_system_prompt, build_greeting_system_prompt)
+                         build_actor_system_prompt, build_greeting_system_prompt,
+                         scene_note)
 
 DEFAULT_LANGUAGES = ['English', 'Japanese']
 DEFAULT_SCENARIOS = 40
@@ -122,6 +123,7 @@ def generate_once(item):
             {'role': 'assistant', 'content': PRIOR_NPC[language]},
             {'role': 'user', 'content': LEARNER_REPLY[language]},
         ]
+        messages += scene_note(task, messages, language, complication)
         max_sentences = ACTOR_MAX_SENTENCES
 
     response = _llm_chat(

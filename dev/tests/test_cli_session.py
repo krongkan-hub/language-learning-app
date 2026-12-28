@@ -1134,7 +1134,7 @@ def test_a_composed_turn_finds_the_prompts_the_warm_path_built(monkeypatch, judg
     try:
         orig_stream, orig_coach = turns.stream_actor, turns.call_coach
         monkeypatch.setattr(turns, 'stream_actor', lambda m, s, **k: (
-            seen.update(actor=([{'role': 'system', 'content': s}] + m[:-1], k['cache_key'])),
+            seen.update(actor=([{'role': 'system', 'content': s}] + _before_the_learners_line(m), k['cache_key'])),
             orig_stream(m, s, **k))[1])
         monkeypatch.setattr(turns, 'call_coach', lambda *a, **k: (
             seen.update(situation=k.get('situation')), orig_coach(*a, **k))[1])
@@ -1171,6 +1171,11 @@ def test_the_persona_reaches_the_npc_and_the_coach_hears_only_who_it_is():
 
 
 # ── what the model is handed, pinned ────────────────────────────────────────
+
+def _before_the_learners_line(messages):
+    """What can be warmed: the learner's line is new, and scene_note follows it."""
+    return messages[:max(i for i, m in enumerate(messages) if m['role'] == 'user')]
+
 
 def _model_inputs(monkeypatch, scenario, language):
     """Every input the model sees over a scripted session: the
@@ -1236,13 +1241,13 @@ def _digest(record):
                                      default=str).encode()).hexdigest()
 
 
-# As on main at bc2c949, before speaker plumbing (dynamic-scenarios PR 5):
-# the plumbing must not move a byte of what the model is handed.
+# What the model is handed, pinned so a change to it is deliberate and measured.
+# Last re-pinned with the scene note and the authored premises (#39, #42, #88).
 LEGACY_MODEL_INPUTS_SHA256 = {
-    (0, 'English'): 'ff7859beca51da3f9995de0b7450dd2f4fee95d2937b600834171eebb7ed9701',
-    (0, 'Japanese'): 'acde545c7a88fed3f58e9d7dc173f73ca0f94faf1b93208ff17cdad58d7b601c',
-    (17, 'English'): '0d32ae108d709388ab1981fc68f4999d5d7ebfdf40cf984d5feb0313a8ae84df',
-    (42, 'Japanese'): '3d3adb6cc8d598461d5f1951dc6752fe8e86ad21d928ffc1e177be051767997b',
+    (0, 'English'): '8a1d6be51b2953de33db6c38f74810d42edef941203243828215061a43f4ebfb',
+    (0, 'Japanese'): '1f62ff5d123d94dd195fab49983ff7453ca5e77ce36955eb324b875ba20d6c02',
+    (17, 'English'): '1f1ac39681593087b0447835c406fd553f3ecf77420360671497f7d3f62fb0de',
+    (42, 'Japanese'): '0887cebc0cf93dd1a3ffe0d17880159d7059e67c3c9166264cd5d3e2383f93c9',
 }
 
 
@@ -1261,7 +1266,7 @@ def test_what_the_model_is_handed_is_unchanged(monkeypatch, idx, language):
     # the script reaches what it is meant to: a full window, both cache
     # slots, a failed verdict and the turn after a skip
     actor = [r for r in record if r[0] == 'actor']
-    assert max(len(r[1]) for r in actor) == ACTOR_HISTORY_MESSAGES
+    assert max(sum(m['role'] != 'system' for m in r[1]) for r in actor) == ACTOR_HISTORY_MESSAGES
     assert {r[3] for r in actor} == set(turns.ACTOR_CACHE_KEYS)
     assert any(r[0] == 'judge' for r in record) and len(actor) > 12
     assert _digest(record) == LEGACY_MODEL_INPUTS_SHA256[(idx, language)]
@@ -1360,7 +1365,7 @@ def test_warm_path_and_turn_build_the_same_prompt(monkeypatch, judge):
         monkeypatch.setattr(turns, 'prefill', lambda jobs: warmed.extend(jobs))
         turns._warm_next_turn(sess)
         monkeypatch.setattr(turns, 'stream_actor', lambda m, s, **k: (
-            seen.append(([{'role': 'system', 'content': s}] + m[:-1], k['cache_key'])),
+            seen.append(([{'role': 'system', 'content': s}] + _before_the_learners_line(m), k['cache_key'])),
             NPC_REPLY)[1])
         turns.take_turn(sess, 'Hello there.')
     finally:
@@ -1472,6 +1477,16 @@ def test_the_dropin_interrupts_then_leaves_and_the_npc_picks_up(model, monkeypat
     assert [m['role'] for m in msgs].count('system') == 1
 
 
+def test_the_npc_is_never_reminded_of_what_the_dropin_said(model):
+    sess, _ = _dropin_session()
+    said = {'role': 'assistant', 'content': 'You can only leave it here until six.'}
+    asked = {'role': 'user', 'speaker': turns.MAIN_SPEAKER, 'content': 'Can I come at seven?'}
+    sess.messages[:] = [{**said, 'speaker': _DROPIN_ID}, asked]
+    assert turns._scene(sess, turns.MAIN_SPEAKER)[0] == []
+    sess.messages[0] = {**said, 'speaker': turns.MAIN_SPEAKER}
+    assert 'until six' in turns._scene(sess, turns.MAIN_SPEAKER)[0][0]['content']
+
+
 @pytest.mark.parametrize('model', [{'judge': (False, 'not yet')}], indirect=True)
 def test_a_dropin_gives_up_after_two_tries(model, monkeypatch):
     sess, events = _dropin_session()
@@ -1547,7 +1562,9 @@ def test_warm_path_and_turn_agree_across_the_dropin(monkeypatch, judge):
             msgs, system, kw = calls[-1]
             sent = [{'role': 'system', 'content': system}] + msgs
             jobs = [m for m, key in warmed if key == kw['cache_key']]
-            assert any(sent[:len(m)] == m and len(m) >= len(sent) - 1 for m in jobs), sess.task_idx
+            # all but the learner's line and the main NPC's scene_note
+            new = 1 if system.startswith('You are Samuel') else 2
+            assert any(sent[:len(m)] == m and len(m) >= len(sent) - new for m in jobs), sess.task_idx
     finally:
         for p in patches:
             p.stop()

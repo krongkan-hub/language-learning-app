@@ -897,7 +897,11 @@
           "hint": "飲めない物があります。それを説明して、代わりに何がいいか聞きましょう。"
         }
       },
-      "thread": "safety"
+      "thread": "safety",
+      "premise": {
+        "English": "This one is a syrup that contains sugar and a little alcohol. Take it three times a day.",
+        "Japanese": "こちらは、砂糖と少量のアルコールが入ったシロップです。1日3回飲んでください。"
+      }
     },
     {
       "goal": "Turn down what they suggest and ask for something else",
@@ -913,7 +917,11 @@
           "hint": "丁寧に断って理由を言い、ほかにおすすめがあるか聞きましょう。"
         }
       },
-      "thread": "symptoms"
+      "thread": "symptoms",
+      "premise": {
+        "English": "I'd suggest this herbal cough syrup, it's our most popular one.",
+        "Japanese": "こちらのハーブの咳止めシロップがおすすめです。一番人気があります。"
+      }
     },
     {
       "goal": "Raise a drug-interaction concern",
@@ -945,7 +953,11 @@
           "hint": "これは保険が使えないようです。問題を説明して、どんな方法があるか聞きましょう。"
         }
       },
-      "thread": "rx"
+      "thread": "rx",
+      "premise": {
+        "English": "Your insurance has refused this medicine, so it would be 90 dollars out of pocket.",
+        "Japanese": "保険会社がこの薬の適用を認めなかったので、自己負担で9千円になります。"
+      }
     },
     {
       "goal": "Push for a second opinion diplomatically",
@@ -961,7 +973,11 @@
           "hint": "最初のおすすめに完全には納得していません。上手にそう伝えて、もっと詳しい説明か別の選択肢をお願いしましょう。"
         }
       },
-      "thread": "symptoms"
+      "thread": "symptoms",
+      "premise": {
+        "English": "You don't need anything strong. Just drink warm water and rest, that will be enough.",
+        "Japanese": "強い薬は必要ありません。お湯を飲んで休めば、それで十分です。"
+      }
     },
     {
       "goal": "Explain an urgent substitution need",
@@ -977,7 +993,11 @@
           "hint": "必要な物が品切れです。急ぎで必要な理由を説明して、一番近い代わりの物をお願いしましょう。"
         }
       },
-      "thread": "rx"
+      "thread": "rx",
+      "premise": {
+        "English": "The medicine on your prescription is out of stock, and the next delivery is in three days.",
+        "Japanese": "処方箋のお薬は在庫を切らしていて、次の入荷は3日後です。"
+      }
     },
     {
       "goal": "Weigh long-term side effects out loud",
@@ -1041,7 +1061,11 @@
           "hint": "ラベルの内容が、前に言われたことと違うようです。その食い違いを指摘して、はっきり説明してもらいましょう。"
         }
       },
-      "thread": "usage"
+      "thread": "usage",
+      "premise": {
+        "English": "Take two of these every four hours. The label says something different, but go ahead.",
+        "Japanese": "4時間ごとに2錠飲んでください。ラベルには違うことが書いてありますが、大丈夫です。"
+      }
     },
     {
       "goal": "Negotiate switching to a cheaper alternative",

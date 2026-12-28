@@ -197,7 +197,11 @@
           "hint": "敬意を払いながら、法的な一線をはっきり示しましょう。"
         }
       },
-      "thread": "stop"
+      "thread": "stop",
+      "premise": {
+        "English": "I'd like to have a look inside your vehicle, if you agree.",
+        "Japanese": "よろしければ、車の中を確認させていただきたいのですが。"
+      }
     },
     {
       "goal": "Use the word 'compliance'",
@@ -235,7 +239,11 @@
           "hint": "書類を受け取ったことを伝えましょう。"
         }
       },
-      "thread": "ticket"
+      "thread": "ticket",
+      "premise": {
+        "English": "I'm giving you a written warning for the speeding today.",
+        "Japanese": "今日はスピード違反で、書面での警告を出します。"
+      }
     },
     {
       "goal": "Ask if it is safe to merge back into traffic",
@@ -551,7 +559,11 @@
           "hint": "敬意を払いながら、プライバシーを守りましょう。"
         }
       },
-      "thread": "stop"
+      "thread": "stop",
+      "premise": {
+        "English": "So where are you coming from tonight, and who were you with?",
+        "Japanese": "今夜はどこから来ましたか。誰と一緒でしたか。"
+      }
     },
     {
       "goal": "Explain that brake lights were recently inspected at repair shop",
@@ -679,7 +691,11 @@
           "hint": "止められるまでシートベルトを締めていたと丁寧に伝えましょう。"
         }
       },
-      "thread": "dispute"
+      "thread": "dispute",
+      "premise": {
+        "English": "I saw you driving without your seatbelt on.",
+        "Japanese": "シートベルトをせずに運転しているのを見ました。"
+      }
     },
     {
       "goal": "Clarify whether window tint level complies with legal standards",
@@ -775,7 +791,11 @@
           "hint": "ウインカーを出していたことを丁寧にはっきり伝えましょう。"
         }
       },
-      "thread": "dispute"
+      "thread": "dispute",
+      "premise": {
+        "English": "You didn't signal before that last turn.",
+        "Japanese": "さっき曲がる前に、ウインカーを出しませんでしたね。"
+      }
     },
     {
       "goal": "Clarify policy regarding vehicle towing if driver license is expired",

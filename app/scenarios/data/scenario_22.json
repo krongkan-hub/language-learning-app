@@ -140,7 +140,11 @@
           "hint": "高額な請求について、支払い方法を柔軟にできないか丁寧に相談しましょう。"
         }
       },
-      "thread": "admin"
+      "thread": "admin",
+      "premise": {
+        "English": "The surgery comes to 1,800 dollars.",
+        "Japanese": "手術の費用は18万円になります。"
+      }
     },
     {
       "goal": "Ask if microchip registration can be updated today",
@@ -741,7 +745,11 @@
           "hint": "処置の後はペットを走らせたりジャンプさせたりしないと約束しましょう。"
         }
       },
-      "thread": "treatment"
+      "thread": "treatment",
+      "premise": {
+        "English": "Your pet needs to rest quietly for the next forty-eight hours, with no running or jumping.",
+        "Japanese": "これから48時間は安静にさせてください。走ったり跳んだりさせないでください。"
+      }
     },
     {
       "goal": "Clarify medication schedule after vet explains twice-daily pill administration",
@@ -757,7 +765,11 @@
           "hint": "錠剤は十二時間おきに、ごはんと一緒に与えるのか確認しましょう。"
         }
       },
-      "thread": "treatment"
+      "thread": "treatment",
+      "premise": {
+        "English": "Give one pill twice a day, for ten days.",
+        "Japanese": "1日2回、1錠ずつ、10日間飲ませてください。"
+      }
     },
     {
       "goal": "Address vet observation that pet shows mild dental tartar buildup",
@@ -773,7 +785,11 @@
           "hint": "家での歯みがきの方法やデンタルガムについて聞いてみましょう。"
         }
       },
-      "thread": "preventive"
+      "thread": "preventive",
+      "premise": {
+        "English": "I can see a little tartar building up on the back teeth.",
+        "Japanese": "奥の歯に、少し歯石がたまっています。"
+      }
     },
     {
       "goal": "Politely decline vet recommendation for optional nail trim service",
@@ -789,7 +805,11 @@
           "hint": "最近家で爪を切ったばかりだと伝えましょう。"
         }
       },
-      "thread": "preventive"
+      "thread": "preventive",
+      "premise": {
+        "English": "While you're here, we could also trim the nails for 15 dollars.",
+        "Japanese": "ついでに、1,500円で爪切りもできますよ。"
+      }
     },
     {
       "goal": "Respond to vet inquiry regarding changes in pet drinking water volume",
@@ -805,7 +825,11 @@
           "hint": "この二週間ほど、水をよく飲むようになったと伝えましょう。"
         }
       },
-      "thread": "illness"
+      "thread": "illness",
+      "premise": {
+        "English": "Have you noticed any change in how much water your pet drinks, more or less than usual?",
+        "Japanese": "水を飲む量はどうですか。前より増えましたか、それとも減りましたか。"
+      }
     },
     {
       "goal": "Address situation where pet attempts to hide under exam room bench",
@@ -821,7 +845,11 @@
           "hint": "動物看護師さんに手伝ってもらいながら、やさしく診察台に誘導しましょう。"
         }
       },
-      "thread": "visit"
+      "thread": "visit",
+      "premise": {
+        "English": "Oh dear, your pet has crawled under the bench and won't come out.",
+        "Japanese": "あら、ベンチの下に入ってしまって、出てきませんね。"
+      }
     },
     {
       "goal": "Clarify blood work cost estimate provided by receptionist before testing",
@@ -837,7 +865,11 @@
           "hint": "血液検査の料金の内訳を確認して了承しましょう。"
         }
       },
-      "thread": "admin"
+      "thread": "admin",
+      "premise": {
+        "English": "Before the test, you should know the blood work is about 120 dollars.",
+        "Japanese": "検査の前にお伝えしますが、血液検査は約1万2千円です。"
+      }
     },
     {
       "goal": "Respond when vet demonstrates proper technique for applying eye drops",
@@ -853,7 +885,11 @@
           "hint": "獣医さんの説明どおりに、ペットの頭を動かないように押さえる練習をしましょう。"
         }
       },
-      "thread": "treatment"
+      "thread": "treatment",
+      "premise": {
+        "English": "Watch how I do the eye drops: hold the head up, then one drop in the corner.",
+        "Japanese": "目薬のさし方を見ていてください。頭を上げて、目の端に1滴です。"
+      }
     },
     {
       "goal": "Address vet advice regarding gradual transition to new senior pet food formula",
@@ -869,7 +905,11 @@
           "hint": "七日かけて前のフードと新しいフードを混ぜていくのか確認しましょう。"
         }
       },
-      "thread": "preventive"
+      "thread": "preventive",
+      "premise": {
+        "English": "Change to the senior food slowly, over about a week.",
+        "Japanese": "シニア用のフードには、1週間ほどかけて、ゆっくり切り替えてください。"
+      }
     },
     {
       "goal": "Clarify microchip scanner beep confirmation during neck scan check",
@@ -885,7 +925,11 @@
           "hint": "マイクロチップの番号が登録書類と一致しているか確かめましょう。"
         }
       },
-      "thread": "preventive"
+      "thread": "preventive",
+      "premise": {
+        "English": "I'm running the scanner over the neck now. There, that was a beep.",
+        "Japanese": "今、首のあたりに読み取り機を当てています。ほら、ピッと鳴りましたね。"
+      }
     },
     {
       "goal": "Respond to vet question about pet reaction to past flea treatment brands",
@@ -901,7 +945,11 @@
           "hint": "前回、皮膚につけるタイプの薬を使った後に赤みが出たと伝えましょう。"
         }
       },
-      "thread": "illness"
+      "thread": "illness",
+      "premise": {
+        "English": "Which flea treatments has your pet had before, and how did they go?",
+        "Japanese": "これまで、どのノミの薬を使いましたか。その後の様子はどうでしたか。"
+      }
     },
     {
       "goal": "Address receptionist inquiry about preferred appointment time for stitches removal",
@@ -917,7 +965,11 @@
           "hint": "手術から十日後の午前中の時間を選びましょう。"
         }
       },
-      "thread": "treatment"
+      "thread": "treatment",
+      "premise": {
+        "English": "The stitches come out in ten days. When would you like to come in?",
+        "Japanese": "10日後に抜糸です。いつご来院になりますか。"
+      }
     },
     {
       "goal": "Clarify emergency clinic directions after vet provides weekend contact card",
@@ -933,7 +985,11 @@
           "hint": "二十四時間対応の地域の動物救急センターの住所を確認しましょう。"
         }
       },
-      "thread": "admin"
+      "thread": "admin",
+      "premise": {
+        "English": "Here's the card for the weekend emergency clinic, on Mill Road.",
+        "Japanese": "こちらが週末の救急病院のカードです。場所は水車通りです。"
+      }
     },
     {
       "goal": "Confirm pet vaccination certificate formatting required for boarding kennels",

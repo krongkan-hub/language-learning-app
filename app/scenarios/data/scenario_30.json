@@ -142,7 +142,11 @@
           "hint": "丁寧に、最後の歩み寄りの価格を押してみましょう。"
         }
       },
-      "thread": "bargain"
+      "thread": "bargain",
+      "premise": {
+        "English": "Hmm, I don't know. 30 dollars is really the lowest I wanted to go.",
+        "Japanese": "うーん、困りましたね。3千円より下げるつもりはなかったんです。"
+      }
     },
     {
       "goal": "Inquire if shopkeeper accepts foreign currency cash payments",
@@ -174,7 +178,11 @@
           "hint": "店主が高価な商品を見せてきたときに答えましょう。"
         }
       },
-      "thread": "bargain"
+      "thread": "bargain",
+      "premise": {
+        "English": "This hand-painted vase is our finest piece. It's 280 dollars.",
+        "Japanese": "こちらの手描きの花瓶は当店で一番の品です。2万8千円です。"
+      }
     },
     {
       "goal": "Ask about customs restrictions on exporting wooden handicrafts",
@@ -682,7 +690,11 @@
           "hint": "取引を決めるために、間を取った価格を提案しましょう。"
         }
       },
-      "thread": "bargain"
+      "thread": "bargain",
+      "premise": {
+        "English": "You said 20, and I can't do that. Let's say 35.",
+        "Japanese": "2千円は無理です。3千5百円でどうですか、それともほかの品にしますか。"
+      }
     },
     {
       "goal": "Ask if local currency or foreign cash is preferred for cash transactions",

@@ -520,7 +520,11 @@
           "hint": "長時間待つことがなぜ健康上危険なのか説明しましょう。"
         }
       },
-      "thread": "wait"
+      "thread": "wait",
+      "premise": {
+        "English": "The wait is about four hours at the moment.",
+        "Japanese": "今の待ち時間は、約4時間です。"
+      }
     },
     {
       "goal": "Request an interpreter or language assistance service",
@@ -728,7 +732,11 @@
           "hint": "神経の症状についての質問に答えましょう。"
         }
       },
-      "thread": "symptoms"
+      "thread": "symptoms",
+      "premise": {
+        "English": "Have you felt dizzy at all, or passed out?",
+        "Japanese": "めまいはありましたか、それとも気を失いましたか。"
+      }
     },
     {
       "goal": "State whether you have eaten or drunk liquids recently",

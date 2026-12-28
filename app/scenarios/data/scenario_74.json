@@ -695,7 +695,11 @@
           "hint": "最初のアイデアより、実行する力のほうが価値があると主張しましょう。"
         }
       },
-      "thread": "equity"
+      "thread": "equity",
+      "premise": {
+        "English": "I think I should have 70 percent. The idea was mine, after all.",
+        "Japanese": "僕が70パーセントもらうべきだと思う。もともと僕のアイデアだから。"
+      }
     },
     {
       "goal": "State willingness to defer full salary until Series A round",
