@@ -35,8 +35,7 @@ _here = os.path.abspath(__file__)
 while not os.path.exists(os.path.join(_here, 'pyproject.toml')):
     _here = os.path.dirname(_here)          # find the project root by
 sys.path.insert(0, _here)                   # marker, not by counting depth
-from app.llm import _llm_chat
-from app.coach import coach_feedback, coach_system, COACH_OPTS
+from app.coach import call_coach
 
 ITERS = 5
 GRADED_FLOOR = 10
@@ -78,10 +77,7 @@ def reason_for(text, correction):
 
 
 def run_once(text):
-    raw = _llm_chat(messages=[{"role": "system", "content": coach_system("English", "")},
-                              {"role": "user", "content": text}],
-                    options=COACH_OPTS)['message']['content']
-    out = coach_feedback(raw, text, "English", promote_fit=False)
+    out = call_coach(text, 'English')
     return re.split(r'⬆️\s*Level up:', out)[0]
 
 

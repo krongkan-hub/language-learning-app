@@ -3519,6 +3519,7 @@ def test_coach_system_with_a_situation_adds_the_three_rules():
 
 def test_call_coach_with_no_situation_is_one_call_and_says_nothing_about_one():
     from app.coach import call_coach, COACH_SYS
+    from app.coach.check import CHECK_SYS
     seen = []
 
     def fake_chat(messages, options, cache_key=None):
@@ -3527,8 +3528,9 @@ def test_call_coach_with_no_situation_is_one_call_and_says_nothing_about_one():
 
     with patch('app.coach.pipeline._llm_chat', side_effect=fake_chat):
         call_coach('A black coffee, please.', 'English')
+        call_coach('ブラックコーヒーをください。', 'Japanese')
 
-    assert seen == [COACH_SYS.format(language='English')]
+    assert seen == [CHECK_SYS, COACH_SYS.format(language='Japanese')]
 
 
 def test_call_coach_with_a_situation_splits_the_job_across_two_calls():
@@ -3545,40 +3547,23 @@ def test_call_coach_with_a_situation_splits_the_job_across_two_calls():
         return {'message': {'content': '💡 Feedback: Perfectly natural!'}}
 
     with patch('app.coach.pipeline._llm_chat', side_effect=fake_chat):
-        call_coach('Give me a coffee.', 'English',
+        call_coach('コーヒーをください。', 'Japanese',
                    situation='The learner is speaking to a barista.')
 
     assert len(seen) == 2, seen
     # the grammar pass must not be able to see the situation at all
-    assert seen[0] == COACH_SYS.format(language='English')
+    assert seen[0] == COACH_SYS.format(language='Japanese')
     assert 'barista' not in seen[0]
     assert 'The learner is speaking to a barista.' in seen[1]
 
 
-def test_a_long_english_sentence_is_coached_clause_by_clause():
-    """The same error scores 27/27 alone in a short sentence and 12/27
-    unchanged inside a long one, 15 of those misses called "Perfectly
-    natural!". Splitting at clause boundaries takes it to 18/27 with the clean
-    arm untouched at 18/18. See BACKLOG OPEN-48."""
-    from app.coach.pipeline import _grammar_units
-
-    long = ('My brother lives in this neighbourhood too and he is work at '
-            'the bank on the corner.')
-    assert _grammar_units(long, 'English') == [
-        'My brother lives in this neighbourhood too',
-        'and he is work at the bank on the corner.']
-
-
 def test_a_short_sentence_is_not_split():
-    """Short sentences score 27/27 (English) and 36/36 (Japanese) whole, so
-    splitting them buys nothing and costs a model call."""
+    """Short Japanese sentences score 36/36 whole, so cutting them at 、 buys
+    nothing and costs a model call."""
     from app.coach.pipeline import _grammar_units
 
-    for short in ('He is work at the bank.',
-                  "She doesn't like coffee, so tea is fine."):
-        assert _grammar_units(short, 'English') == [short]
     for short in ('有名の店に行きました。', '暗いので、部屋の電気をつきました。'):
-        assert _grammar_units(short, 'Japanese') == [short]
+        assert _grammar_units(short) == [short]
 
 
 def test_a_long_japanese_sentence_is_cut_at_the_comma_and_loses_nothing():
@@ -3589,45 +3574,39 @@ def test_a_long_japanese_sentence_is_cut_at_the_comma_and_loses_nothing():
     from app.coach.pipeline import _grammar_units
 
     long_ = '引っ越したばかりだと聞いていたけど、窓も大きいし、きれいの部屋ですね。'
-    assert _grammar_units(long_, 'Japanese') == [
+    assert _grammar_units(long_) == [
         '引っ越したばかりだと聞いていたけど', '窓も大きいし', 'きれいの部屋ですね。']
 
     japanese = '昨日、駅で友達を会いました。それから家に帰って、ご飯を食べました。'
-    units = _grammar_units(japanese, 'Japanese')
+    units = _grammar_units(japanese)
     assert units[0].startswith('昨日、駅で友達を会いました')
     assert ''.join(u.replace('、', '') for u in units) == japanese.replace('、', '')
 
     tail = '駅の近くの有名な店に行きました、昨日'
-    assert _grammar_units(tail, 'Japanese')[-1].endswith('昨日')
+    assert _grammar_units(tail)[-1].endswith('昨日')
 
 
-def test_a_long_sentence_costs_one_call_per_clause_plus_one_for_the_situation():
-    """Appropriateness reads the whole turn — a register that clashes is a
-    property of the sentence, not of a clause — so it stays one call however
-    many clauses the grammar pass took."""
+def test_each_sentence_is_its_own_pass_and_the_situation_reads_the_whole_turn():
+    """A turn judged whole came back clean with two errors in it (issue #88);
+    a register that clashes is a property of the turn, so that stays one call."""
     from app.coach import call_coach
     seen = []
 
     def fake_chat(messages, options, cache_key=None):
-        seen.append(messages[1]['content'])
+        seen.append(messages[-1]['content'])
         return {'message': {'content': '💡 Feedback: Perfectly natural!'}}
 
-    text = ('My brother lives in this neighbourhood too and he is work at '
-            'the bank on the corner.')
     with patch('app.coach.pipeline._llm_chat', side_effect=fake_chat):
-        call_coach(text, 'English', situation='The learner is at a bank.')
-
-    assert seen == ['My brother lives in this neighbourhood too',
-                    'and he is work at the bank on the corner.',
-                    text]
+        call_coach('私は学生です。学生証があります。', 'Japanese',
+                   situation='The learner is at a bank.')
+    assert seen == ['私は学生です。', '学生証があります。', '私は学生です。学生証があります。']
 
 
 def test_call_coach_merges_both_passes_and_drops_a_repeated_bullet():
     """Both passes run the nets, so a deterministic correction can come back
     twice, worded differently. The dedup key is the ❌/✅ pair, not the line."""
     from app.coach import call_coach
-    grammar = ('💡 Feedback:\n- ❌ "two bottle" → ✅ "two bottles" '
-               '(after a number, use the plural)')
+    grammar = 'Give me two bottles.'
     fit = ('💡 Feedback:\n- ❌ "two bottle" → ✅ "two bottles" (plural)\n'
            '- ❌ "Give me" → ✅ "Could I have" (a request is softer)')
     replies = iter([grammar, fit])
@@ -3697,9 +3676,10 @@ def test_call_coach_is_clean_only_when_both_passes_are():
     clean = '💡 Feedback: Perfectly natural!'
     fit = ('💡 Feedback:\n- ❌ "Give me" → ✅ "Could I have" '
            '(a request is softer)')
-    for replies, expect_clean in (([clean, clean], True),
-                                  ([clean, fit], False),
-                                  ([fit, clean], False)):
+    same, fixed = 'Give me a coffee.', 'Give me coffee.'
+    for replies, expect_clean in (([same, clean], True),
+                                  ([same, fit], False),
+                                  ([fixed, clean], False)):
         it = iter(replies)
         with patch('app.coach.pipeline._llm_chat',
                    side_effect=lambda messages, options, cache_key=None:
@@ -6328,6 +6308,19 @@ def test_no_document_links_to_a_path_that_moved():
 # the sample was narrow: it contained no 〜てある, no 〜ている relative clause,
 # no prenominal ある, no 降りる, no 〜みたいでした. This list is that gap.
 NETS_MUST_STAY_SILENT = [
+    # issue #88's nets: が before ください/持つ, い-adjective + だ/に, dict + ます/ない
+    ('この本は先生がくださいました。', 'くださいました is "gave me", and 先生 is its subject'),
+    ('鍵は私が持っています。', 'が marks who has it'),
+    ('担当者が荷物を持って行きます。', 'same'),
+    ('頭が痛いだけです。', 'だけ, not だ'),
+    ('値段はだんだん高くなります。', 'the correct く form'),
+    ('この服は高くないです。', 'く + ない is an い-adjective negative'),
+    ('りんごは一つですか。', 'つ + です is a counter'),
+    ('朝早くですか。', 'an adverb + です'),
+    ('荷物はこれで全部ですか。', 'ぶ in 全部 is not okurigana'),
+    ('飲まないでください。', 'the correct ない form'),
+    ('申し込みますか。', 'the correct ます form'),
+    ('図書館に勉強しに行くつもりです。', 'に belongs to 行く'),
     ('教室で勉強している学生がいます。', 'で belongs to the relative clause, not to いる'),
     ('ここで待っている男の人がいます。', 'same shape'),
     ('駅前で歌っている女の人がいます。', 'same shape'),
@@ -7594,6 +7587,86 @@ def test_an_and_goal_judged_met_must_meet_every_clause():
         done, why = J.judge_llm(conv, 'Learner pointed out a label discrepancy AND asked for a refund.', 'English')
     assert (done, why) == (False, 'no refund asked')
     assert asked[1:] == ['Learner pointed out a label discrepancy.', 'Learner asked for a refund.']
+
+
+EARLY_CHECKIN = 'Learner explained why early check-in matters to them AND negotiated a concrete alternative.'
+_REASON = 'Learner explained why early check-in matters to them.'
+_FALLBACK = 'Learner negotiated a concrete alternative.'
+# #88's early check-in: fallback, then the reason, then the fallback again
+_EARLY_CHECKIN_TURNS = [
+    {'role': 'assistant', 'content': 'Shall I update the reservation?'},
+    {'role': 'user', 'content': 'If early check-in is not possible, can I leave my luggage here?'},
+    {'role': 'assistant', 'content': 'Certainly.'},
+    {'role': 'user', 'content': 'I have a meeting at 3pm and need a shower before.'},
+    {'role': 'assistant', 'content': 'No problem.'},
+    {'role': 'user', 'content': 'Plan B is to leave my suitcase, okay?'}]
+
+
+def _judge_early_checkin(monkeypatch, sentence_for, verdicts, turns=6, **kwargs):
+    """judge_llm with the model scripted: which sentence it points to per
+    clause, and its verdict per (goal, message judged). Unlisted verdicts are
+    NO. Returns the verdict and how many judge calls it took."""
+    import app.judge as J
+    calls = []
+
+    def verdict(prompt, cache_key):
+        goal = prompt.split('part of it): ')[1].split('\n')[0]
+        said = prompt.split('most recent message was:\n"')[1].split('"')[0]
+        assert 'Certainly' not in said            # never the NPC's words
+        calls.append((goal, said))
+        latest = said == _EARLY_CHECKIN_TURNS[turns - 1]['content']
+        return ((True, None) if (goal, 'latest' if latest else 'everything') in verdicts
+                else (False, f'missing: {goal}'))
+    monkeypatch.setattr(J, '_judge_verdict', verdict)
+    monkeypatch.setattr(J, '_sentence_for', lambda clause, sentences, ctx: sentence_for[clause])
+    return J.judge_llm(_EARLY_CHECKIN_TURNS[:turns], EARLY_CHECKIN, 'English', **kwargs), len(calls)
+
+
+def test_a_half_given_in_an_earlier_turn_still_counts(monkeypatch):
+    """#88: refused a third time for the reason given one turn before."""
+    result, _ = _judge_early_checkin(monkeypatch, {_REASON: 2, _FALLBACK: 3},
+                                     {(_REASON, 'everything'), (_FALLBACK, 'latest')})
+    assert result == (True, None)
+
+
+def test_the_note_names_the_half_still_missing(monkeypatch):
+    result, _ = _judge_early_checkin(monkeypatch, {_REASON: 2, _FALLBACK: 0}, set())
+    assert result == (False, f'missing: {_FALLBACK}')
+
+
+def test_a_half_taken_back_does_not_count(monkeypatch):
+    """The sentence is there, but the judge, shown everything said, refuses it."""
+    result, _ = _judge_early_checkin(monkeypatch, {_REASON: 2, _FALLBACK: 3}, {(_FALLBACK, 'latest')})
+    assert result == (False, f'missing: {_REASON}')
+
+
+def test_an_unrelated_last_message_does_not_complete_a_task(monkeypatch):
+    """"Can I pay by card?" after a thank-you passed as "said goodbye"."""
+    (done, _), _ = _judge_early_checkin(monkeypatch, {_REASON: 2, _FALLBACK: 1},
+                                        {(_REASON, 'everything'), (_FALLBACK, 'everything')})
+    assert done is False
+
+
+def test_the_earlier_turns_are_only_read_for_a_main_multi_clause_goal(monkeypatch):
+    """One message, or a drop-in's task: one judge call and its NO stands."""
+    refused = (False, f'missing: {EARLY_CHECKIN}')
+    assert _judge_early_checkin(monkeypatch, {}, set(), turns=2) == (refused, 1)
+    assert _judge_early_checkin(monkeypatch, {}, set(), dropin=True) == (refused, 1)
+
+
+def test_the_sentence_pointed_to_must_be_one_the_learner_said(monkeypatch):
+    import app.judge as J
+    for answer, want in (('2', 2), ('2.', 2), ('NONE', 0), ('7', 0), ('', 0)):
+        monkeypatch.setattr(J, '_llm_chat', lambda **k: {'message': {'content': answer}})
+        assert J._sentence_for(_REASON, ['a', 'b'], '') == want, answer
+
+
+def test_a_lowercase_and_goal_splits_into_its_clauses():
+    from app.judge import _MULTI_CLAUSE
+    split = _MULTI_CLAUSE.split
+    assert split('Learner reported torn paper bag and requested replacement.') == [
+        'Learner reported torn paper bag', 'requested replacement.']
+    assert split('Learner asked for salt and pepper.') == ['Learner asked for salt and pepper.']
 
 
 def test_existence_net_catches_iru_on_an_inanimate_noun_with_no_place():

@@ -121,7 +121,9 @@ _FUNCTION_WORDS = set(
     "will would shall should can could may might must "
     "to of in on at by for with from into onto about over under "
     "and or but so if then than as not no yes please thank thanks "
-    "there here it's i'd i'll i'm we'd we'll let lets".split())
+    "there here it's i'd i'll i'm we'd we'll let lets "
+    "any some anything something nothing anyone someone "
+    "much many more another other who which what where when how".split())
 
 # Irregular verbs, every form -> its base. _introduces_new_content counts a word
 # as the learner's own when the two share four letters, which is how "studied"

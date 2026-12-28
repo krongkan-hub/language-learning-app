@@ -14,7 +14,7 @@ from typing import Optional
 
 from .. import db
 from .. import retrieval
-from ..coach import (call_coach, coach_system, correction_targets,
+from ..coach import (call_coach, coach_requests, correction_targets,
                      describe_situation, is_clean_verdict)
 from ..coach.verdict import _CORRECTION_BULLET
 from ..explain import listen
@@ -541,12 +541,9 @@ def _warm_next_turn(sess: Session):
     jobs = []
     if not sess.explaining:
         jobs.append(_actor_job(sess, sess.task_idx))
-    jobs.append(([{'role': 'system', 'content': coach_system(sess.language, None)},
-                  {'role': 'user', 'content': ''}], 'coach'))
+    situation = None if sess.explaining else _situation(sess, sess.speaker_at(sess.task_idx))
+    jobs += coach_requests(sess.language, situation)
     if not sess.explaining:
-        situation = _situation(sess, sess.speaker_at(sess.task_idx))
-        jobs.append(([{'role': 'system', 'content': coach_system(sess.language, situation)},
-                      {'role': 'user', 'content': ''}], 'coach_situation'))
         # Last: the only one still costly after the first turn, so a quick
         # learner cuts this one rather than the rest.
         jobs.append(_next_actor_job(sess))
