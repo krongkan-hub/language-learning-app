@@ -7517,6 +7517,86 @@ def test_an_and_goal_judged_met_must_meet_every_clause():
     assert asked[1:] == ['Learner pointed out a label discrepancy.', 'Learner asked for a refund.']
 
 
+EARLY_CHECKIN = 'Learner explained why early check-in matters to them AND negotiated a concrete alternative.'
+_REASON = 'Learner explained why early check-in matters to them.'
+_FALLBACK = 'Learner negotiated a concrete alternative.'
+# #88's early check-in: fallback, then the reason, then the fallback again
+_EARLY_CHECKIN_TURNS = [
+    {'role': 'assistant', 'content': 'Shall I update the reservation?'},
+    {'role': 'user', 'content': 'If early check-in is not possible, can I leave my luggage here?'},
+    {'role': 'assistant', 'content': 'Certainly.'},
+    {'role': 'user', 'content': 'I have a meeting at 3pm and need a shower before.'},
+    {'role': 'assistant', 'content': 'No problem.'},
+    {'role': 'user', 'content': 'Plan B is to leave my suitcase, okay?'}]
+
+
+def _judge_early_checkin(monkeypatch, sentence_for, verdicts, turns=6, **kwargs):
+    """judge_llm with the model scripted: which sentence it points to per
+    clause, and its verdict per (goal, message judged). Unlisted verdicts are
+    NO. Returns the verdict and how many judge calls it took."""
+    import app.judge as J
+    calls = []
+
+    def verdict(prompt, cache_key):
+        goal = prompt.split('part of it): ')[1].split('\n')[0]
+        said = prompt.split('most recent message was:\n"')[1].split('"')[0]
+        assert 'Certainly' not in said            # never the NPC's words
+        calls.append((goal, said))
+        latest = said == _EARLY_CHECKIN_TURNS[turns - 1]['content']
+        return ((True, None) if (goal, 'latest' if latest else 'everything') in verdicts
+                else (False, f'missing: {goal}'))
+    monkeypatch.setattr(J, '_judge_verdict', verdict)
+    monkeypatch.setattr(J, '_sentence_for', lambda clause, sentences, ctx: sentence_for[clause])
+    return J.judge_llm(_EARLY_CHECKIN_TURNS[:turns], EARLY_CHECKIN, 'English', **kwargs), len(calls)
+
+
+def test_a_half_given_in_an_earlier_turn_still_counts(monkeypatch):
+    """#88: refused a third time for the reason given one turn before."""
+    result, _ = _judge_early_checkin(monkeypatch, {_REASON: 2, _FALLBACK: 3},
+                                     {(_REASON, 'everything'), (_FALLBACK, 'latest')})
+    assert result == (True, None)
+
+
+def test_the_note_names_the_half_still_missing(monkeypatch):
+    result, _ = _judge_early_checkin(monkeypatch, {_REASON: 2, _FALLBACK: 0}, set())
+    assert result == (False, f'missing: {_FALLBACK}')
+
+
+def test_a_half_taken_back_does_not_count(monkeypatch):
+    """The sentence is there, but the judge, shown everything said, refuses it."""
+    result, _ = _judge_early_checkin(monkeypatch, {_REASON: 2, _FALLBACK: 3}, {(_FALLBACK, 'latest')})
+    assert result == (False, f'missing: {_REASON}')
+
+
+def test_an_unrelated_last_message_does_not_complete_a_task(monkeypatch):
+    """"Can I pay by card?" after a thank-you passed as "said goodbye"."""
+    (done, _), _ = _judge_early_checkin(monkeypatch, {_REASON: 2, _FALLBACK: 1},
+                                        {(_REASON, 'everything'), (_FALLBACK, 'everything')})
+    assert done is False
+
+
+def test_the_earlier_turns_are_only_read_for_a_main_multi_clause_goal(monkeypatch):
+    """One message, or a drop-in's task: one judge call and its NO stands."""
+    refused = (False, f'missing: {EARLY_CHECKIN}')
+    assert _judge_early_checkin(monkeypatch, {}, set(), turns=2) == (refused, 1)
+    assert _judge_early_checkin(monkeypatch, {}, set(), dropin=True) == (refused, 1)
+
+
+def test_the_sentence_pointed_to_must_be_one_the_learner_said(monkeypatch):
+    import app.judge as J
+    for answer, want in (('2', 2), ('2.', 2), ('NONE', 0), ('7', 0), ('', 0)):
+        monkeypatch.setattr(J, '_llm_chat', lambda **k: {'message': {'content': answer}})
+        assert J._sentence_for(_REASON, ['a', 'b'], '') == want, answer
+
+
+def test_a_lowercase_and_goal_splits_into_its_clauses():
+    from app.judge import _MULTI_CLAUSE
+    split = _MULTI_CLAUSE.split
+    assert split('Learner reported torn paper bag and requested replacement.') == [
+        'Learner reported torn paper bag', 'requested replacement.']
+    assert split('Learner asked for salt and pepper.') == ['Learner asked for salt and pepper.']
+
+
 def test_existence_net_catches_iru_on_an_inanimate_noun_with_no_place():
     """OPEN-10's recorded gap: 「本がいます」 — neither the model nor the net."""
     from app.coach.nets.existence import apply_existence_net
