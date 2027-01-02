@@ -25,7 +25,8 @@ sys.path.insert(0, _here)                   # marker, not by counting depth
 
 from app.i18n import scenario_role
 from app.llm import call_actor, GREETING_SYS, validate
-from app.vocab_card import extract_and_format_vocab
+from app.llm import strip_vocab_block
+from app.vocab_card import extract_and_format_vocab, write_card
 from dev.evals.composed import composed_scenes
 
 FIXTURE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'fixtures', 'actor_cases.json')
@@ -42,6 +43,9 @@ def evaluate_case(case):
     seed = [{'role': 'user', 'content': 'Hello!'}]
     raw_actor = call_actor(seed, system, speaker=case['speaker'], max_sentences=4, language=case['language'])
     ok, reason = validate(raw_actor, max_sentences=4, language=case['language'])
+    if case['language'] == 'Japanese':      # as app/cli/turns.py does
+        spoken = strip_vocab_block(raw_actor)
+        raw_actor = f'{spoken}\n\n{write_card(spoken)}'
     clean_text, vocab_box = extract_and_format_vocab(raw_actor)
     has_vocab = len(vocab_box.strip()) > 0
     return (ok and has_vocab), raw_actor, reason, has_vocab, ok

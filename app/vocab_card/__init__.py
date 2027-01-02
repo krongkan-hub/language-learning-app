@@ -3,19 +3,23 @@
 Used by the turn logic (app/cli/turns.py). A card is dropped when its word is
 trivial (a stopword or a word from the scenario's own name), a venue or job
 title (修理店, 運転手), or a name the NPC used — see the tables in tables.py.
+The NPC writes the English card at the end of its turn; the Japanese one is
+written apart from it (japanese.py).
 """
 from typing import Optional
 from ..i18n import t
 from ..llm import match_vocab_fields
-from ..llm.guards import reads_as_chinese
 from ..scenarios.models import Scenario
 import re
 
 
 from ..lexicon import level
+from .japanese import japanese_card_rejected, write_card
 from .tables import (EVERYDAY_MAX_LEVEL, NOUN_CAPITALIZING_LANGUAGES, ROOM_SUFFIX_MIN_LEN, STOPWORDS,
                      VENUE_ROLE_SUFFIXES)
 
+__all__ = ['card_rejected', 'extract_and_format_vocab', 'japanese_card_rejected',
+           'parse_vocab', 'words_used', 'write_card']
 
 CJK_CHARS = re.compile(r'[぀-ヿ㐀-䶿一-鿿]')
 
@@ -175,18 +179,18 @@ def parse_vocab(text: str) -> Optional[tuple[str, str, str]]:
     return None
 
 
-def card_rejected(word: str, explanation: str, spoken: str, language: str,
+def card_rejected(word: str, explanation: str, encourage: str, spoken: str, language: str,
                   scenario: Optional[Scenario] = None) -> bool:
     """True when a card for `word` is not shown: a name, a word the NPC did not
-    say, a scenario or venue word, a question, a Chinese explanation, or an
-    everyday word. Without `scenario` the scenario-word rule is skipped —
+    say, a scenario or venue word, a question, an everyday word, or a Japanese
+    card that japanese_card_rejected turns down. Without `scenario` the scenario-word rule is skipped —
     call_actor uses that form to decide whether to ask for another word."""
     return (_is_name(word, spoken, language)
             or _not_in_dialogue(word, spoken, language)
             or _is_trivial_vocab(word, scenario)
             or _is_venue_noun(word)
             or _is_question(word)
-            or (language == 'Japanese' and reads_as_chinese(explanation))
+            or (language == 'Japanese' and japanese_card_rejected(word, explanation, encourage))
             or _is_everyday_word(word, language))
 
 
@@ -208,7 +212,7 @@ def extract_and_format_vocab(text: str, language: str = "", scenario: Optional[S
             text = re.sub(r'</?vocab>', '', text, flags=re.IGNORECASE).strip()
             text = re.sub(r'\s+', ' ', text)
 
-        if not card_rejected(word_text, exp_text, text, language, scenario):
+        if not card_rejected(word_text, exp_text, enc_text, text, language, scenario):
             vocab_box = t('vocab_tip_box', language, word=word_text, exp=exp_text, enc=enc_text)
 
     return text, vocab_box

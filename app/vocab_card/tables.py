@@ -34,3 +34,8 @@ ROOM_SUFFIX_MIN_LEN = 3
 # on purpose: cutting there hid 18 of 23 cards, and OPEN-19 is the history of
 # getting cards to appear at all.
 EVERYDAY_MAX_LEVEL = 10
+
+
+# Dictionary words that are only counter talk when an NPC says them
+# (了解しました, 本日は…): pick_word passes over them.
+JA_FORMULA_WORDS = {'了解', '承知', '本日', '当店', '当社', '拝見', '恐縮'}

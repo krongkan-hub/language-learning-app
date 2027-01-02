@@ -700,38 +700,46 @@ def test_call_actor_gives_up_after_max_attempts():
         assert ok
         assert mock_chat.call_count == 3
 
-_VENUE_TURN = ('こんにちは、面接室にようこそ。今日の流れを簡単にご説明しますね。どちらから始めましょうか。\n'
-               'word: 面接室\nexplanation: 面接をする部屋です。\nencourage: 面接室を使ってみましょう。')
-_REROLLED_CARD = ('<vocab>\nword: 流れ\nexplanation: 物事が進んでいく順番のことです。\n'
-                  'encourage: 「流れ」を使ってみましょう。\n</vocab>')
+_VENUE_TURN = ("Good evening, welcome to L'Etoile. Our tasting menu is exquisite tonight. What shall we start with?\n"
+               "word: L'Etoile\nexplanation: a fine dining restaurant\nencourage: Try using L'Etoile.")
+_REROLLED_CARD = ('<vocab>\nword: exquisite\nexplanation: extremely beautiful or delicate.\n'
+                  'encourage: Try "exquisite" about a dish.\n</vocab>')
 
 
 def test_call_actor_rerolls_a_card_the_filter_would_drop():
-    """A greeting that names the venue and teaches it (面接室) keeps its
+    """A greeting that names the venue and teaches it keeps its
     dialogue and gets a card on another word it said, from one extra call."""
     from app.vocab_card import extract_and_format_vocab
     responses = [_fake_response(_VENUE_TURN), _fake_response(_REROLLED_CARD)]
     with patch('app.llm.client._llm_chat', side_effect=responses) as mock_chat:
-        result = call_actor([{'role': 'user', 'content': 'hi'}], 'sys', language='Japanese')
+        result = call_actor([{'role': 'user', 'content': 'hi'}], 'sys', language='English')
     assert mock_chat.call_count == 2
-    assert '面接室' in mock_chat.call_args.kwargs['messages'][-1]['content']
-    spoken, box = extract_and_format_vocab(result, 'Japanese')
-    assert spoken.startswith('こんにちは、面接室にようこそ。') and '流れ' in box
+    assert "L'Etoile" in mock_chat.call_args.kwargs['messages'][-1]['content']
+    spoken, box = extract_and_format_vocab(result, 'English')
+    assert spoken.startswith("Good evening, welcome to L'Etoile.") and 'exquisite' in box
 
 
 def test_call_actor_keeps_the_turn_when_the_reroll_is_no_better():
-    for second in (_VENUE_TURN, 'すみません。', '<vocab>\nword: 流れ\nexplanation: 流程的意思。\nencourage: 试试吧。\n</vocab>'):
+    for second in (_VENUE_TURN, 'Sorry.', '<vocab>\nword: decaf\nexplanation: no caffeine\nencourage: Try it.\n</vocab>'):
         with patch('app.llm.client._llm_chat', side_effect=[_fake_response(_VENUE_TURN), _fake_response(second)]):
-            assert call_actor([{'role': 'user', 'content': 'hi'}], 'sys', language='Japanese') == _VENUE_TURN
+            assert call_actor([{'role': 'user', 'content': 'hi'}], 'sys', language='English') == _VENUE_TURN
 
 
 def test_call_actor_asks_for_a_card_when_the_turn_has_none():
-    turn = 'こんにちは。今日の流れをご説明します。どちらから始めましょうか。'
+    turn = 'Good evening. Our tasting menu is exquisite tonight. What shall we start with?'
     with patch('app.llm.client._llm_chat', side_effect=[_fake_response(turn), _fake_response(_REROLLED_CARD)]) as mock_chat:
-        result = call_actor([{'role': 'user', 'content': 'hi'}], 'sys', language='Japanese')
+        result = call_actor([{'role': 'user', 'content': 'hi'}], 'sys', language='English')
     note = mock_chat.call_args.kwargs['messages'][-1]['content']
     assert 'no vocabulary block' in note and turn in note
-    assert result.startswith(turn) and 'word: 流れ' in result
+    assert result.startswith(turn) and 'word: exquisite' in result
+
+
+def test_call_actor_leaves_a_japanese_turn_without_a_card_alone():
+    """Its card is written apart from the turn (app/vocab_card/japanese.py)."""
+    turn = 'こんにちは。今日の流れをご説明します。どちらから始めましょうか。'
+    with patch('app.llm.client._llm_chat', return_value=_fake_response(turn)) as mock_chat:
+        assert call_actor([{'role': 'user', 'content': 'hi'}], 'sys', language='Japanese') == turn
+    assert mock_chat.call_count == 1
 
 
 def test_call_actor_does_not_reroll_a_good_card():
@@ -1079,7 +1087,7 @@ def test_vocab_tip_rejects_a_question_lifted_from_the_dialogue():
     assert '音楽店へようこそ' in clean
     for phrase in ('お願いします', 'put up with', '在庫'):
         _, box = extract_and_format_vocab(
-            f"Hi, {phrase}. word: {phrase} explanation: useful encourage: try it", 'Japanese')
+            f"Hi, {phrase}. word: {phrase} explanation: useful encourage: try it", 'English')
         assert box, phrase
 
 def test_a_card_for_a_word_the_npc_did_not_say_is_dropped():
@@ -1092,8 +1100,9 @@ def test_a_card_for_a_word_the_npc_did_not_say_is_dropped():
     # Inflected forms of the word still count as said.
     for said, word, lang in (("Try steeping it longer.", 'steep', 'English'),
                              ("He puts up with the noise.", 'put up with', 'English'),
-                             ("多くの便が延期されています。", '延期する', 'Japanese')):
-        raw = f"{said} word: {word} explanation: useful encourage: try it"
+                             ("荷物を手配されています。", '手配する', 'Japanese')):
+        raw = (f"{said} word: {word} explanation: useful encourage: try it" if lang == 'English' else
+               f"{said} word: {word} explanation: 前もって用意すること。 encourage: 車を手配してください。")
         assert extract_and_format_vocab(raw, lang)[1], word
 
 
@@ -7708,6 +7717,71 @@ def test_the_script_mask_bans_what_the_guard_rejects_and_nothing_it_accepts(monk
     assert script_processor(Tok(), 'English') is None
 
 
+def test_a_japanese_card_must_be_worth_showing():
+    """Cards the 7B wrote in play (issue #61), one per way of being bad."""
+    from app.vocab_card import japanese_card_rejected
+    good = ('没収', '持ち物を取り上げて返さないこと。', 'ナイフを没収されてしまいました。')
+    assert not japanese_card_rejected(*good)
+    for word, exp, enc in (
+            ('フルジン', '風邪の薬です。', 'フルジンをください。'),                     # no such word
+            ('三次分', '一日に三度飲む量。', '三次分ください。'),
+            ('出発の前に', '出かけるより早い時に。', '出発の前に電話します。'),         # a piece of a sentence
+            ('財布', 'お金を入れる小物。', '財布をなくしました。'),                     # N5
+            ('保険', '保険金を提供する保険のこと。', '保険に入りたいです。'),           # circular
+            ('没収', '没収 means to take away.', '没収されました。'),                   # English
+            ('没収', '某人的物品被拿走的意思。', '没収されました。'),                   # Chinese
+            ('没収', good[1], 'この言葉を覚えてください。'),                            # an empty example
+            ('没収', good[1], '子供の cigarette を没収しました。'),
+            ('没収', good[1], '${}}) 没収されました。')):
+        assert japanese_card_rejected(word, exp, enc), (word, exp, enc)
+
+
+def test_the_card_word_is_picked_from_the_line():
+    from types import SimpleNamespace
+    from app.vocab_card.japanese import pick_word
+    for said, word in (
+            ('このボトルは没収します。料金は無料です。', '没収'),
+            ('割引の手続きには、関税の書類が必要です。', '関税'),          # N1 before N2
+            ('水漏れの件で来ました。', '水漏れ'),                          # the dictionary form
+            ('了解しました。ほかに何をお手伝いしましょうか。', None),      # counter talk only
+            ('財布の中を確認しましょう。', None),                          # easy words only
+            ('詳しく説明しました。', None),                                # 説明し is a headword
+            ('朝日ヨガへようこそ。1人用もあります。', None),               # a name, a count
+            ('保険様、こんにちは。何色ですか。', None)):
+        assert pick_word(said) == word, said
+    assert pick_word('関税と没収の話です。', avoid=['関税']) == '没収'
+    scene = SimpleNamespace(speaker_translations={'Japanese': '森（警部）'})
+    assert pick_word('警部です。', scenario=scene) is None
+
+
+def test_write_card_asks_for_one_word_and_checks_the_answer():
+    from app.vocab_card import write_card
+    said = 'このボトルは持ち込めません。ここで没収します。'
+    for reply, shown in (('意味：持ち物を取り上げること。\n\n例文：ナイフを没収されました。', True),
+                         ('意味：没収すること。\n例文：ナイフを没収されました。', False),
+                         ('わかりません。', False)):
+        with patch('app.llm.client._llm_chat', return_value=_fake_response(reply)) as chat:
+            card = write_card(said)
+        assert ('word: 没収\nexplanation: 持ち物を取り上げること。\nencourage: ナイフを没収されました。' in card) == shown
+        assert bool(card) == shown
+        assert chat.call_args.kwargs['messages'][-1]['content'] == '単語：没収\n使われた文：ここで没収します。'
+    with patch('app.llm.client._llm_chat') as chat:
+        assert write_card('はい、わかりました。') == ''
+    chat.assert_not_called()
+
+
+def test_stream_actor_stops_where_the_card_starts():
+    read = []
+
+    def chunks():
+        for c in ('いらっしゃいませ。', '何をお探しですか。\n', '<vocab>\n', 'word: 本屋\n', 'explanation: 店。'):
+            read.append(c)
+            yield c
+    out = stream_actor(messages=[], system_prompt='sys', generator_fn=chunks, language='Japanese',
+                       stop_at_card=True)
+    assert out == 'いらっしゃいませ。何をお探しですか。' and len(read) == 3
+
+
 def test_a_japanese_card_explained_in_chinese_is_dropped():
     """16 of 76 Japanese card explanations were Chinese in shared characters."""
     from app.llm.guards import reads_as_chinese
@@ -7720,7 +7794,7 @@ def test_a_japanese_card_explained_in_chinese_is_dropped():
     raw = 'いらっしゃいませ。\nword: 眼鏡店\nexplanation: 眼鏡店是指出售和配戴眼鏡的地方。\nencourage: 使ってみてください'
     clean, box = extract_and_format_vocab(raw, 'Japanese')
     assert box == '' and 'いらっしゃいませ' in clean
-    ok = 'いらっしゃいませ。延期です。\nword: 延期\nexplanation: 予定を後の日に変えることです。\nencourage: 使ってみてください'
+    ok = 'いらっしゃいませ。免税です。\nword: 免税\nexplanation: 税金を払わなくてもよいことです。\nencourage: この時計は免税で買えますか。'
     assert extract_and_format_vocab(ok, 'Japanese')[1]
 
 

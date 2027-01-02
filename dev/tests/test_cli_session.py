@@ -259,27 +259,30 @@ def test_the_actor_sees_its_own_cards_in_its_history(model):
     assert 'word: sommelier' in npc['content'] and 'card' not in npc
 
 
-def test_a_card_explained_in_another_language_is_not_handed_back(model):
-    sess, _ = _scenario_session()
+def test_a_japanese_card_is_written_apart_from_the_turn(model):
+    """#61: the NPC's own Japanese card is thrown away; the one written for
+    the line is shown after it, kept for the history, and not taught twice."""
+    sess, events = _scenario_session()
     sess.language = 'Japanese'
-    for exp in ('用件是指来访的目的和要办的事情。', '用件 means the reason for your visit.'):
-        turns._deliver_actor_turn(sess, f'いらっしゃいませ。用件をどうぞ。\nword: 用件\n'
-                                        f'explanation: {exp}\nencourage: 使ってみてください。')
-        assert 'card' not in sess.messages[-1]
-    turns._deliver_actor_turn(sess, 'いらっしゃいませ。用件をどうぞ。\nword: 用件\n'
-                                    'explanation: 何かをしに来た目的のことです。\nencourage: 使ってみてください。')
-    assert 'word: 用件' in sess.messages[-1]['card']
+    own = '用件をどうぞ。\nword: どうぞ\nexplanation: please means どうぞ\nencourage: 覚えてください。'
+    card = ('<vocab>\nword: 用件\nexplanation: 会って伝えたいこと。\n'
+            'encourage: 今日の用件は、契約の相談です。\n</vocab>')
+    asked = []
+    with patch.object(turns, 'write_card',
+                      side_effect=lambda said, taught, scenario: (asked.append((said, list(taught))), card)[1]):
+        del events[:]
+        turns._deliver_actor_turn(sess, own)
+        turns._deliver_actor_turn(sess, own)
+    assert [e['type'] for e in events[:2]] == ['npc', 'vocab']
+    assert events[1]['word'] == '用件' and '例文: 今日の用件は' in events[1]['box']
+    assert sess.messages[-1]['card'] == card and sess.messages[-1]['content'] == '用件をどうぞ。'
+    assert asked[0][0] == '用件をどうぞ。' and '用件' in asked[1][1]
+    with patch.object(turns, 'write_card', return_value=''):
+        turns._deliver_actor_turn(sess, own)
+    assert 'card' not in sess.messages[-1]
 
 
 def test_the_hand_back_filter_needs_each_field_in_the_language():
-    said = 'いらっしゃいませ。ご用件をどうぞ。'
-    ok = ('用件', '何かをしに来た目的のことです。', '使ってみてください。')
-    assert turns._card_for_history(ok, said, 'Japanese')
-    for exp, enc in (('用件是指来访的目的，比如ビジネス。', '使ってみてください。'),
-                     ('用件 means the reason (ご用件) for a visit.', '使ってみてください。'),
-                     ('何かをしに来た目的のことです。', 'Try it!')):
-        assert turns._card_for_history(('用件', exp, enc), said, 'Japanese') is None, exp
-    assert turns._card_for_history(('予約', '予約のことです。', '使って。'), said, 'Japanese') is None
     assert turns._card_for_history(('brew', 'コーヒーの淹れ方', 'Try it.'), 'Any brew today?', 'English') is None
     assert turns._card_for_history(('brew', 'a way of making coffee', 'Try it.'), 'Any brew today?', 'English')
 

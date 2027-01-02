@@ -1,0 +1,17 @@
+ja_words.txt.gz is a word list derived from two sources. It is distributed
+under the Creative Commons Attribution-ShareAlike Licence (V4.0):
+https://creativecommons.org/licenses/by-sa/4.0/
+
+1. JMdict, the Japanese-Multilingual Dictionary File.
+   This package uses the JMdict/EDICT dictionary file. This file is the
+   property of the Electronic Dictionary Research and Development Group, and
+   is used in conformance with the Group's licence.
+   https://www.edrdg.org/jmdict/j_jmdict.html
+   https://www.edrdg.org/edrdg/licence.html
+
+2. The JLPT vocabulary lists of Jonathan Waller (JLPT Resources,
+   http://www.tanos.co.uk/jlpt/), Creative Commons BY, as keyed to JMdict
+   entries by https://github.com/stephenmk/yomitan-jlpt-vocab
+
+Changes: only the written form of each word and a difficulty level are kept;
+see dev/tools/build_ja_lexicon.py.

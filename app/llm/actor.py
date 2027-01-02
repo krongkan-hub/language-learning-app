@@ -170,15 +170,19 @@ def _reroll_rejected_card(text: str, call_messages: list, cache_key: Optional[st
     (面接室, 薬局, 図書館) — and cutting the place text to its bare venue
     changed nothing (77% both ways), so the pick is the model's, not the
     place's. One short call for the block alone keeps the turn the learner
-    already has, and a replacement that fails the filter is not used."""
+    already has, and a replacement that fails the filter is not used.
+
+    Not for Japanese, whose card is not the actor's: app/vocab_card.write_card."""
+    if language == 'Japanese':
+        return text
     from ..vocab_card import card_rejected     # vocab_card imports app.llm
     spoken = strip_vocab_block(text)
     fields = match_vocab_fields(text)
     if not fields:
         problem = CARD_MISSING_NOTE
     else:
-        word, explanation = fields.group(1).strip(), fields.group(2).strip()
-        if not card_rejected(word, explanation, spoken, language):
+        word, explanation, encourage = (g.strip() for g in fields.groups())
+        if not card_rejected(word, explanation, encourage, spoken, language):
             return text
         problem = CARD_REJECTED_NOTE.format(word=word)
     note = CARD_REROLL_NOTE.format(problem=problem, spoken=spoken,
@@ -189,7 +193,7 @@ def _reroll_rejected_card(text: str, call_messages: list, cache_key: Optional[st
         options={**ACTOR_OPTS, 'script': language}, cache_key=cache_key)
     new = match_vocab_fields(sanitize(response['message']['content'], speaker=speaker))
     if (not new or find_wrong_script(new.group(0), language)
-            or card_rejected(new.group(1).strip(), new.group(2).strip(), spoken, language)):
+            or card_rejected(*(g.strip() for g in new.groups()), spoken, language)):
         return text
     w, e, c = (g.strip() for g in new.groups())
     if DEBUG:
@@ -289,6 +293,7 @@ def stream_actor(
     trace: Optional[list] = None,
     open_questions: bool = True,
     premise: str = '',
+    stop_at_card: bool = False,
 ) -> str:
     """Stream actor response sentence-by-sentence, checking each sentence against validation rules.
 
@@ -305,6 +310,10 @@ def stream_actor(
     as authored, after at most one sentence of the model's own: in place of the
     model's wording of it when there is one, and unprompted when there is not.
     The 7B left it out of about a third of the turns that told it to say it.
+
+    `stop_at_card` ends the generation where the vocabulary block starts, for
+    a turn whose card is written apart (Japanese): the block would be thrown
+    away, and the learner is waiting for it.
 
     `language` is optional and defaults to no script check, matching `validate`.
     """
@@ -408,6 +417,8 @@ def stream_actor(
             v_idx = _find_vocab_start(raw_text)
             process_spoken(raw_text[:v_idx] if v_idx != -1 else raw_text,
                            is_final=False)
+            if stop_at_card and v_idx != -1:
+                break
 
     try:
         if generator_fn is not None:
@@ -501,7 +512,7 @@ def stream_actor(
     # yet when the stream ends, so unlike a spoken sentence it can still be
     # dropped whole; a card in the wrong script teaches the learner the wrong
     # thing, and OPEN-12 measured leakage concentrating here.
-    if vocab_part and find_wrong_script(vocab_part, language):
+    if stop_at_card or vocab_part and find_wrong_script(vocab_part, language):
         vocab_part = ''
     if vocab_part:
         return f"{spoken_assembled}\n\n{vocab_part}"
