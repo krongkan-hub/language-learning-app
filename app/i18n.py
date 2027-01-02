@@ -325,7 +325,7 @@ UI_STRINGS = {
     },
     'vocab_tip_box': {
         'English': '\n📖 Vocab Tip:\n• Word: {word}\n• Meaning: {exp}\n• Try it: {enc}\n',
-        'Japanese': '\n📖 単語のヒント:\n• 単語: {word}\n• 意味: {exp}\n• 使ってみましょう: {enc}\n',
+        'Japanese': '\n📖 単語のヒント:\n• 単語: {word}\n• 意味: {exp}\n• 例文: {enc}\n',
     },
     'newbie': {
         'English': '⭐ Not played yet',

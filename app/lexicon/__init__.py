@@ -1,5 +1,6 @@
-"""How common an English word is, from SCOWL. Read by the spelling and plural
-nets and by the vocabulary-card filter.
+"""How common a word is. English from SCOWL, read by the spelling and plural
+nets and by the vocabulary-card filter; Japanese from JMdict and the JLPT
+lists, read by the vocabulary card (ja_level, at the end).
 
 level(word) is the word's SCOWL size: 10 for the thousand or so commonest
 words of English, rising through 20, 35, 40, 50, 55, 60, 70 to 80 for
@@ -25,3 +26,23 @@ def _levels() -> dict:
 def level(word: str) -> int:
     """The SCOWL size of a lowercase word, or NOT_A_WORD."""
     return _levels().get(word, NOT_A_WORD)
+
+
+_JA_DATA = os.path.join(os.path.dirname(__file__), 'ja_words.txt.gz')
+
+
+@functools.lru_cache(maxsize=1)
+def _ja_list() -> bytes:
+    # Searched as one block: the same words as a dict take several times the
+    # memory, on a machine that is also holding the 7B.
+    with gzip.open(_JA_DATA, 'rb') as f:
+        return b'\n' + f.read()
+
+
+@functools.lru_cache(maxsize=4096)
+def ja_level(word: str):
+    """The JLPT level of a Japanese word (5 easiest to 1), 0 for a dictionary
+    word on no JLPT list, None when it is not in the dictionary. Rebuilt by
+    dev/tools/build_ja_lexicon.py; licence in JMDICT-COPYRIGHT."""
+    at = _ja_list().find(f'\t{word}\n'.encode('utf-8'))
+    return None if at < 0 else int(_ja_list()[at - 1:at])

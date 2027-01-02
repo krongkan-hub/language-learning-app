@@ -10,7 +10,7 @@
     ],
     "repository": {
       "url": "https://github.com/krongkan-hub/language-learning-app",
-      "revision": "80280b07d0c0bb2f0dd4b41ffd2ae8ac4c1c5b25"
+      "revision": "c0610a10c39f4b20d149d30b5d110a0645c1b353"
     },
     "views": [
       {
@@ -20,23 +20,25 @@
           "cli",
           "actor",
           "outputrules",
+          "jacard",
           "coach",
           "judge",
           "llm"
         ],
-        "note": "One learner message fans out to the actor, the coach, and the task judge."
+        "note": "One learner message fans out to the actor, the coach, and the task judge; a Japanese line also gets its vocabulary card."
       },
       {
         "id": "local-runtime",
         "label": "Local model runtime",
         "focus": [
           "actor",
+          "jacard",
           "coach",
           "judge",
           "llm",
           "mlx"
         ],
-        "note": "All three prompts share one lazily loaded MLX model and its prompt caches."
+        "note": "Every prompt shares one lazily loaded MLX model and its prompt caches."
       },
       {
         "id": "content-and-gates",
@@ -130,7 +132,7 @@
         },
         {
           "path": "app/cli/turns.py",
-          "line": 374,
+          "line": 376,
           "label": "_run_turn()"
         },
         {
@@ -182,7 +184,7 @@
         },
         {
           "path": "app/scenarios/compose.py",
-          "line": 86,
+          "line": 94,
           "label": "compose()"
         },
         {
@@ -208,17 +210,17 @@
       "sources": [
         {
           "path": "app/session.py",
-          "line": 219,
+          "line": 285,
           "label": "produce_actor_turn()"
         },
         {
           "path": "app/cli/turns.py",
-          "line": 445,
+          "line": 452,
           "label": "_actor_system(): NPC or DROPIN_SYS"
         },
         {
           "path": "app/llm/actor.py",
-          "line": 311,
+          "line": 284,
           "label": "stream_actor()"
         }
       ]
@@ -245,6 +247,37 @@
       ]
     },
     {
+      "id": "jacard",
+      "type": "backend",
+      "label": "Japanese vocab card",
+      "sublabel": "app/vocab_card/japanese.py",
+      "pos": [
+        590,
+        195
+      ],
+      "size": [
+        180,
+        72
+      ],
+      "sources": [
+        {
+          "path": "app/vocab_card/japanese.py",
+          "line": 90,
+          "label": "write_card()"
+        },
+        {
+          "path": "app/vocab_card/japanese.py",
+          "line": 46,
+          "label": "pick_word()"
+        },
+        {
+          "path": "app/lexicon/__init__.py",
+          "line": 43,
+          "label": "ja_level(): JMdict + JLPT"
+        }
+      ]
+    },
+    {
       "id": "coach",
       "type": "backend",
       "label": "Coach",
@@ -260,7 +293,7 @@
       "sources": [
         {
           "path": "app/coach/pipeline.py",
-          "line": 323,
+          "line": 377,
           "label": "call_coach()"
         }
       ]
@@ -281,7 +314,7 @@
       "sources": [
         {
           "path": "app/judge.py",
-          "line": 394,
+          "line": 576,
           "label": "evaluate_task()"
         }
       ]
@@ -363,9 +396,10 @@
   "boundaries": [
     {
       "kind": "region",
-      "label": "Three LLM calls per learner turn",
+      "label": "LLM calls per learner turn",
       "wraps": [
         "actor",
+        "jacard",
         "coach",
         "judge"
       ]
@@ -422,7 +456,14 @@
       "id": "cli-actor",
       "from": "cli",
       "to": "actor",
-      "label": "responder: NPC or drop-in"
+      "label": "responder: NPC or drop-in",
+      "labelDy": -35
+    },
+    {
+      "id": "cli-jacard",
+      "from": "cli",
+      "to": "jacard",
+      "variant": "dashed"
     },
     {
       "id": "cli-coach",
@@ -449,6 +490,12 @@
       "to": "outputrules",
       "label": "both paths",
       "variant": "emphasis"
+    },
+    {
+      "id": "jacard-llm",
+      "from": "jacard",
+      "to": "llm",
+      "variant": "dashed"
     },
     {
       "id": "coach-llm",
@@ -503,7 +550,7 @@
       "dot": "emerald",
       "title": "Local runtime",
       "items": [
-        "One MLX model serves actor, coach, and judge",
+        "One MLX model serves actor, card, coach, and judge",
         "_ensure_model() loads lazily under a double-checked lock",
         "Prompt caches per role; the next turn's warmed in the background"
       ]

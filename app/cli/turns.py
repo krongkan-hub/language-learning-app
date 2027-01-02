@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import logging
 import os
-import re
 from typing import Optional
 
 from .. import db
@@ -23,7 +22,6 @@ from ..judge import evaluate_task
 from ..llm import (DEBUG, MLX_ERRORS, call_actor, describe_llm_error, prefill,
                    sanitize, stop_prefill, stream_actor, strip_vocab_block, translate_hints)
 from ..llm.actor import with_premise
-from ..llm.guards import reads_as_chinese
 from ..scenarios.compose import PARTS
 from ..session import (ACTOR_MAX_SENTENCES, DROPIN_MAX_SENTENCES, GREETING_MAX_SENTENCES,
                        MAIN_SPEAKER, actor_view, build_actor_system_prompt,
@@ -32,7 +30,7 @@ from ..session import (ACTOR_MAX_SENTENCES, DROPIN_MAX_SENTENCES, GREETING_MAX_S
                        pending_premise, produce_actor_turn, produce_greeting_turn,
                        scene_note, speaker_of)
 from ..telemetry import tracer
-from ..vocab_card import _not_in_dialogue, extract_and_format_vocab, parse_vocab, words_used
+from ..vocab_card import _not_in_dialogue, extract_and_format_vocab, parse_vocab, words_used, write_card
 from .state import (AWAITING_INPUT, BUSY, DRILL, FINISHED, JAPANESE_SCRIPT,
                     Session, _database, postpone_dropin)
 
@@ -155,10 +153,6 @@ def _run_explain_turn(sess: Session, text: str):
     _warm_next_turn(sess)
 
 
-_HIRAGANA = re.compile(r'[\u3041-\u3096]')
-_LATIN_WORD = re.compile('[A-Za-z]{3,}')
-
-
 def _card_for_history(parsed, spoken: str, language: str):
     """The vocabulary block to keep beside the NPC line for the actor's
     history (actor_view), or None.
@@ -166,20 +160,16 @@ def _card_for_history(parsed, spoken: str, language: str):
     The actor copies its history (#38): a card handed back in English made
     every later Japanese card "X means ...". So only a card written the way
     the next one should be goes back — both prose fields in the language
-    being practised (Japanese: hiragana in each, no Latin word, not read as
-    Chinese; English: no CJK), cleaned like the line, and about a word the
-    NPC actually said.
+    being practised (no CJK in an English one), cleaned like the line, and
+    about a word the NPC actually said. A Japanese card is written apart and
+    checked there (app/vocab_card/japanese.py).
     """
     if not parsed:
         return None
     word, exp, enc = (sanitize(x).strip() for x in parsed)
     if not (word and exp and enc) or _not_in_dialogue(word, spoken, language):
         return None
-    if language == 'Japanese':
-        if (not (_HIRAGANA.search(exp) and _HIRAGANA.search(enc)) or _LATIN_WORD.search(exp + enc)
-                or reads_as_chinese(exp)):
-            return None
-    elif JAPANESE_SCRIPT.search(exp + enc):
+    if JAPANESE_SCRIPT.search(exp + enc):
         return None
     return f'<vocab>\nword: {word}\nexplanation: {exp}\nencourage: {enc}\n</vocab>'
 
@@ -188,12 +178,19 @@ def _deliver_actor_turn(sess: Session, raw: str, speaker: str = MAIN_SPEAKER) ->
     """Split one actor turn by `speaker` into what the learner sees, and log
     the card. Returns the word the card taught for the first time this
     session, if any."""
-    if speaker != MAIN_SPEAKER:            # a drop-in teaches no word
+    apart = sess.language == 'Japanese'    # its card is a call of its own
+    if apart or speaker != MAIN_SPEAKER:   # a drop-in teaches no word
         raw = strip_vocab_block(raw)
     spoken, vocab_box = extract_and_format_vocab(raw, sess.language, sess.scenario)
     parsed = parse_vocab(raw)
     card = _card_for_history(parsed, spoken, sess.language)
     sess.say(spoken, card=card, by=speaker, speaker=_label(sess, speaker))
+    if apart and speaker == MAIN_SPEAKER:  # after the line is on screen
+        block = _traced('card', write_card, spoken, sess.taught_words.values(), sess.scenario)
+        if block:
+            parsed = parse_vocab(block)
+            _, vocab_box = extract_and_format_vocab(f'{spoken}\n\n{block}', sess.language, sess.scenario)
+            sess.messages[-1]['card'] = block
     if vocab_box and parsed:
         word = parsed[0].strip()
         repeat = word.lower() in sess.taught_words
@@ -418,6 +415,7 @@ def _run_turn(sess: Session, text: str):
                       actor_fn=stream_actor, cache_key=_actor_cache_key(sess.task_idx),
                       callback=lambda s: sess.emit('sentence', text=s, speaker=label),
                       language=sess.language, premise=premise,
+                      stop_at_card=sess.language == 'Japanese',
                       **({'trace': trace} if trace is not None else {}))
         _write_trace(sess, trace)
         taught_now = _deliver_actor_turn(sess, raw, speaker)
